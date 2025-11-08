@@ -11,14 +11,15 @@ export async function POST({ request }: RequestEvent) {
 		if (rows.length == 0) {
 			return new Response(JSON.stringify({ message: "Le compte n'exsite pas" }), { status: 400 });
 		}
-
-		const hashedPasswordFromBD = rows[0].PASSWORD;
-
+		
+		const hashedPasswordFromBD = rows[0].MOT_DE_PASSE;
+		console.log(hashedPasswordFromBD + " " + passwordUser);
 		if (!(await bcrypt.compare(passwordUser, hashedPasswordFromBD))) {
 			return new Response(JSON.stringify({ message: "Le mdp n'est pas lié au compte" }), {
 				status: 400
 			});
 		}
+
         
 
 		const [rows_id] = (await pool.query(
@@ -34,10 +35,11 @@ export async function POST({ request }: RequestEvent) {
 			const userName = rows_id[0].PRENOM + " " + rows_id[0].NOM;
 			const userEmail = rows_id[0].EMAIL_UNIVERSITAIRE;
             let userStudentClass = "";
-            if (rows_group_formation == null){
-                 userStudentClass = "Pas un etudiant"
-            }
-			 userStudentClass = rows_group_formation[0].NOMGROUPE + " " + rows_group_formation[0].NOMFORMATION   
+			if (rows_group_formation.length === 0) {
+				userStudentClass = "Pas un etudiant";
+			} else {
+				userStudentClass = rows_group_formation[0].NOMGROUPE + " " + rows_group_formation[0].NOMFORMATION;
+			}  
 			const userPhoneNumber = rows_id[0].TELEPHONE;
 			const userRole = rows_id[0].ROLES;
 
