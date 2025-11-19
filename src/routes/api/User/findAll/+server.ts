@@ -11,7 +11,15 @@ export async function GET(){
                 status: 400
             });
         }
-        const userTab : User[] = rows as User[];
+        const userTab: User[] = rows.map((u) => ({
+			id: u.ID,
+			name: u.PRENOM,
+			lastName: u.NOM,
+			password: u.MOT_DE_PASSE,
+			phone: u.TELEPHONE,
+			univEmail: u.EMAIL,
+			role: u.ROLE
+		}));
         return new Response(
             JSON.stringify({
                 message: 'Utilisateur récupérer avec succès',
