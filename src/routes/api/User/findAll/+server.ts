@@ -4,7 +4,7 @@ import pool from '$lib/server/db';
 
 export async function GET(){
 	try{
-		 const [rows] = await pool.query<RowDataPacket[] & User[]>('SELECT * FROM UTILISATEUR' 
+		 const [rows] = await pool.query<RowDataPacket[] & User[]>('SELECT * FROM UTILISATEUR LIMIT 3' 
     );
         if (rows.length == 0) {
             return new Response(JSON.stringify({ message: 'Table Vide' }), {
