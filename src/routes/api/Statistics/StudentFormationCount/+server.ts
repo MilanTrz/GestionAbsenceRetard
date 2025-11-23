@@ -2,9 +2,9 @@ import pool from '$lib/server/db';
 import type { Formation } from '$lib/models/Formation';
 import type { FormationRow } from '$lib/models/FormationRow';
 
-export async function GET(){
-    try{
-     const [rows] = await pool.query<FormationRow[]>(`
+export async function GET() {
+	try {
+		const [rows] = await pool.query<FormationRow[]>(`
     SELECT  
         f.NOM as formation_nom, 
         g.ANNEE_UNIVERSITAIRE,   
@@ -19,37 +19,36 @@ export async function GET(){
     GROUP BY f.ID, f.NOM, g.ID, g.NOM, g.ANNEE_UNIVERSITAIRE
     ORDER BY f.NOM, g.NOM
 `);
-const formations = rows.reduce((acc: Record<string, Formation>, row: FormationRow) => {
-    const formationNom = row.formation_nom;
-    
-    if (!acc[formationNom]) {
-        acc[formationNom] = {
-            nom: formationNom,
-            annee: row.ANNEE_UNIVERSITAIRE,
-            groupes: []
-        };
-    }
-    
-    acc[formationNom].groupes.push({
-        nom: row.groupe_nom,
-        nombreEtudiants: row.nombre_etudiants
-    });
-    
-    return acc;
-}, {});
+		const formations = rows.reduce((acc: Record<string, Formation>, row: FormationRow) => {
+			const formationNom = row.formation_nom;
 
-const formationsArray: Formation[] = Object.values(formations);
+			if (!acc[formationNom]) {
+				acc[formationNom] = {
+					nom: formationNom,
+					annee: row.ANNEE_UNIVERSITAIRE,
+					groupes: []
+				};
+			}
 
-        return new Response(
-            JSON.stringify({
-                message: 'Utilisateur récupérer avec succès',
-                formations :formationsArray
-              
-            })
-        )
-    }catch (error) {
-        return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
-            status: 500
-        });
-    }
+			acc[formationNom].groupes.push({
+				nom: row.groupe_nom,
+				nombreEtudiants: row.nombre_etudiants
+			});
+
+			return acc;
+		}, {});
+
+		const formationsArray: Formation[] = Object.values(formations);
+
+		return new Response(
+			JSON.stringify({
+				message: 'Utilisateur récupérer avec succès',
+				formations: formationsArray
+			})
+		);
+	} catch (error) {
+		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
+			status: 500
+		});
+	}
 }

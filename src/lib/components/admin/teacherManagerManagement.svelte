@@ -1,17 +1,94 @@
 <script lang="ts">
-    function designTeachManager(){
-        //pass
-    }
+	import type { Teacher } from '$lib/models/Teacher';
+	import { onMount } from 'svelte';
+	import Modal from '../modal.svelte';
+	let teachers: Teacher[];
+	let isModalAffectManager: boolean = false;
+	let teacherId: number;
+	let nameClass: string = '';
+
+	function designTeachManager() {
+		isModalAffectManager = true;
+	}
+	function handleClose() {
+		isModalAffectManager = false;
+	}
+	async function handleSaveAffectManger() {
+		//pass
+	}
+
+	async function getAllTeacher() {
+		const response = await fetch('/api/Teacher/findAll', {
+			method: 'GET',
+			headers: { 'Content-Type': 'application/json' }
+		});
+		const result = await response.json();
+		teachers = result.teachers;
+	}
+	onMount(() => {
+		getAllTeacher();
+	});
 </script>
-<section>
-	<div>
-		<div>
+
+<section class="rounded-lg border border-gray-200 bg-white">
+	<div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+		<div class="flex items-center gap-2">
 			<img
 				src="/src/lib/assets/adminInterface/logoAdminTeacherAndManager.png"
 				alt="logoGestionUtilisateur"
+				class="h-5 w-5"
 			/>
-			<h4>Enseignants & Responsables</h4>
-			<button on:click={designTeachManager}>+Designer</button>
+			<h4 class="text-sm font-medium text-gray-900">Enseignants & Responsables</h4>
 		</div>
+		<button
+			on:click={designTeachManager}
+			class="rounded bg-gray-900 px-3 py-1 text-sm text-white hover:bg-gray-800">+ Désigner</button
+		>
+	</div>
+	<div class="divide-y divide-gray-100">
+		{#each teachers as teacher}
+			<div class="px-4 py-3">
+				<div class="mb-1 flex items-start justify-between">
+					<div class="flex items-center gap-2">
+						<h3 class="text-sm font-medium text-gray-900">
+							{teacher.name + ' ' + teacher.last_name}
+						</h3>
+					</div>
+					<span class="text-xs text-gray-500">{teacher.responsable_annee ?? 'Enseignant'}</span>
+				</div>
+				<p class="ml-10 text-xs text-gray-500">{teacher.domain}</p>
+			</div>
+		{/each}
 	</div>
 </section>
+<Modal
+	openModal={isModalAffectManager}
+	onClose={handleClose}
+	onSave={handleSaveAffectManger}
+	title="Affecter un enseignant en tant que reponsable d'une promotion"
+>
+	<div class="flex flex-col gap-4">
+		<div class="flex flex-col gap-1.5">
+			<label for="iduser" class="text-sm font-medium text-gray-700"
+				>Identifiant de l'enseignant</label
+			>
+			<input
+				id="iduser"
+				type="text"
+				bind:value={teacherId}
+				placeholder="1******"
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<label for="idgroup" class="text-sm font-medium text-gray-700">Nom de la promotion </label>
+			<input
+				id="idgroup"
+				type="text"
+				bind:value={nameClass}
+				placeholder="*"
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
+		</div>
+	</div>
+</Modal>

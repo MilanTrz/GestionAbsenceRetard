@@ -1,4 +1,4 @@
 export interface Groupe {
-    nom: string;
-    nombreEtudiants: number;
+	nom: string;
+	nombreEtudiants: number;
 }

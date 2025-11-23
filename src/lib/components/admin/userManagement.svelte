@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { User } from '$lib/models/User';
+	import type { User } from '$lib/models/User';
 	import Modal from '$lib/components/modal.svelte';
 	import { onMount } from 'svelte';
 	import type { Formation } from '$lib/models/Formation';
@@ -17,7 +17,7 @@
 	let userEmail = '';
 	let userRole = '';
 
-    let tabUser: User[];
+	let tabUser: User[];
 	let tabFormations: Formation[] = [];
 
 	function handleClose() {
@@ -31,82 +31,97 @@
 	}
 
 	async function handleSaveAddUser() {
-        const year = new Date().getFullYear().toString().slice(-2);
-        const randomPart = Math.floor(Math.random() * 100000)
-        .toString()
-        .padStart(5, "0");
-        const userId = Number(`1${year}${randomPart}`);
+		const year = new Date().getFullYear().toString().slice(-2);
+		const randomPart = Math.floor(Math.random() * 100000)
+			.toString()
+			.padStart(5, '0');
+		const userId = Number(`1${year}${randomPart}`);
 		isModal = false;
 
-        let user : User = {id : userId,name: userName, lastName: userLastName, password: userPassword, phone: userPhone, univEmail: userEmail, role : userRole}
-        await fetch ('/api/User/createUser',{
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				data:user
-			})
-        });
-
-	}
-    async function getAllUser(){
-        const response = await fetch('/api/User/findAll',{
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        })
-        const result = await response.json();
-		tabUser = result.userTab
-    }
-	async function getStatsUserCount(){
-		const response = await fetch('/api/Statistics/UserCount',{
-			method: 'GET',
+		let user: User = {
+			id: userId,
+			name: userName,
+			lastName: userLastName,
+			password: userPassword,
+			phone: userPhone,
+			univEmail: userEmail,
+			role: userRole
+		};
+		await fetch('/api/User/createUser', {
+			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-		})
+			body: JSON.stringify({
+				data: user
+			})
+		});
+	}
+	async function getAllUser() {
+		const response = await fetch('/api/User/findAll', {
+			method: 'GET',
+			headers: { 'Content-Type': 'application/json' }
+		});
+		const result = await response.json();
+		tabUser = result.userTab;
+	}
+	async function getStatsUserCount() {
+		const response = await fetch('/api/Statistics/UserCount', {
+			method: 'GET',
+			headers: { 'Content-Type': 'application/json' }
+		});
 		const result = await response.json();
 		totalUser = result.totalStudent ?? 0;
 		totalTeacher = result.totalTeacher ?? 0;
 		totalManager = result.totalManager ?? 0;
 	}
 
-	async function getStudentFormation(){
-		const response = await fetch('/api/Statistics/StudentFormationCount',{
+	async function getStudentFormation() {
+		const response = await fetch('/api/Statistics/StudentFormationCount', {
 			method: 'GET',
-			headers: { 'Content-Type': 'application/json' },
-		})
+			headers: { 'Content-Type': 'application/json' }
+		});
 		const result = await response.json();
-		console.log(result)
+		console.log(result);
 		tabFormations = result.formations;
-
 	}
-    onMount(() => {
-        getAllUser();
+	onMount(() => {
+		getAllUser();
 		getStatsUserCount();
 		getStudentFormation();
-    });
+	});
 </script>
 
-<section class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 w-full max-w-sm">
-	<div class="flex items-center justify-between mb-4">
+<section class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+	<div class="mb-4 flex items-center justify-between">
 		<div class="flex items-center gap-2">
-			<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+			<svg class="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+				/>
 			</svg>
 			<h4 class="text-sm font-semibold text-gray-900">Gestion des Utilisateurs</h4>
 		</div>
 		<button
 			on:click={addUser}
-			class="px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors"
+			class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700"
 		>
 			+ Ajouter
 		</button>
 	</div>
 
-	<div class="space-y-3 mb-5">
+	<div class="mb-5 space-y-3">
 		{#each tabUser as user}
 			<div class="flex items-center justify-between py-2">
 				<div class="flex items-center gap-3">
-					<div class="w-9 h-9 bg-gray-200 rounded-full flex items-center justify-center">
-						<svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-							<path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+					<div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200">
+						<svg class="h-5 w-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+							<path
+								fill-rule="evenodd"
+								d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+								clip-rule="evenodd"
+							/>
 						</svg>
 					</div>
 					<div>
@@ -115,21 +130,41 @@
 					</div>
 				</div>
 				<div class="flex items-center gap-1">
-					<button type="button" aria-label="Éditer l'utilisateur" title="Éditer" class="p-1.5 text-gray-400 hover:text-blue-600 transition-colors">
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+					<button
+						type="button"
+						aria-label="Éditer l'utilisateur"
+						title="Éditer"
+						class="p-1.5 text-gray-400 transition-colors hover:text-blue-600"
+					>
+						<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+							/>
 						</svg>
 					</button>
-					<button type="button" aria-label="Supprimer l'utilisateur" title="Supprimer" class="p-1.5 text-gray-400 hover:text-red-600 transition-colors">
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+					<button
+						type="button"
+						aria-label="Supprimer l'utilisateur"
+						title="Supprimer"
+						class="p-1.5 text-gray-400 transition-colors hover:text-red-600"
+					>
+						<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+							/>
 						</svg>
 					</button>
 				</div>
 			</div>
 		{/each}
 	</div>
-	<div class="grid grid-cols-3 gap-4 pt-4 border-t border-gray-100">
+	<div class="grid grid-cols-3 gap-4 border-t border-gray-100 pt-4">
 		<div class="text-center">
 			<p class="text-2xl font-bold text-gray-900">{totalUser}</p>
 			<p class="text-xs text-gray-500">Étudiants</p>
@@ -143,7 +178,12 @@
 			<p class="text-xs text-gray-500">Responsables</p>
 		</div>
 	</div>
-	<Modal openModal={isModal} onClose={handleClose} onSave={handleSaveAddUser} title="Ajouter un utilisateur">
+	<Modal
+		openModal={isModal}
+		onClose={handleClose}
+		onSave={handleSaveAddUser}
+		title="Ajouter un utilisateur"
+	>
 		<div class="flex flex-col gap-4">
 			<div class="flex flex-col gap-1.5">
 				<label for="name" class="text-sm font-medium text-gray-700">Prénom de l'utilisateur</label>
@@ -176,7 +216,9 @@
 				/>
 			</div>
 			<div class="flex flex-col gap-1.5">
-				<label for="password" class="text-sm font-medium text-gray-700">Mot de passe de l'utilisateur</label>
+				<label for="password" class="text-sm font-medium text-gray-700"
+					>Mot de passe de l'utilisateur</label
+				>
 				<input
 					id="password"
 					type="password"
@@ -186,7 +228,9 @@
 				/>
 			</div>
 			<div class="flex flex-col gap-1.5">
-				<label for="phone" class="text-sm font-medium text-gray-700">Téléphone de l'utilisateur</label>
+				<label for="phone" class="text-sm font-medium text-gray-700"
+					>Téléphone de l'utilisateur</label
+				>
 				<input
 					id="phone"
 					type="tel"
