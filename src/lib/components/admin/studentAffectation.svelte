@@ -4,7 +4,7 @@
 	import Modal from '../modal.svelte';
 	let userId: number;
 	let userIdGroup: number;
-	let isApprenticeShip: boolean;
+	let isApprentice: boolean = false;
 	let isModalAffectUser = false;
 	let tabFormations: Formation[] = [];
 	function affectStudent() {
@@ -13,7 +13,19 @@
 	function handleClose() {
 		isModalAffectUser = false;
 	}
-	async function handleSaveAffectStudent() {}
+	async function handleSaveAffectStudent() {
+		const isApprenticeShip = isApprentice ? 1 : 0;
+		await fetch('/api/Student/affectStudentGroup/', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				userId,
+				userIdGroup,
+				isApprenticeShip
+			})
+		});
+		isModalAffectUser = false;
+	}
 	async function getStudentFormation() {
 		const response = await fetch('/api/Statistics/StudentFormationCount', {
 			method: 'GET',
@@ -35,7 +47,10 @@
 			alt="logoStudentAffect"
 		/>
 		<h4 class="text-sm font-semibold text-gray-900">Affectation Etudiants</h4>
-		<button on:click={affectStudent}>Affecter</button>
+		<button
+			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+			on:click={affectStudent}>Affecter</button
+		>
 	</div>
 	<div>
 		{#each tabFormations as formation}
@@ -95,7 +110,7 @@
 				<input
 					id="isApprenticeShip"
 					type="checkbox"
-					bind:checked={isApprenticeShip}
+					bind:checked={isApprentice}
 					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 				/>
 			</div>

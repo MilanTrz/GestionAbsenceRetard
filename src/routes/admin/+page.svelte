@@ -3,6 +3,7 @@
 	import StudentAffectation from '$lib/components/admin/studentAffectation.svelte';
 	import TeacherManagerManagement from '$lib/components/admin/teacherManagerManagement.svelte';
 	import UserManagement from '$lib/components/admin/userManagement.svelte';
+	import SettingsSystem from '$lib/components/admin/settingsSystem.svelte';
 </script>
 
 <section>
@@ -12,6 +13,7 @@
 			<StudentAffectation />
 			<TeacherManagerManagement />
 			<MultiYearTracking />
+			<SettingsSystem />
 		</div>
 	</div>
 </section>

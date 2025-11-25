@@ -6,6 +6,8 @@
 	let isModalAffectManager: boolean = false;
 	let teacherId: number;
 	let nameClass: string = '';
+	let formationId: number;
+	let yearLevel: number;
 
 	function designTeachManager() {
 		isModalAffectManager = true;
@@ -14,7 +16,17 @@
 		isModalAffectManager = false;
 	}
 	async function handleSaveAffectManger() {
-		//pass
+		await fetch('/api/Manager/affectManagerIntoFormation', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				managerId: teacherId,
+				className: nameClass,
+				yearLevel,
+				formationId
+			})
+		});
+		isModalAffectManager = false;
 	}
 
 	async function getAllTeacher() {
@@ -42,7 +54,7 @@
 		</div>
 		<button
 			on:click={designTeachManager}
-			class="rounded bg-gray-900 px-3 py-1 text-sm text-white hover:bg-gray-800">+ Désigner</button
+			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800">+ Désigner</button
 		>
 	</div>
 	<div class="divide-y divide-gray-100">
@@ -86,6 +98,28 @@
 				id="idgroup"
 				type="text"
 				bind:value={nameClass}
+				placeholder="*"
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<label for="yearLevel" class="text-sm font-medium text-gray-700">Rang de la formation </label>
+			<input
+				id="yearLevel"
+				type="number"
+				bind:value={yearLevel}
+				placeholder="*"
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<label for="formationId" class="text-sm font-medium text-gray-700"
+				>Identifiant de la formation
+			</label>
+			<input
+				id="formationId"
+				type="number"
+				bind:value={formationId}
 				placeholder="*"
 				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>

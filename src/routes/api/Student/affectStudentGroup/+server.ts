@@ -5,7 +5,7 @@ export async function POST({ request }) {
 	try {
 		await pool.query(
 			'INSERT INTO ETUDIANT (ID_UTILISATEUR,ID_GROUPE,EN_ALTERNANCE) VALUES (?,?,?)',
-			{ userId, userIdGroup, isApprenticeShip }
+			[userId, userIdGroup, isApprenticeShip]
 		);
 		return new Response(
 			JSON.stringify({
