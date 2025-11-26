@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { sessionStore } from '$lib/store/sessionStore';
 	import type { sessionData } from '$lib/store/sessionStore';
+	import { onMount } from 'svelte';
 
 	let specialIdUser: string = '';
 	let passwordUser: string = '';
@@ -16,6 +17,7 @@
 		userPhoneNumber: string;
 		userRole: string;
 	};
+	let userRole:string;
 
 	async function sendForm() {
 		let newspecialIdUser: number = parseInt(specialIdUser.replace('p', '1'));
@@ -24,7 +26,8 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				idUser: newspecialIdUser,
-				passwordUser: passwordUser
+				passwordUser: passwordUser,
+				isChecked
 			})
 		});
 		repbody = await response.json();
@@ -35,7 +38,7 @@
 			const userEmail = repbody.userEmail;
 			const userStudentClass = repbody.userStudentClass ?? 'Pas un étudiant';
 			const userPhoneNumber = repbody.userPhoneNumber;
-			const userRole = repbody.userRole;
+			userRole = repbody.userRole;
 			const userInfo: sessionData = {
 				userId,
 				userName,
@@ -46,11 +49,59 @@
 			};
 			sessionStore.set(userInfo);
 			window.setTimeout(() => {
-				goto('/home');
+				switch (userRole){
+					case 'ETUDIANT':
+						goto('/student');
+						break;
+					case 'ENSEIGNANT':
+						goto('/teacher')
+						break;
+					case 'RESPONSABLE':
+						goto('/manager')
+						break;
+					case 'SECRETAIRE':
+						goto('/secretary')
+						break;
+					case 'ADMINISTRATEUR':
+						goto('/admin')
+						break;
+
+						
+				}
 			});
 		} else {
 			isConnected = 1;
 		}
+		onMount(async () => {
+		const res = await fetch('/api/loginChecked');
+		const data = await res.json();
+
+		if (data.user) {
+			if (userRole){
+				switch (userRole){
+					case 'ETUDIANT':
+						goto('/student');
+						break;
+					case 'ENSEIGNANT':
+						goto('/teacher')
+						break;
+					case 'RESPONSABLE':
+						goto('/manager')
+						break;
+					case 'SECRETAIRE':
+						goto('/secretary')
+						break;
+					case 'ADMINISTRATEUR':
+						goto('/admin')
+						break;
+
+						
+				}
+			}
+			
+		}
+	});
+
 	}
 </script>
 
@@ -128,9 +179,6 @@
 						/>
 						Se souvenir de moi
 					</label>
-					<a href="/" class="text-sm text-gray-600 hover:text-gray-800">
-						Mot de passe oublié ?
-					</a>
 				</div>
 
 				<button
@@ -152,6 +200,7 @@
 				<button
 					type="button"
 					class="inline-flex items-center px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+					on:click={() => window.location.href = 'mailto:contact@adminUniv.com?subject=Demande d\'accès'}
 				>
 					✉️ Demander un accès
 				</button>

@@ -2,8 +2,11 @@ import pool from '$lib/server/db';
 import bcrypt from 'bcrypt';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from './$types';
-export async function POST({ request }: RequestEvent) {
-	const { idUser, passwordUser } = await request.json();
+import jwt from 'jsonwebtoken';
+
+export async function POST({ request, cookies }: RequestEvent) {
+	const { idUser, passwordUser,isChecked } = await request.json();
+	const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>('SELECT ID,MOT_DE_PASSE FROM UTILISATEUR WHERE ID = ?', [
 			idUser
@@ -13,7 +16,6 @@ export async function POST({ request }: RequestEvent) {
 		}
 		
 		const hashedPasswordFromBD = rows[0].MOT_DE_PASSE;
-		console.log(hashedPasswordFromBD + " " + passwordUser);
 		if (!(await bcrypt.compare(passwordUser, hashedPasswordFromBD))) {
 			return new Response(JSON.stringify({ message: "Le mdp n'est pas lié au compte" }), {
 				status: 400
@@ -42,6 +44,19 @@ export async function POST({ request }: RequestEvent) {
 			}  
 			const userPhoneNumber = rows_id[0].TELEPHONE;
 			const userRole = rows_id[0].ROLES;
+
+			if (isChecked) {
+			const token = jwt.sign({ id: userId }, SECRET, { expiresIn: '7d' });
+
+			cookies.set('session', token, {
+				httpOnly: true,
+				secure: true,
+				sameSite: 'strict',
+				path: '/',
+				maxAge: 60 * 60 * 24 * 7
+			});
+		}
+
 
 		return new Response(
 			JSON.stringify({
