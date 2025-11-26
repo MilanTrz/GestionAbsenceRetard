@@ -1,0 +1,78 @@
+import pool from '$lib/server/db';
+import bcrypt from 'bcrypt';
+import type { RowDataPacket } from 'mysql2';
+import type { RequestEvent } from './$types';
+import jwt from 'jsonwebtoken';
+
+export async function POST({ request, cookies }: RequestEvent) {
+	const { idUser, passwordUser,isChecked } = await request.json();
+	const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
+	try {
+		const [rows] = await pool.query<RowDataPacket[]>('SELECT ID,MOT_DE_PASSE FROM UTILISATEUR WHERE ID = ?', [
+			idUser
+		]);
+		if (rows.length == 0) {
+			return new Response(JSON.stringify({ message: "Le compte n'exsite pas" }), { status: 400 });
+		}
+		
+		const hashedPasswordFromBD = rows[0].MOT_DE_PASSE;
+		if (!(await bcrypt.compare(passwordUser, hashedPasswordFromBD))) {
+			return new Response(JSON.stringify({ message: "Le mdp n'est pas lié au compte" }), {
+				status: 400
+			});
+		}
+
+        
+
+		const [rows_id] = (await pool.query(
+			'SELECT ID, PRENOM,NOM, TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES FROM UTILISATEUR WHERE ID = ? ',
+			[idUser]
+		)) as [Array<{ ID: number; PRENOM: string; NOM: string; TELEPHONE: string,EMAIL_UNIVERSITAIRE:string,ROLES:string }>, unknown];
+
+        const [rows_group_formation] = (await pool.query(
+            'SELECT g.NOM as NOMGROUPE, f.NOM as NOMFORMATION from GROUPE g join FORMATION f on f.ID = g.ID_ANNEE_FORMATION join ETUDIANT e on e.ID_GROUPE = g.ID WHERE e.ID_UTILISATEUR = ?',
+            [idUser]
+        ))as [Array<{NOMGROUPE: string, NOMFORMATION: string}>, unknown]
+		    const userId = rows_id[0].ID;
+			const userName = rows_id[0].PRENOM + " " + rows_id[0].NOM;
+			const userEmail = rows_id[0].EMAIL_UNIVERSITAIRE;
+            let userStudentClass = "";
+			if (rows_group_formation.length === 0) {
+				userStudentClass = "Pas un etudiant";
+			} else {
+				userStudentClass = rows_group_formation[0].NOMGROUPE + " " + rows_group_formation[0].NOMFORMATION;
+			}  
+			const userPhoneNumber = rows_id[0].TELEPHONE;
+			const userRole = rows_id[0].ROLES;
+
+			if (isChecked) {
+			const token = jwt.sign({ id: userId }, SECRET, { expiresIn: '7d' });
+
+			cookies.set('session', token, {
+				httpOnly: true,
+				secure: true,
+				sameSite: 'strict',
+				path: '/',
+				maxAge: 60 * 60 * 24 * 7
+			});
+		}
+
+
+		return new Response(
+			JSON.stringify({
+				message: 'Connexion établie. Redirection...',
+				userId,
+				userName,
+				userEmail,
+				userStudentClass,
+				userPhoneNumber,
+                userRole
+			}),
+			{ status: 201 }
+		);
+	} catch (error) {
+		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
+			status: 500
+		});
+	}
+}
