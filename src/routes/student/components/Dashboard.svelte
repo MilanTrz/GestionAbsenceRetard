@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Card from '$lib/components/Card.svelte';
+	import Table from '$lib/components/Table.svelte';
+	import type { TableColumn } from '$lib/types/table';
 
 	type AlertBanner = {
 		type: 'warning' | 'info';
@@ -96,6 +98,18 @@
 		Validé: 'bg-emerald-50 text-emerald-600',
 		Justifiée: 'bg-emerald-50 text-emerald-600'
 	};
+
+	const absencesColumns = [
+		{
+			key: 'date',
+			label: 'Date',
+			cellClass: 'font-medium text-slate-900'
+		},
+		{ key: 'type', label: 'Type', align: 'left' },
+		{ key: 'course', label: 'Cours' },
+		{ key: 'status', label: 'Statut' },
+		{ key: 'justification', label: 'Justificatif', cellClass: 'text-slate-500' }
+	] satisfies TableColumn<AbsenceRow>[];
 </script>
 
 <svelte:window on:click={() => (isSemesterMenuOpen = false)} />
@@ -260,44 +274,22 @@
 					{/if}
 				</div>
 			</div>
-			<div class="overflow-x-auto">
-				<table class="w-full border-separate border-spacing-0">
-					<thead>
-						<tr class="text-left text-xs font-semibold tracking-wide text-slate-500 uppercase">
-							<th class="px-6 py-3">Date</th>
-							<th class="px-6 py-3">Type</th>
-							<th class="px-6 py-3">Cours</th>
-							<th class="px-6 py-3">Statut</th>
-							<th class="px-6 py-3">Justificatif</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each absencesHistory as row, index}
-							<tr
-								class={`${index % 2 === 0 ? 'bg-slate-50/60' : 'bg-white'} text-sm text-slate-700`}
-							>
-								<td class="px-6 py-4 font-medium text-slate-900">{row.date}</td>
-								<td class="px-6 py-4">
-									<span
-										class={`rounded-full px-3 py-1 text-xs font-semibold ${typePills[row.type]}`}
-									>
-										{row.type}
-									</span>
-								</td>
-								<td class="px-6 py-4">{row.course}</td>
-								<td class="px-6 py-4">
-									<span
-										class={`rounded-full px-3 py-1 text-xs font-semibold ${statusPills[row.status]}`}
-									>
-										{row.status}
-									</span>
-								</td>
-								<td class="px-6 py-4 text-slate-500">{row.justification}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
+			<Table columns={absencesColumns} rows={absencesHistory} caption="Historique des absences">
+				<svelte:fragment slot="cell" let:row let:column let:value>
+					{@const typedRow = row as AbsenceRow}
+					{#if column.key === 'type'}
+						<span class={`rounded-full px-3 py-1 text-xs font-semibold ${typePills[typedRow.type]}`}>
+							{typedRow.type}
+						</span>
+					{:else if column.key === 'status'}
+						<span class={`rounded-full px-3 py-1 text-xs font-semibold ${statusPills[typedRow.status]}`}>
+							{typedRow.status}
+						</span>
+					{:else}
+						<span>{value ?? '—'}</span>
+					{/if}
+				</svelte:fragment>
+			</Table>
 		</div>
 	</div>
 
