@@ -126,7 +126,7 @@
 					</div>
 					<div>
 						<p class="text-sm font-medium text-gray-900">{user.name} {user.lastName}</p>
-						<p class="text-xs text-gray-500">{user.role} - {user.univEmail?.split('@')[0] || ''}</p>
+						<p class="text-xs text-gray-500">{user.role} </p>
 					</div>
 				</div>
 			</div>

@@ -4,7 +4,7 @@ import pool from '$lib/server/db';
 export async function GET() {
     try {
         const [rowsAbsence] = await pool.query<RowDataPacket[]>(
-            "SELECT count(ID) AS NBABSENCE FROM ABSCENCE"
+            "SELECT count(ID) AS NBABSENCE FROM ABSENCE"
         );
        
         const totalAbsence = rowsAbsence[0].NBABSENCE ?? 0;

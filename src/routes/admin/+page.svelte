@@ -4,6 +4,7 @@
 	import TeacherManagerManagement from '$lib/components/admin/teacherManagerManagement.svelte';
 	import UserManagement from '$lib/components/admin/userManagement.svelte';
 	import SettingsSystem from '$lib/components/admin/settingsSystem.svelte';
+	import GlobalStatistics from '$lib/components/admin/globalStatistics.svelte';
 </script>
 
 <section>
@@ -14,6 +15,7 @@
 			<TeacherManagerManagement />
 			<MultiYearTracking />
 			<SettingsSystem />
+			<GlobalStatistics />
 		</div>
 	</div>
 </section>
