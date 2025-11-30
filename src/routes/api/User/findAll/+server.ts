@@ -17,7 +17,7 @@ export async function GET() {
 			password: u.MOT_DE_PASSE,
 			phone: u.TELEPHONE,
 			univEmail: u.EMAIL,
-			role: u.ROLE
+			role: u.ROLES
 		}));
 		return new Response(
 			JSON.stringify({

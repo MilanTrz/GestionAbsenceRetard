@@ -5,6 +5,7 @@
 	import UserManagement from '$lib/components/admin/userManagement.svelte';
 	import SettingsSystem from '$lib/components/admin/settingsSystem.svelte';
 	import GlobalStatistics from '$lib/components/admin/globalStatistics.svelte';
+	import ImportExportData from '$lib/components/admin/importExportData.svelte';
 </script>
 
 <section>
@@ -16,6 +17,7 @@
 			<MultiYearTracking />
 			<SettingsSystem />
 			<GlobalStatistics />
+			<ImportExportData />
 		</div>
 	</div>
 </section>

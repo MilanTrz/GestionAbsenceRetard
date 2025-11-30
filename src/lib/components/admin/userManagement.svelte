@@ -62,6 +62,7 @@
 		});
 		const result = await response.json();
 		tabUser = result.userTab;
+		console.log(tabUser)
 	}
 	async function getStatsUserCount() {
 		const response = await fetch('/api/Statistics/UserCount', {
@@ -80,7 +81,6 @@
 			headers: { 'Content-Type': 'application/json' }
 		});
 		const result = await response.json();
-		console.log(result);
 		tabFormations = result.formations;
 	}
 	onMount(() => {
