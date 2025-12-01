@@ -1,11 +1,11 @@
 <script lang="ts">
-	let selectedPromotion = 'Promotion 2022-2025';
+	import { onMount } from "svelte";
+	import type { YearTracking } from '$lib/models/YearTracking';
+	import { get } from "http";
 
-	let suivisAnnuels = [
-		{ periode: '2022-2023', niveau: 'L1', etudiants: 45 },
-		{ periode: '2023-2024', niveau: 'L2', etudiants: 42 },
-		{ periode: '2024-2025', niveau: 'L3', etudiants: 38 }
-	];
+	let selectedPromotion = 'Promotion 2024-2025	';
+
+	let suivisAnnuels: YearTracking[] = [];
 
 	let tauxAbandon = 15.6;
 	let tauxReussite = 84.4;
@@ -13,6 +13,36 @@
 	let tauxRetard = 35;
 
 	function openFilter() {}
+
+	async function getAllStudentPromotions(){
+		try{
+			const response = await fetch('/api/Student/getAllPromotions',{
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			const data = await response.json();
+			suivisAnnuels = data.promotions ?? [];
+			console.log(suivisAnnuels);
+		} catch (e) {
+			console.error('getAllStudentPromotions error', e);
+		}
+	}
+
+	async function getStatsForAllPromotion(){
+		try{
+			const response = await fetch('/api/Statistics/getStatsForAllPromotion',{
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			const data = await response.json();
+		} catch (e) {
+			console.error('getStatsForAllPromotion error', e);
+		}
+	}
+	onMount(() => {
+		getAllStudentPromotions();
+		getStatsForAllPromotion();
+	});
 </script>
 
 <section class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -50,7 +80,7 @@
 			{#each suivisAnnuels as suivi}
 				<li class="flex items-center gap-2 text-xs text-gray-600">
 					<span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span>
-					{suivi.periode}: {suivi.niveau} - {suivi.etudiants} étudiants
+					{suivi.annee_universitaire}: {suivi.numero_annee} - {suivi.total_student} étudiants
 				</li>
 			{/each}
 		</ul>

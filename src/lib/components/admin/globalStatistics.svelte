@@ -5,10 +5,20 @@
     let totalRetard: number = 0;
     let totalIncident: number = 0;
 
-    let formations = [
-        { name: 'L3 Informatique', incidents: 23, progress: 0 },
-        { name: 'M1 IA', incidents: 12, progress: 0 }
-    ];
+    let formations: { name: string; incidents: number; progress: number }[] = [];
+
+    async function getFormationsWithIncident(){
+        try{
+            const response = await fetch('/api/Formation/getAllIncident',{
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await response.json();
+            formations = data.formations ?? [];
+        } catch (e) {
+            console.error('getTotalRetard error', e);
+        }
+    }
 
     async function getTotalAbsence() {
         try {
@@ -39,6 +49,7 @@
     onMount(() => {
         getTotalAbsence();
         getTotalRetard();
+        getFormationsWithIncident();
     });
 
     $: totalIncident = totalAbsence + totalRetard;

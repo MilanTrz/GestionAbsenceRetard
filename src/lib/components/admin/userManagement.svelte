@@ -26,7 +26,6 @@
 	}
 
 	function addUser() {
-		userRole = 'ETUDIANT';
 		isModal = true;
 	}
 
@@ -204,6 +203,18 @@
 					type="tel"
 					bind:value={userPhone}
 					placeholder="+33 6 56 46 49 92"
+					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+				/>
+			</div>
+			<div class="flex flex-col gap-1.5">
+				<label for="role" class="text-sm font-medium text-gray-700"
+					>Rôle de l'utilisateur</label
+				>
+				<input
+					id="role"
+					type="text"
+					bind:value={userRole}
+					placeholder="etudiant"
 					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 				/>
 			</div>
