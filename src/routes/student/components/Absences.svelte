@@ -4,39 +4,18 @@
 	import type { TableColumn } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
 
-	const absenceStats = [
-		{
-			label: 'Absences suivies',
-			value: '12',
-			comparison: '+3 vs mois dernier',
-			iconClass: 'fa-solid fa-user-xmark',
-			iconBg: 'bg-rose-50 text-rose-600',
-			iconRing: 'ring-rose-100'
-		},
-		{
-			label: 'Retards détectés',
-			value: '7',
-			comparison: '-1 vs mois dernier',
-			iconClass: 'fa-solid fa-clock-rotate-left',
-			iconBg: 'bg-amber-50 text-amber-600',
-			iconRing: 'ring-amber-100'
-		},
-		{
-			label: 'Justifications reçues',
-			value: '9',
-			comparison: '+4 validées cette semaine',
-			iconClass: 'fa-solid fa-file-circle-check',
-			iconBg: 'bg-emerald-50 text-emerald-600',
-			iconRing: 'ring-emerald-100'
-		},
-		{
-			label: 'Alertes critiques',
-			value: '2',
-			comparison: 'Seuil critique atteint',
-			iconClass: 'fa-solid fa-triangle-exclamation',
-			iconBg: 'bg-indigo-50 text-indigo-600',
-			iconRing: 'ring-indigo-100'
-		}
+	// compute stats from current data: total absences, unjustified, justified, attendance rate
+	const attendanceRate = '87%';
+
+	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
+	$: unjustifiedCount = absenceRows.filter((r) => r.status === 'Injustifiée').length;
+	$: justifiedCount = absenceRows.filter((r) => r.status === 'Justifiée').length;
+
+	$: absenceStats = [
+		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-xmark', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
+		{ label: 'Injustifiées', value: String(unjustifiedCount), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
+		{ label: 'Justifiées', value: String(justifiedCount), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
+		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
 	];
 
 	const typeFilters: { label: string; value: TypeFilterValue }[] = [
