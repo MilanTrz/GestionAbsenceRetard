@@ -4,7 +4,6 @@
 	import type { TableColumn } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
 
-	// compute stats from current data: total absences, unjustified, justified, attendance rate
 	const attendanceRate = '87%';
 
 	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
@@ -224,6 +223,7 @@
 		if (currentPage < totalPages) currentPage += 1;
 	};
 
+	
 	$: filteredAbsences = absenceRows.filter((record) => {
 		const matchStatus = selectedStatus === 'all' || record.status === selectedStatus;
 		const matchType = activeTypeFilter === 'all' || record.type === activeTypeFilter;
@@ -270,7 +270,6 @@
 			<Card
 				label={stat.label}
 				value={stat.value}
-				comparison={stat.comparison}
 				iconClass={stat.iconClass}
 				iconBg={stat.iconBg}
 				iconRing={stat.iconRing}
