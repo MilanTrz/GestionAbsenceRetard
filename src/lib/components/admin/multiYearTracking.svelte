@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import type { YearTracking } from '$lib/models/YearTracking';
-	import { get } from "http";
 
 	let selectedPromotion = 'Promotion 2024-2025	';
 
