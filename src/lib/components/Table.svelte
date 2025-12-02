@@ -9,7 +9,10 @@
 		'text-left text-xs font-semibold tracking-wide text-slate-500 uppercase';
 	export let cellTextClass = 'text-sm text-slate-700';
 	export let tableClass = '';
+	export let tableWrapperClass = '';
+	export let emptyMessage = 'Aucune donnée disponible';
 	export let rowClass: ((row: TableRow, index: number) => string) | undefined = undefined;
+	export let footerClass = 'px-6 py-4';
 
 	const alignClass = (align: TableColumn['align']) => {
 		if (align === 'center') return 'text-center';
@@ -26,11 +29,14 @@
 		return row[key];
 	};
 
-	const hasCustomCellSlot = !!$$slots?.cell;
+	const hasCellSlot = !!$$slots?.cell;
+	const hasHeaderSlot = !!$$slots?.header;
+	const hasEmptySlot = !!$$slots?.empty;
+	const hasFooterSlot = !!$$slots?.footer;
 </script>
 
-<div class="overflow-x-auto">
-	<table class={`w-full border-separate border-spacing-0 ${tableClass}`}>
+<div class={`overflow-x-auto ${tableWrapperClass}`.trim()}>
+	<table class={`w-full border-separate border-spacing-0 ${tableClass}`.trim()}>
 		{#if caption}
 			<caption class="sr-only">{caption}</caption>
 		{/if}
@@ -40,35 +46,62 @@
 					<th
 						class={`px-6 py-3 ${headerTextClass} ${column.headerClass ?? ''} ${alignClass(column.align)}`.trim()}
 					>
-						{column.label}
+						{#if hasHeaderSlot}
+							<slot name="header" {column}>
+								{column.label}
+							</slot>
+						{:else}
+							{column.label}
+						{/if}
 					</th>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
-			{#each rows as row, index}
-				{@const customRowClass = rowClass ? rowClass(row, index) : ''}
-				<tr
-					class={`text-sm ${
-						striped ? (index % 2 === 0 ? 'bg-slate-50/60' : 'bg-white') : 'bg-white'
-					} text-slate-700 ${customRowClass}`.trim()}
-				>
-					{#each columns as column}
-						{@const cellValue = resolveValue(row, column)}
-						<td
-							class={`px-6 py-4 ${cellTextClass} ${column.cellClass ?? ''} ${alignClass(column.align)}`.trim()}
-						>
-							{#if hasCustomCellSlot}
-								<slot name="cell" {row} {column} {index} value={cellValue}>
-									<span>{cellValue ?? '—'}</span>
-								</slot>
-							{:else}
-								<span>{cellValue ?? '—'}</span>
-							{/if}
-						</td>
-					{/each}
+			{#if rows.length === 0}
+				<tr>
+					<td colspan={Math.max(columns.length, 1)} class="px-6 py-10 text-center text-sm text-slate-500">
+						{#if hasEmptySlot}
+							<slot name="empty" />
+						{:else}
+							{emptyMessage}
+						{/if}
+					</td>
 				</tr>
-			{/each}
+			{:else}
+				{#each rows as row, index}
+					{@const customRowClass = rowClass ? rowClass(row, index) : ''}
+					<tr
+						class={`text-sm ${
+							striped ? (index % 2 === 0 ? 'bg-slate-50/60' : 'bg-white') : 'bg-white'
+						} text-slate-700 ${customRowClass}`.trim()}
+					>
+						{#each columns as column}
+							{@const cellValue = resolveValue(row, column)}
+							<td
+								class={`px-6 py-4 ${cellTextClass} ${column.cellClass ?? ''} ${alignClass(column.align)}`.trim()}
+							>
+								{#if hasCellSlot}
+									<slot name="cell" {row} {column} {index} value={cellValue}>
+										<span>{cellValue ?? '—'}</span>
+									</slot>
+								{:else}
+									<span>{cellValue ?? '—'}</span>
+								{/if}
+							</td>
+						{/each}
+					</tr>
+				{/each}
+			{/if}
 		</tbody>
+		{#if hasFooterSlot}
+			<tfoot>
+				<tr>
+					<td colspan={Math.max(columns.length, 1)} class={footerClass}>
+						<slot name="footer" />
+					</td>
+				</tr>
+			</tfoot>
+		{/if}
 	</table>
 </div>

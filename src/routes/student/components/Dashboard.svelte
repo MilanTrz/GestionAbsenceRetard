@@ -2,28 +2,7 @@
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
 	import type { TableColumn } from '$lib/types/table';
-
-	type AlertBanner = {
-		type: 'warning' | 'info';
-		title: string;
-		description: string;
-		action?: string;
-	};
-
-	type AbsenceRow = {
-		date: string;
-		type: 'Absence' | 'Retard';
-		course: string;
-		status: 'En attente' | 'Validé' | 'Justifiée';
-		justification: string;
-	};
-
-	type Notification = {
-		title: string;
-		detail: string;
-		timeAgo: string;
-		dotColor: string;
-	};
+	import type { AlertBanner, DashboardAbsenceRow, Notification } from '$lib/types/dashboard';
 
 	const semesterOptions = ['Semestre 1 - 2024/2025', 'Semestre 2 - 2024/2025'];
 	let selectedSemester = semesterOptions[0];
@@ -43,25 +22,31 @@
 		}
 	];
 
-	const absencesHistory: AbsenceRow[] = [
+	const absencesHistory: DashboardAbsenceRow[] = [
 		{
-			date: '15/01/2025',
+			id: 'hist-20250116',
+			periodStart: '2025-01-15T08:00:00',
+			periodEnd: '2025-01-16T11:00:00',
+			duration: '2 jours · 5h',
 			type: 'Absence',
-			course: 'Mathématiques',
 			status: 'En attente',
-			justification: 'Non fourni'
+			justification: 'Justificatif en attente'
 		},
 		{
-			date: '12/01/2025',
+			id: 'hist-20250112',
+			periodStart: '2025-01-12T10:15:00',
+			periodEnd: '2025-01-12T12:00:00',
+			duration: '1 jour · 1h45',
 			type: 'Retard',
-			course: 'Communication',
-			status: 'Validé',
-			justification: 'Non fourni'
+			status: 'Injustifiée',
+			justification: 'Justificatif invalide'
 		},
 		{
-			date: '08/01/2025',
+			id: 'hist-20250108',
+			periodStart: '2025-01-08T14:00:00',
+			periodEnd: '2025-01-08T17:00:00',
+			duration: '1 jour · 3h',
 			type: 'Absence',
-			course: 'Anglais',
 			status: 'Justifiée',
 			justification: 'Certificat médical'
 		}
@@ -88,28 +73,35 @@
 		}
 	];
 
-	const typePills: Record<AbsenceRow['type'], string> = {
+	const typePills: Record<DashboardAbsenceRow['type'], string> = {
 		Absence: 'bg-rose-50 text-rose-600',
 		Retard: 'bg-amber-50 text-amber-700'
 	};
 
-	const statusPills: Record<AbsenceRow['status'], string> = {
+	const statusPills: Record<DashboardAbsenceRow['status'], string> = {
 		'En attente': 'bg-amber-50 text-amber-700',
-		Validé: 'bg-emerald-50 text-emerald-600',
-		Justifiée: 'bg-emerald-50 text-emerald-600'
+		Justifiée: 'bg-emerald-50 text-emerald-600',
+		Injustifiée: 'bg-rose-50 text-rose-600'
 	};
 
 	const absencesColumns = [
-		{
-			key: 'date',
-			label: 'Date',
-			cellClass: 'font-medium text-slate-900'
-		},
+		{ key: 'period', label: 'Période' },
+		{ key: 'duration', label: 'Durée', align: 'center' },
 		{ key: 'type', label: 'Type', align: 'left' },
-		{ key: 'course', label: 'Cours' },
 		{ key: 'status', label: 'Statut' },
 		{ key: 'justification', label: 'Justificatif', cellClass: 'text-slate-500' }
-	] satisfies TableColumn<AbsenceRow>[];
+	] satisfies TableColumn<DashboardAbsenceRow>[];
+
+	const historyDateFormatter = new Intl.DateTimeFormat('fr-FR', {
+		weekday: 'short',
+		day: '2-digit',
+		month: 'short',
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false
+	});
+
+	const formatHistoryDate = (value: string) => historyDateFormatter.format(new Date(value));
 </script>
 
 <svelte:window on:click={() => (isSemesterMenuOpen = false)} />
@@ -231,7 +223,7 @@
 				<div class="relative">
 					<button
 						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
+						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
 						aria-haspopup="listbox"
 						aria-expanded={isSemesterMenuOpen}
 						on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
@@ -276,8 +268,21 @@
 			</div>
 			<Table columns={absencesColumns} rows={absencesHistory} caption="Historique des absences">
 				<svelte:fragment slot="cell" let:row let:column let:value>
-					{@const typedRow = row as AbsenceRow}
-					{#if column.key === 'type'}
+					{@const typedRow = row as DashboardAbsenceRow}
+					{#if column.key === 'period'}
+						<div class="space-y-1 text-sm font-semibold text-slate-900">
+							<p>
+								<span class="text-slate-500">Du</span>
+								<span class="ml-2">{formatHistoryDate(typedRow.periodStart)}</span>
+							</p>
+							<p>
+								<span class="text-slate-500">au</span>
+								<span class="ml-2">{formatHistoryDate(typedRow.periodEnd)}</span>
+							</p>
+						</div>
+					{:else if column.key === 'duration'}
+						<span class="text-sm font-semibold text-slate-900">{typedRow.duration}</span>
+					{:else if column.key === 'type'}
 						<span class={`rounded-full px-3 py-1 text-xs font-semibold ${typePills[typedRow.type]}`}>
 							{typedRow.type}
 						</span>
