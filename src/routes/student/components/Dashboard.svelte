@@ -1,56 +1,20 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
-	import type { TableColumn } from '$lib/types/table';
+	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AlertBanner, DashboardAbsenceRow, Notification } from '$lib/types/dashboard';
+
+	let stats = { totalAbsences: 0, justified: 0, unjustified: 0, pending: 0 };
+	let absencesHistory: DashboardAbsenceRow[] = [];
+	let alerts: AlertBanner[] = [];
+	let isLoading = true;
+	let error: string | null = null;
+	const studentId = '1'; // TODO: Get from auth context
 
 	const semesterOptions = ['Semestre 1 - 2024/2025', 'Semestre 2 - 2024/2025'];
 	let selectedSemester = semesterOptions[0];
 	let isSemesterMenuOpen = false;
-
-	const alerts: AlertBanner[] = [
-		{
-			type: 'warning',
-			title: "Seuil d'absences dépassé",
-			description: "Vous avez dépassé 15% d'absences pour ce semestre"
-		},
-		{
-			type: 'info',
-			title: 'Justificatif en attente',
-			description: 'Absence du 15/01/2025 nécessite un justificatif',
-			action: 'la justifier'
-		}
-	];
-
-	const absencesHistory: DashboardAbsenceRow[] = [
-		{
-			id: 'hist-20250116',
-			periodStart: '2025-01-15T08:00:00',
-			periodEnd: '2025-01-16T11:00:00',
-			duration: '2 jours · 5h',
-			type: 'Absence',
-			status: 'En attente',
-			justification: 'Justificatif en attente'
-		},
-		{
-			id: 'hist-20250112',
-			periodStart: '2025-01-12T10:15:00',
-			periodEnd: '2025-01-12T12:00:00',
-			duration: '1 jour · 1h45',
-			type: 'Retard',
-			status: 'Injustifiée',
-			justification: 'Justificatif invalide'
-		},
-		{
-			id: 'hist-20250108',
-			periodStart: '2025-01-08T14:00:00',
-			periodEnd: '2025-01-08T17:00:00',
-			duration: '1 jour · 3h',
-			type: 'Absence',
-			status: 'Justifiée',
-			justification: 'Certificat médical'
-		}
-	];
 
 	const notifications: Notification[] = [
 		{
@@ -73,23 +37,50 @@
 		}
 	];
 
+	const fetchDashboardData = async () => {
+		try {
+			isLoading = true;
+			error = null;
+			const response = await fetch(`/api/dashboard?studentId=${studentId}`);
+			if (!response.ok) throw new Error('Failed to fetch dashboard data');
+			const data = await response.json();
+			stats = data.stats;
+			absencesHistory = data.absenceHistory;
+			alerts = data.alerts.map((alert: any) => ({
+				type: 'info',
+				title: alert.type,
+				description: alert.message
+			}));
+		} catch (err) {
+			error = err instanceof Error ? err.message : 'Unknown error';
+		} finally {
+			isLoading = false;
+		}
+	};
+
+	onMount(() => {
+		fetchDashboardData();
+	});
+
 	const typePills: Record<DashboardAbsenceRow['type'], string> = {
 		Absence: 'bg-rose-50 text-rose-600',
 		Retard: 'bg-amber-50 text-amber-700'
 	};
 
-	const statusPills: Record<DashboardAbsenceRow['status'], string> = {
+	const statusPills: Record<string, string> = {
 		'En attente': 'bg-amber-50 text-amber-700',
-		Justifiée: 'bg-emerald-50 text-emerald-600',
-		Injustifiée: 'bg-rose-50 text-rose-600'
+		'Justifiée': 'bg-emerald-50 text-emerald-600',
+		'Injustifiée': 'bg-rose-50 text-rose-600',
+		'Approuvée': 'bg-emerald-50 text-emerald-600',
+		'Rejetée': 'bg-rose-100 text-rose-700',
+		'Sans justification': 'bg-rose-50 text-rose-600'
 	};
 
 	const absencesColumns = [
-		{ key: 'period', label: 'Période' },
-		{ key: 'duration', label: 'Durée', align: 'center' },
+		{ key: 'absenceDate', label: 'Période' },
 		{ key: 'type', label: 'Type', align: 'left' },
-		{ key: 'status', label: 'Statut' },
-		{ key: 'justification', label: 'Justificatif', cellClass: 'text-slate-500' }
+		{ key: 'courseName', label: 'Cours' },
+		{ key: 'justificationStatus', label: 'Justificatif', cellClass: 'text-slate-500' }
 	] satisfies TableColumn<DashboardAbsenceRow>[];
 
 	const historyDateFormatter = new Intl.DateTimeFormat('fr-FR', {
@@ -101,7 +92,32 @@
 		hour12: false
 	});
 
-	const formatHistoryDate = (value: string) => historyDateFormatter.format(new Date(value));
+	const formatHistoryDate = (value: string | Date) => historyDateFormatter.format(new Date(value));
+
+	// Render function for table cells
+	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
+		const typedRow = row as DashboardAbsenceRow;
+		if (column.key === 'absenceDate') {
+			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
+				<p><span class="text-slate-500">Du</span> <span class="ml-2">${formatHistoryDate(typedRow.absenceDate)}</span></p>
+			</div>`;
+		}
+		if (column.key === 'type') {
+			return `<span class="rounded-full px-3 py-1 text-xs font-semibold ${typePills[typedRow.type] || 'bg-slate-50 text-slate-600'}">
+				${typedRow.type}
+			</span>`;
+		}
+		if (column.key === 'courseName') {
+			return `<p class="text-sm font-semibold text-slate-900">${typedRow.courseName || '—'}</p>`;
+		}
+		if (column.key === 'justificationStatus') {
+			const statusClass = statusPills[typedRow.justificationStatus] || 'bg-slate-50 text-slate-600';
+			return `<span class="text-xs font-semibold ${statusClass} rounded-full px-3 py-1">
+				${typedRow.justificationStatus}
+			</span>`;
+		}
+		return `<span>${value ?? '—'}</span>`;
+	};
 </script>
 
 <svelte:window on:click={() => (isSemesterMenuOpen = false)} />
@@ -123,35 +139,29 @@
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		<Card
 			label="Absences ce semestre"
-			value="3"
-			comparison="+1 vs semestre dernier"
+			value={String(stats.totalAbsences)}
 			iconClass="fa-solid fa-user-minus"
 			iconBg="bg-indigo-50 text-indigo-600"
 			iconRing="ring-indigo-100"
 		/>
 		<Card
-			label="Retards ce mois"
-			value="5"
-			comparison="-2 vs semestre dernier"
-			iconClass="fa-solid fa-clock"
-			iconBg="bg-sky-50 text-sky-600"
-			iconRing="ring-sky-100"
+			label="Injustifiées"
+			value={String(stats.unjustified)}
+			iconClass="fa-solid fa-circle-exclamation"
+			iconBg="bg-rose-50 text-rose-600"
+			iconRing="ring-rose-100"
 		/>
 		<Card
-			label="Taux de présence"
-			value="87%"
-			comparison="+3% vs semestre dernier"
-			detail="109/125 heures"
-			progress={87}
-			iconClass="fa-solid fa-user-check"
+			label="Justifiées"
+			value={String(stats.justified)}
+			iconClass="fa-solid fa-file-circle-check"
 			iconBg="bg-emerald-50 text-emerald-600"
 			iconRing="ring-emerald-100"
 		/>
 		<Card
-			label="Alertes actives"
-			value="2"
-			comparison="Seuil critique atteint"
-			iconClass="fa-solid fa-bell"
+			label="En attente"
+			value={String(stats.pending)}
+			iconClass="fa-solid fa-hourglass-end"
 			iconBg="bg-amber-50 text-amber-600"
 			iconRing="ring-amber-100"
 		/>
@@ -160,44 +170,51 @@
 	<div class="space-y-4">
 		<h2 class="text-base font-semibold text-slate-900">Alertes, rappels et DS à rattraper</h2>
 		<div class="space-y-4">
-			{#each alerts as alert}
-				<div
-					class={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
-						alert.type === 'warning' ? 'border-amber-200 bg-amber-50' : 'border-sky-200 bg-sky-50'
-					}`}
-				>
-					<div class="flex items-start gap-3">
-						<div
-							class={`rounded-full p-2 ${alert.type === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700'}`}
-						>
-							{#if alert.type === 'warning'}
-								<svg
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="1.5"
-									class="h-5 w-5"
-								>
-									<path d="M12 9v4" />
-									<path d="M12 17h.01" />
-									<path
-										d="M5.07 19H18.9a2 2 0 0 0 1.79-2.89L13.8 4.52a2 2 0 0 0-3.58 0L3.28 16.11A2 2 0 0 0 5.07 19Z"
-									/>
-								</svg>
-							{:else}
-								<svg
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="1.5"
-									class="h-5 w-5"
-								>
-									<path
-										d="M4 6h16M6 6v-.75A2.25 2.25 0 0 1 8.25 3h7.5A2.25 2.25 0 0 1 18 5.25V6m-4 6v6m-4-6v6M5 6h14v14H5z"
-									/>
-								</svg>
-							{/if}
-						</div>
+			{#if isLoading}
+				<p class="text-slate-500">Chargement...</p>
+			{:else if error}
+				<p class="text-red-600">Erreur : {error}</p>
+			{:else if alerts.length === 0}
+				<p class="text-slate-500">Aucune alerte</p>
+			{:else}
+				{#each alerts as alert}
+					<div
+						class={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
+							alert.type === 'warning' ? 'border-amber-200 bg-amber-50' : 'border-sky-200 bg-sky-50'
+						}`}
+					>
+						<div class="flex items-start gap-3">
+							<div
+								class={`rounded-full p-2 ${alert.type === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700'}`}
+							>
+								{#if alert.type === 'warning'}
+									<svg
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="1.5"
+										class="h-5 w-5"
+									>
+										<path d="M12 9v4" />
+										<path d="M12 17h.01" />
+										<path
+											d="M5.07 19H18.9a2 2 0 0 0 1.79-2.89L13.8 4.52a2 2 0 0 0-3.58 0L3.28 16.11A2 2 0 0 0 5.07 19Z"
+										/>
+									</svg>
+								{:else}
+									<svg
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="1.5"
+										class="h-5 w-5"
+									>
+										<path
+											d="M4 6h16M6 6v-.75A2.25 2.25 0 0 1 8.25 3h7.5A2.25 2.25 0 0 1 18 5.25V6m-4 6v6m-4-6v6M5 6h14v14H5z"
+										/>
+									</svg>
+								{/if}
+							</div>
 						<div>
 							<p class="text-sm font-semibold text-slate-900">{alert.title}</p>
 							<p class="text-sm text-slate-600">{alert.description}</p>
@@ -210,91 +227,79 @@
 					{/if}
 				</div>
 			{/each}
-		</div>
+		{/if}
 	</div>
+</div>
 
-	<div class="lg:col-span-2">
-		<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-			<div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-				<div>
-					<h2 class="text-lg font-semibold text-slate-900">Historique des absences</h2>
-					<p class="text-sm text-slate-500">Suivez vos absences, retards et justificatifs.</p>
-				</div>
-				<div class="relative">
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						aria-haspopup="listbox"
-						aria-expanded={isSemesterMenuOpen}
-						on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
-					>
-						{selectedSemester}
-						<svg
-							class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isSemesterMenuOpen}
-						<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
-							{#each semesterOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-										option === selectedSemester
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => {
-										selectedSemester = option;
-										isSemesterMenuOpen = false;
-									}}
-								>
-									{option}
-									{#if option === selectedSemester}
-										<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+<div class="lg:col-span-2">
+	<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+		<div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+			<div>
+				<h2 class="text-lg font-semibold text-slate-900">Historique des absences</h2>
+				<p class="text-sm text-slate-500">Suivez vos absences, retards et justificatifs.</p>
 			</div>
-			<Table columns={absencesColumns} rows={absencesHistory} caption="Historique des absences">
-				<svelte:fragment slot="cell" let:row let:column let:value>
-					{@const typedRow = row as DashboardAbsenceRow}
-					{#if column.key === 'period'}
-						<div class="space-y-1 text-sm font-semibold text-slate-900">
-							<p>
-								<span class="text-slate-500">Du</span>
-								<span class="ml-2">{formatHistoryDate(typedRow.periodStart)}</span>
-							</p>
-							<p>
-								<span class="text-slate-500">au</span>
-								<span class="ml-2">{formatHistoryDate(typedRow.periodEnd)}</span>
-							</p>
-						</div>
-					{:else if column.key === 'duration'}
-						<span class="text-sm font-semibold text-slate-900">{typedRow.duration}</span>
-					{:else if column.key === 'type'}
-						<span class={`rounded-full px-3 py-1 text-xs font-semibold ${typePills[typedRow.type]}`}>
-							{typedRow.type}
-						</span>
-					{:else if column.key === 'status'}
-						<span class={`rounded-full px-3 py-1 text-xs font-semibold ${statusPills[typedRow.status]}`}>
-							{typedRow.status}
-						</span>
-					{:else}
-						<span>{value ?? '—'}</span>
-					{/if}
-				</svelte:fragment>
-			</Table>
+			<div class="relative">
+				<button
+					type="button"
+					class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
+					aria-haspopup="listbox"
+					aria-expanded={isSemesterMenuOpen}
+					on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
+				>
+					{selectedSemester}
+					<svg
+						class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
+						viewBox="0 0 20 20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.5"
+					>
+						<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+					</svg>
+				</button>
+				{#if isSemesterMenuOpen}
+					<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
+						{#each semesterOptions as option}
+							<button
+								type="button"
+								class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
+									option === selectedSemester
+										? 'bg-slate-100 text-slate-900'
+										: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+								}`}
+								on:click|stopPropagation={() => {
+									selectedSemester = option;
+									isSemesterMenuOpen = false;
+								}}
+							>
+								{option}
+								{#if option === selectedSemester}
+									<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
+										<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
+									</svg>
+								{/if}
+							</button>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		</div>
+		{#if isLoading}
+			<div class="px-6 py-12 text-center">
+				<p class="text-slate-500">Chargement...</p>
+			</div>
+		{:else if error}
+			<div class="px-6 py-12 text-center">
+				<p class="text-red-600">Erreur : {error}</p>
+			</div>
+		{:else}
+			<Table 
+				columns={absencesColumns} 
+				rows={absencesHistory} 
+				caption="Historique des absences"
+				cellRenderer={cellRenderer}
+			/>
+		{/if}
 		</div>
 	</div>
 

@@ -2,17 +2,24 @@ export type AbsenceType = 'Absence' | 'Retard';
 
 export type AbsenceStatus = 'En attente' | 'Justifiée' | 'Injustifiée';
 
-export type JustificationStatus = 'A fournir' | 'Reçue' | 'Invalide';
+export type JustificationStatus =
+	| 'A fournir'
+	| 'Reçue'
+	| 'Invalide'
+	| 'Sans justification'
+	| 'Approuvée'
+	| 'Rejetée'
+	| 'En attente';
 
 export type AbsenceRecord = {
 	id: string;
 	type: AbsenceType;
-	periodStart: string;
-	periodEnd: string;
-	durationSummary: string;
-	status: AbsenceStatus;
-	needsJustification: boolean;
-	justificationStatus?: JustificationStatus;
+	absenceDate: string;
+	dateRecorded: string;
+	reason?: string;
+	justificationStatus: JustificationStatus;
+	courseName?: string;
+	courseCode?: string;
 };
 
 export type TypeFilterValue = 'all' | AbsenceType;

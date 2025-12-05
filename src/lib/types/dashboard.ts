@@ -9,13 +9,12 @@ export type AlertBanner = {
 
 export type DashboardAbsenceRow = {
 	id: string;
-	periodStart: string;
-	periodEnd: string;
-	duration: string;
+	absenceDate: string;
+	dateRecorded: string;
 	type: AbsenceType;
-	status: AbsenceStatus;
-	justification: string;
-	justificationStatus?: JustificationStatus;
+	justificationStatus: JustificationStatus;
+	courseName?: string;
+	courseCode?: string;
 };
 
 export type Notification = {

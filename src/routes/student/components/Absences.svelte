@@ -1,21 +1,14 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
-	import type { TableColumn } from '$lib/types/table';
+	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
 
-	const attendanceRate = '87%';
-
-	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
-	$: unjustifiedCount = absenceRows.filter((r) => r.status === 'Injustifiée').length;
-	$: justifiedCount = absenceRows.filter((r) => r.status === 'Justifiée').length;
-
-	$: absenceStats = [
-		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-xmark', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-		{ label: 'Injustifiées', value: String(unjustifiedCount), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-		{ label: 'Justifiées', value: String(justifiedCount), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
-		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
-	];
+	let absenceRows: AbsenceRecord[] = [];
+	let isLoading = true;
+	let error: string | null = null;
+	const studentId = '1'; // TODO: Get from auth context
 
 	const typeFilters: { label: string; value: TypeFilterValue }[] = [
 		{ label: 'Tous', value: 'all' },
@@ -37,132 +30,120 @@
 		{ label: 'Toute la période', value: 'all' }
 	];
 
-	const absenceRows: AbsenceRecord[] = [
-		{
-			id: 'grp-20251127',
-			type: 'Absence',
-			periodStart: '2025-11-27T08:00:00',
-			periodEnd: '2025-11-28T16:00:00',
-			durationSummary: '2 jours · 6h',
-			status: 'En attente',
-			needsJustification: true,
-			justificationStatus: 'A fournir'
-		},
-		{
-			id: 'grp-20251125',
-			type: 'Absence',
-			periodStart: '2025-11-25T10:15:00',
-			periodEnd: '2025-11-25T16:00:00',
-			durationSummary: '1 jour · 4h45',
-			status: 'Justifiée',
-			needsJustification: true,
-			justificationStatus: 'Reçue'
-		},
-		{
-			id: 'grp-20251121',
-			type: 'Absence',
-			periodStart: '2025-11-21T14:00:00',
-			periodEnd: '2025-11-21T17:00:00',
-			durationSummary: '1 jour · 3h',
-			status: 'Justifiée',
-			needsJustification: true,
-			justificationStatus: 'Reçue'
-		},
-		{
-			id: 'ret-20251118',
-			type: 'Retard',
-			periodStart: '2025-11-18T09:00:00',
-			periodEnd: '2025-11-18T09:45:00',
-			durationSummary: '45 min',
-			status: 'Injustifiée',
-			needsJustification: true,
-			justificationStatus: 'Invalide'
-		},
-		{
-			id: 'grp-20251115',
-			type: 'Absence',
-			periodStart: '2025-11-15T13:00:00',
-			periodEnd: '2025-11-15T18:00:00',
-			durationSummary: '1 jour · 5h',
-			status: 'En attente',
-			needsJustification: true,
-			justificationStatus: 'A fournir'
-		},
-		{
-			id: 'grp-20251112',
-			type: 'Absence',
-			periodStart: '2025-11-12T16:00:00',
-			periodEnd: '2025-11-12T18:00:00',
-			durationSummary: '1 jour · 2h',
-			status: 'Justifiée',
-			needsJustification: true,
-			justificationStatus: 'Reçue'
+	const fetchAbsences = async () => {
+		try {
+			isLoading = true;
+			error = null;
+			const params = new URLSearchParams({
+				studentId,
+				type: activeTypeFilter,
+				status: selectedStatus,
+				page: String(currentPage),
+				limit: String(pageSize)
+			});
+			if (selectedPeriod !== 'all') {
+				const startDate = new Date();
+				startDate.setDate(startDate.getDate() - Number(selectedPeriod));
+				params.set('startDate', startDate.toISOString());
+			}
+			const response = await fetch(`/api/absences?${params.toString()}`);
+			if (!response.ok) throw new Error('Failed to fetch absences');
+			const data = await response.json();
+			absenceRows = data.data;
+			totalPages = data.pagination.pages;
+			totalCount = data.pagination.total;
+		} catch (err) {
+			error = err instanceof Error ? err.message : 'Unknown error';
+		} finally {
+			isLoading = false;
 		}
-	];
+	};
+
+	onMount(() => {
+		fetchAbsences();
+	});
 
 	const absenceColumns = [
 		{ key: 'select', label: '', headerClass: 'w-12' },
-		{ key: 'period', label: 'Période' },
+		{ key: 'absenceDate', label: 'Période' },
 		{ key: 'type', label: 'Type', align: 'center' },
-		{ key: 'duration', label: 'Durée', align: 'center' },
-		{ key: 'status', label: 'Statut' },
-		{ key: 'justification', label: 'Justificatif' },
+		{ key: 'courseName', label: 'Cours' },
+		{ key: 'justificationStatus', label: 'Justificatif' },
 		{ key: 'actions', label: '', align: 'right', headerClass: 'w-12' }
 	] satisfies TableColumn<AbsenceRecord>[];
 
-	const statusPills: Record<AbsenceRecord['status'], string> = {
+	const statusPills: Record<string, string> = {
 		'En attente': 'bg-amber-50 text-amber-700',
-		Justifiée: 'bg-emerald-50 text-emerald-600',
-		Injustifiée: 'bg-rose-50 text-rose-600'
+		'Justifiée': 'bg-emerald-50 text-emerald-600',
+		'Injustifiée': 'bg-rose-50 text-rose-600',
+		'Sans justification': 'bg-rose-50 text-rose-600',
+		'Approuvée': 'bg-emerald-50 text-emerald-600',
+		'Rejetée': 'bg-rose-100 text-rose-700'
 	};
 
-	const typePills: Record<AbsenceRecord['type'], string> = {
+	const typePills: Record<string, string> = {
 		Absence: 'bg-rose-50 text-rose-600',
 		Retard: 'bg-sky-50 text-sky-700'
 	};
-
-	const justificationPills: Record<NonNullable<AbsenceRecord['justificationStatus']>, string> = {
-		'A fournir': 'bg-rose-50 text-rose-600',
-		'Reçue': 'bg-emerald-50 text-emerald-600',
-		'Invalide': 'bg-rose-100 text-rose-700'
-	};
-
-	const MS_IN_DAY = 86_400_000;
-
-	let selectedStatus: StatusFilterValue = 'all';
-	let selectedPeriod = '30';
-	let activeTypeFilter: TypeFilterValue = 'all';
-	const pageSize = 5;
-	let currentPage = 1;
-	let totalPages = 1;
-	let pageStart = 0;
-	let showingStart = 0;
-	let showingEnd = 0;
-	let paginatedRows: AbsenceRecord[] = absenceRows.slice(0, pageSize);
-	let selectedRowIds = new Set<string>();
-	let selectAllCheckbox: HTMLInputElement | null = null;
-	let isStatusMenuOpen = false;
-	let isPeriodMenuOpen = false;
 
 	const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
 		weekday: 'short',
 		day: '2-digit',
 		month: 'short',
+		year: 'numeric',
 		hour: '2-digit',
 		minute: '2-digit',
 		hour12: false
 	});
 
-	const formatDateTime = (value: string) => dateFormatter.format(new Date(value));
+	const formatDateTime = (value: string | Date) => dateFormatter.format(new Date(value));
 
-	const matchesPeriod = (record: AbsenceRecord, period: string) => {
-		if (period === 'all') return true;
-		const days = Number(period);
-		if (Number.isNaN(days)) return true;
-		const cutoff = Date.now() - days * MS_IN_DAY;
-		const recordEnd = new Date(record.periodEnd).getTime();
-		return recordEnd >= cutoff;
+	// Render function for cells
+	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
+		const record = row as AbsenceRecord;
+		if (column.key === 'select') {
+			return `<input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500" ${selectedRowIds.has(record.id) ? 'checked' : ''} />`;
+		}
+		if (column.key === 'absenceDate') {
+			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
+				<p><span class="text-slate-500">Du</span> <span class="ml-2">${formatDateTime(record.absenceDate)}</span></p>
+			</div>`;
+		}
+		if (column.key === 'type') {
+			return `<span class="rounded-full px-3 py-1 text-xs font-semibold ${typePills[record.type] || 'bg-slate-50 text-slate-600'}">
+				${record.type}
+			</span>`;
+		}
+		if (column.key === 'courseName') {
+			return `<p class="font-semibold text-slate-900">${record.courseName || '—'}</p>`;
+		}
+		if (column.key === 'justificationStatus') {
+			const statusClass = statusPills[record.justificationStatus] || 'bg-slate-50 text-slate-600';
+			return `<span class="rounded-full px-3 py-1 text-xs font-semibold ${statusClass}">
+				${record.justificationStatus}
+			</span>`;
+		}
+		if (column.key === 'actions') {
+			return `<div class="flex justify-end">
+				<button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700" aria-label="Afficher les actions">
+					<i class="fa-solid fa-ellipsis-vertical"></i>
+				</button>
+			</div>`;
+		}
+		return `<span>${value ?? '—'}</span>`;
 	};
+
+	let selectedStatus: StatusFilterValue = 'all';
+	let selectedPeriod = '30';
+	let activeTypeFilter: TypeFilterValue = 'all';
+	const pageSize = 10;
+	let currentPage = 1;
+	let totalPages = 1;
+	let totalCount = 0;
+	let selectedRowIds = new Set<string>();
+	let selectAllCheckbox: HTMLInputElement | undefined;
+	let isStatusMenuOpen = false;
+	let isPeriodMenuOpen = false;
 
 	const resetFilters = () => {
 		selectedStatus = 'all';
@@ -172,18 +153,21 @@
 		selectedRowIds = new Set();
 		isStatusMenuOpen = false;
 		isPeriodMenuOpen = false;
+		fetchAbsences();
 	};
 
 	const setStatusFilter = (value: StatusFilterValue) => {
 		selectedStatus = value;
 		currentPage = 1;
 		isStatusMenuOpen = false;
+		fetchAbsences();
 	};
 
 	const setPeriodFilter = (value: string) => {
 		selectedPeriod = value;
 		currentPage = 1;
 		isPeriodMenuOpen = false;
+		fetchAbsences();
 	};
 
 	const getStatusLabel = (value: StatusFilterValue) =>
@@ -203,9 +187,9 @@
 	};
 
 	const toggleVisibleSelection = () => {
-		if (paginatedRows.length === 0) return;
+		if (absenceRows.length === 0) return;
 		const next = new Set(selectedRowIds);
-		const visibleIds = paginatedRows.map((row) => row.id);
+		const visibleIds = absenceRows.map((row) => row.id);
 		const allSelected = visibleIds.every((id) => next.has(id));
 		if (allSelected) {
 			visibleIds.forEach((id) => next.delete(id));
@@ -216,30 +200,33 @@
 	};
 
 	const goToPrevious = () => {
-		if (currentPage > 1) currentPage -= 1;
+		if (currentPage > 1) {
+			currentPage -= 1;
+			fetchAbsences();
+		}
 	};
 
 	const goToNext = () => {
-		if (currentPage < totalPages) currentPage += 1;
+		if (currentPage < totalPages) {
+			currentPage += 1;
+			fetchAbsences();
+		}
 	};
 
-	
-	$: filteredAbsences = absenceRows.filter((record) => {
-		const matchStatus = selectedStatus === 'all' || record.status === selectedStatus;
-		const matchType = activeTypeFilter === 'all' || record.type === activeTypeFilter;
-		return matchStatus && matchType && matchesPeriod(record, selectedPeriod);
-	});
+	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
+	$: unjustifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Sans justification' || r.justificationStatus === 'Rejetée' || r.justificationStatus === 'En attente').length;
+	$: justifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Approuvée').length;
+	$: attendanceRate = '87%'; // TODO: Calculate from data
 
-	$: totalPages = Math.max(1, Math.ceil(filteredAbsences.length / pageSize));
-	$: if (currentPage > totalPages) {
-		currentPage = totalPages;
-	}
-	$: pageStart = (currentPage - 1) * pageSize;
-	$: paginatedRows = filteredAbsences.slice(pageStart, pageStart + pageSize);
-	$: showingStart = filteredAbsences.length === 0 ? 0 : pageStart + 1;
-	$: showingEnd = Math.min(pageStart + pageSize, filteredAbsences.length);
-	$: visibleSelectedCount = paginatedRows.filter((row) => selectedRowIds.has(row.id)).length;
-	$: allVisibleSelected = paginatedRows.length > 0 && visibleSelectedCount === paginatedRows.length;
+	$: absenceStats = [
+		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-xmark', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
+		{ label: 'Injustifiées', value: String(unjustifiedCount), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
+		{ label: 'Justifiées', value: String(justifiedCount), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
+		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
+	];
+
+	$: visibleSelectedCount = absenceRows.filter((row) => selectedRowIds.has(row.id)).length;
+	$: allVisibleSelected = absenceRows.length > 0 && visibleSelectedCount === absenceRows.length;
 	$: partiallySelected = visibleSelectedCount > 0 && !allVisibleSelected;
 	$: if (selectAllCheckbox) {
 		selectAllCheckbox.indeterminate = partiallySelected;
@@ -394,127 +381,63 @@
 			</div>
 		</div>
 		<div class="px-2 pb-2 pt-4 sm:px-4">
-			<Table
-				columns={absenceColumns}
-				rows={paginatedRows}
-				caption="Liste des absences et retards"
-				emptyMessage="Aucune absence à afficher"
-				tableWrapperClass="rounded-2xl"
-			>
-				<svelte:fragment slot="header" let:column>
-					{#if column.key === 'select'}
-						<input
-							type="checkbox"
-							class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500"
-							on:change={toggleVisibleSelection}
-							bind:this={selectAllCheckbox}
-						/>
+			{#if isLoading}
+				<div class="text-center py-12">
+					<p class="text-slate-500">Chargement des données...</p>
+				</div>
+			{:else if error}
+				<div class="text-center py-12">
+					<p class="text-red-600">Erreur : {error}</p>
+					<button
+						type="button"
+						class="mt-4 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+						on:click={fetchAbsences}
+					>
+						Réessayer
+					</button>
+				</div>
+			{:else}
+				<Table
+					columns={absenceColumns}
+					rows={absenceRows}
+					caption="Liste des absences et retards"
+					emptyMessage="Aucune absence à afficher"
+					tableWrapperClass="rounded-2xl"
+					cellRenderer={cellRenderer}
+				/>
+			{/if}
+		</div>
+		<div class="px-6 py-4 border-t border-slate-100">
+			<div class="flex flex-col gap-4 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
+				<p>
+					{#if totalCount === 0}
+						Aucun enregistrement à afficher.
 					{:else}
-						{column.label}
+						Affichage de {(currentPage - 1) * pageSize + 1} à {Math.min(currentPage * pageSize, totalCount)} sur {totalCount} entrée{totalCount > 1 ? 's' : ''}.
 					{/if}
-				</svelte:fragment>
-				<svelte:fragment slot="cell" let:row let:column let:value>
-					{@const record = row as AbsenceRecord}
-					{#if column.key === 'select'}
-						<input
-							type="checkbox"
-							class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500"
-							checked={selectedRowIds.has(record.id)}
-							on:change={() => toggleRowSelection(record.id)}
-						/>
-					{:else if column.key === 'period'}
-						<div class="space-y-1 text-sm font-semibold text-slate-900">
-							<p>
-								<span class="text-slate-500">Du</span>
-								<span class="ml-2">{formatDateTime(record.periodStart)}</span>
-							</p>
-							<p>
-								<span class="text-slate-500">au</span>
-								<span class="ml-2">{formatDateTime(record.periodEnd)}</span>
-							</p>
-						</div>
-					{:else if column.key === 'type'}
-						<span class={`rounded-full px-3 py-1 text-xs font-semibold ${typePills[record.type]}`}>
-							{record.type}
-						</span>
-					{:else if column.key === 'duration'}
-						<p class="font-semibold text-slate-900">{record.durationSummary}</p>
-					{:else if column.key === 'status'}
-						<span class={`rounded-full px-3 py-1 text-xs font-semibold ${statusPills[record.status]}`}>
-							{record.status}
-						</span>
-					{:else if column.key === 'justification'}
-						{#if !record.needsJustification}
-							<span class="text-xs font-semibold text-slate-400">Non requis</span>
-						{:else if record.justificationStatus}
-							<span class={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-								justificationPills[record.justificationStatus] ?? 'bg-slate-50 text-slate-600'
-							}`}>
-								{record.justificationStatus}
-							</span>
-						{:else}
-							<span class="text-xs font-semibold text-slate-400">En attente</span>
-						{/if}
-					{:else if column.key === 'actions'}
-						<div class="flex justify-end">
-							<button
-								type="button"
-								class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700"
-								aria-label="Afficher les actions"
-							>
-								<i class="fa-solid fa-ellipsis-vertical"></i>
-							</button>
-						</div>
-					{:else}
-						<span>{value ?? '—'}</span>
-					{/if}
-				</svelte:fragment>
-				<svelte:fragment slot="empty">
-					<div class="space-y-2 text-center">
-						<p class="text-sm font-semibold text-slate-900">Aucun résultat</p>
-						<p class="text-sm text-slate-500">Aucune absence ne correspond aux filtres sélectionnés.</p>
-						<button
-							type="button"
-							class="text-sm font-semibold text-slate-900"
-							on:click={resetFilters}
-						>
-							Réinitialiser les filtres
-						</button>
-					</div>
-				</svelte:fragment>
-				<svelte:fragment slot="footer">
-					<div class="flex flex-col gap-4 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
-						<p>
-							{#if filteredAbsences.length === 0}
-								Aucun enregistrement à afficher.
-							{:else}
-								Affichage de {showingStart} à {showingEnd} sur {filteredAbsences.length} entrée{filteredAbsences.length > 1 ? 's' : ''}.
-							{/if}
-						</p>
-						<div class="flex items-center gap-3">
-							<button
-								type="button"
-								class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-								disabled={currentPage === 1}
-								on:click={goToPrevious}
-							>
-								<i class="fa-solid fa-arrow-left"></i>
-								Précédent
-							</button>
-							<span class="text-sm font-medium text-slate-500">Page {currentPage} / {totalPages}</span>
-							<button
-								type="button"
-								class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-								disabled={currentPage === totalPages || filteredAbsences.length === 0}
-								on:click={goToNext}
-							>
-								Suivant
-								<i class="fa-solid fa-arrow-right"></i>
-							</button>
-						</div>
-					</div>
-				</svelte:fragment>
-			</Table>
+				</p>
+				<div class="flex items-center gap-3">
+					<button
+						type="button"
+						class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+						disabled={currentPage === 1}
+						on:click={goToPrevious}
+					>
+						<i class="fa-solid fa-arrow-left"></i>
+						Précédent
+					</button>
+					<span class="text-sm font-medium text-slate-500">Page {currentPage} / {totalPages}</span>
+					<button
+						type="button"
+						class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+						disabled={currentPage === totalPages || totalCount === 0}
+						on:click={goToNext}
+					>
+						Suivant
+						<i class="fa-solid fa-arrow-right"></i>
+					</button>
+				</div>
+			</div>
 		</div>
 	</div>
 </section>

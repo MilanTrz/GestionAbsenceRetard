@@ -14,6 +14,11 @@
 	export let rowClass: ((row: TableRow, index: number) => string) | undefined = undefined;
 	export let footerClass = 'px-6 py-4';
 
+	// Renderer functions - optional alternatives to slots
+	export let cellRenderer: ((row: TableRow, column: TableColumn, value: unknown, index: number) => string) | undefined = undefined;
+	export let headerRenderer: ((column: TableColumn) => string) | undefined = undefined;
+	export let emptyRenderer: (() => string) | undefined = undefined;
+
 	const alignClass = (align: TableColumn['align']) => {
 		if (align === 'center') return 'text-center';
 		if (align === 'right') return 'text-right';
@@ -46,7 +51,9 @@
 					<th
 						class={`px-6 py-3 ${headerTextClass} ${column.headerClass ?? ''} ${alignClass(column.align)}`.trim()}
 					>
-						{#if hasHeaderSlot}
+						{#if headerRenderer}
+							{@html headerRenderer(column)}
+						{:else if hasHeaderSlot}
 							<slot name="header" {column}>
 								{column.label}
 							</slot>
@@ -61,7 +68,9 @@
 			{#if rows.length === 0}
 				<tr>
 					<td colspan={Math.max(columns.length, 1)} class="px-6 py-10 text-center text-sm text-slate-500">
-						{#if hasEmptySlot}
+						{#if emptyRenderer}
+							{@html emptyRenderer()}
+						{:else if hasEmptySlot}
 							<slot name="empty" />
 						{:else}
 							{emptyMessage}
@@ -81,7 +90,9 @@
 							<td
 								class={`px-6 py-4 ${cellTextClass} ${column.cellClass ?? ''} ${alignClass(column.align)}`.trim()}
 							>
-								{#if hasCellSlot}
+								{#if cellRenderer}
+									{@html cellRenderer(row, column, cellValue, index)}
+								{:else if hasCellSlot}
 									<slot name="cell" {row} {column} {index} value={cellValue}>
 										<span>{cellValue ?? '—'}</span>
 									</slot>

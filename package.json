@@ -45,5 +45,9 @@
 		"vite-plugin-devtools-json": "^1.0.0",
 		"vitest": "^3.2.4",
 		"vitest-browser-svelte": "^1.1.0"
+	},
+	"dependencies": {
+		"env": "^0.0.2",
+		"mysql2": "^3.15.3"
 	}
 }
