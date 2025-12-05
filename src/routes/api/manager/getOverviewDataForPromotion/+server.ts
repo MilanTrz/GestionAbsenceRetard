@@ -13,14 +13,14 @@ export async function POST({request}: RequestEvent){
 
         const [rowsTotalAlerte] = await pool.query<RowDataPacket[]>(
             `
-            SELECT count(c.ID) AS nbAlerte FROM CONVOCATION c JOIN ETUDIANT e on c.ID_ETUDIANT = e.ID JOIN GROUPE g on e.ID_GROUPE = g.ID JOIN ANNEE_FORMATION a on g.ID_ANNEE_FORMATION = a.ID WHERE a.NOM = ? AND REALISEE = 1
+            SELECT count(n.ID) AS nbAlerte FROM NOTIFICATION n JOIN ETUDIANT e on n.ID_ETUDIANT = e.ID JOIN GROUPE g on e.ID_GROUPE = g.ID JOIN ANNEE_FORMATION a on g.ID_ANNEE_FORMATION = a.ID WHERE a.NOM = ? AND n.TYPE = 'ALERTE'  AND REALISEE = 1
             `,
             [promotionName]
         )
 
         const [rowsTotalConvocation] = await pool.query<RowDataPacket[]>(
             `
-            SELECT count(c.ID) AS nbConvocation FROM CONVOCATION c JOIN ETUDIANT e on c.ID_ETUDIANT = e.ID JOIN GROUPE g on e.ID_GROUPE = g.ID JOIN ANNEE_FORMATION a on g.ID_ANNEE_FORMATION = a.ID WHERE a.NOM = ?
+            SELECT count(n.ID) AS nbConvocation FROM NOTIFICATION n JOIN ETUDIANT e on n.ID_ETUDIANT = e.ID JOIN GROUPE g on e.ID_GROUPE = g.ID JOIN ANNEE_FORMATION a on g.ID_ANNEE_FORMATION = a.ID WHERE n.TYPE = 'CONVOCATION' AND a.NOM = ?
             `,
             [promotionName]
         )   

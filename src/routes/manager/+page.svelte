@@ -4,8 +4,11 @@
 	import type { ResponsiblePromotionRow } from '$lib/models/responsilbePromotionRow';
     import { sessionStore } from '$lib/store/sessionStore';
 	import { onMount } from 'svelte';
+    import Modal from '$lib/components/modal.svelte';
 	let session = sessionStore.get();
+     
     let managerId = session ? session.userId: null;
+    let managerName = session ? session.userName  : null;
     let promotionsManager: ResponsiblePromotionRow[] = [];
     let selectedPromotion: string = '';
     let totalStudents: number = 0;
@@ -13,14 +16,25 @@
     let activeAlerts: number = 0;
     let convocations: number = 0;
     let alertsByGroup: alertsGroupRow[] = [];
+    let isModalConvocationOpen: boolean = false;
+    let userId: string = '';
+    let reasonConvocation: string = '';
+
+
+    let absenceHistory: {date: string;cours:string;nbAbsence:number;totalStudent:number}[] = [
+        {date:'2023-09-01', cours:'Mathématiques', nbAbsence:5,totalStudent:25},
+        {date:'2023-09-02', cours:'Physique', nbAbsence:3,totalStudent:35},
+        {date:'2023-09-03', cours:'Informatique', nbAbsence:4,totalStudent:30},
+    ];
+
     let groupAttendanceData: { groupName: string; attendanceRate: number }[] = [
         { groupName: 'Groupe A', attendanceRate: 95 },
         { groupName: 'Groupe B', attendanceRate: 88 },
         { groupName: 'Groupe C', attendanceRate: 92 }
     ];
         let dataAlert: {name:string; lastName:string; groupName:string; motif:string; typeAlert:string}[] = [
-            {name:'John', lastName:'Doe', groupName:'Groupe A', motif:'Absence répétée', typeAlert:'Alerte 1'},
-            {name:'Jane', lastName:'Smith', groupName:'Groupe B', motif:'Retard fréquent', typeAlert:'Alerte 2'},   
+            {name:'John', lastName:'Doe', groupName:'Groupe A', motif:'Absence répétée', typeAlert:'Convocation'},
+            {name:'Jane', lastName:'Smith', groupName:'Groupe B', motif:'Retard fréquent', typeAlert:'Alerte '},   
     ]
     let studentList: {name:string;lastName:string; groupName:string;attendance:number;nbAbs:number;nbRetard:number;Statut:string}[]=[
         {name:'John', lastName:'Doe', groupName:'Groupe A', attendance:95, nbAbs:2, nbRetard:1, Statut:'Régulier'},
@@ -28,6 +42,13 @@
         {name:'Alice', lastName:'Martin', groupName:'Groupe C', attendance:92, nbAbs:1, nbRetard:0, Statut:'Régulier'},
         {name:'Bob', lastName:'Dupont', groupName:'Groupe A', attendance:80, nbAbs:6, nbRetard:2, Statut:'Décrochage'}
     ]
+
+    let manageConvocation: {name:string;lastName:string;date:string;send:string;state:string}[] = [
+        { name: 'John', lastName: 'Doe', date: '2025-11-01', send: 'Convocation programmée', state: 'Envoyée' },
+        { name: 'Marie', lastName: 'Curie', date: '2025-10-15', send: 'Avertissement envoyé', state: 'En attente' },
+        { name: 'Lucas', lastName: 'Bernard', date: '2025-09-20', send: 'Convocation programée', state: 'Réglée' }
+    ]
+
     async function getPromotionWithManagerId() {
         const response = await fetch('/api/manager/getAllResponsiblePromotion',{
             method: 'POST',
@@ -99,6 +120,26 @@
       //  getAttendanceByGroup();
         //getAlertsByGroup();
     }
+
+    function addConvocation(){
+        isModalConvocationOpen = true;
+    }
+
+    function handleClose(){
+        isModalConvocationOpen = false;
+    }
+    async function handleSaveConvocation(){
+        await fetch('/api/manager/createConvocation',{
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ userId, reasonConvocation, createdBy: managerName })
+        });
+        
+        isModalConvocationOpen = false;
+    }
+
     onMount(() =>{
         getPromotionWithManagerId();
         
@@ -157,7 +198,7 @@
         </div>
         <div class="bg-white rounded-xl shadow p-6 flex flex-col items-center justify-center">
             <p class="font-semibold text-gray-700 mb-2">Statistiques globales</p>
-            <div class="w-full h-32 bg-gradient-to-r from-indigo-400 to-purple-500 rounded-lg flex items-center justify-center text-white font-bold text-lg mb-2">
+            <div class="w-full h-32 bg-linear-to-r from-indigo-400 to-purple-500 rounded-lg flex items-center justify-center text-white font-bold text-lg mb-2">
                 Graphique d'assiduité
             </div>
             <div class="text-xs text-green-700 font-semibold">Tendance annuelle <span class="ml-1">+2.3% vs année précédente</span></div>
@@ -222,4 +263,65 @@
             </table>
         </div>
     </section>
+    <section>
+        <h4>Historique des absences</h4>
+        {#each absenceHistory as data}
+            <div>
+                <div>
+                      <p>{data.date}-{data.cours}</p>
+                    <p>{data.nbAbsence} sur {data.totalStudent} étudiants</p>
+                </div>   
+                <div>
+                    <p>{Math.round((data.nbAbsence / data.totalStudent)*100)}%</p>
+                </div>
+            </div>
+        {/each}
+    </section>
+    <section>
+        <h4>Gestion des convocations</h4>
+        {#each manageConvocation as convocation}
+             <div>
+                <div>
+                      <p>{convocation.name}{convocation.lastName}</p>
+                    <p>{convocation.send}-{convocation.date}</p>
+                </div>   
+                <div>
+                    <p>{convocation.state}</p>
+                </div>
+            </div>
+        {/each}
+        <button on:click={addConvocation}>Nouvelle Convocation</button>
+    </section>
 </section>
+<Modal
+		openModal={isModalConvocationOpen}
+		onClose={handleClose}
+		onSave={handleSaveConvocation}
+		title="Créer une nouvelle convocation"
+	>
+    <div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-1.5">
+				<label for="iduser" class="text-sm font-medium text-gray-700"
+					>Identifiant de l'étudiant</label
+				>
+				<input
+					id="iduser"
+					type="text"
+					bind:value={userId}
+					placeholder="1******"
+					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+				/>
+			</div>
+			<div class="flex flex-col gap-1.5">
+				<label for="reason" class="text-sm font-medium text-gray-700">Raison de la convocation</label>
+				<input
+					id="reason"
+					type="text"
+					bind:value={reasonConvocation}
+					placeholder="*"
+					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+				/>
+			</div>
+		</div>
+
+</Modal>
