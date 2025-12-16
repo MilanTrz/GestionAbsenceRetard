@@ -2,10 +2,10 @@ import type { FormationResult } from '$lib/models/Formation';
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db.js';
 
-export async function GET(){
-    try{
-        const [rowsIncident] = await pool.query<RowDataPacket[]>(
-            `
+export async function GET() {
+	try {
+		const [rowsIncident] = await pool.query<RowDataPacket[]>(
+			`
             SELECT 
                 f.ID,
                 f.NOM as name,
@@ -23,21 +23,24 @@ export async function GET(){
             GROUP BY f.ID, f.NOM, f.CODE, f.ACTIVE
             ORDER BY incidents DESC, f.NOM ASC
         `
-        );
-        type DBRow = RowDataPacket & { name?: string; incidents?: number | string };
-        const formations: FormationResult[] = ((rowsIncident || []) as DBRow[]).map((formation) => ({
-            name: String(formation.name ?? ''),
-            incidents: Number(formation.incidents ?? 0),
-            progress: 0
-        }));
-        return new Response(JSON.stringify({
-            message: 'Récupération avec succès',
-            formations
-        }), { headers: { 'Content-Type': 'application/json' } })
-    }catch (error) {
-        return new Response(JSON.stringify({ message: 'Erreur serveur. ' + error }), {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' }
-        });
+		);
+		type DBRow = RowDataPacket & { name?: string; incidents?: number | string };
+		const formations: FormationResult[] = ((rowsIncident || []) as DBRow[]).map((formation) => ({
+			name: String(formation.name ?? ''),
+			incidents: Number(formation.incidents ?? 0),
+			progress: 0
+		}));
+		return new Response(
+			JSON.stringify({
+				message: 'Récupération avec succès',
+				formations
+			}),
+			{ headers: { 'Content-Type': 'application/json' } }
+		);
+	} catch (error) {
+		return new Response(JSON.stringify({ message: 'Erreur serveur. ' + error }), {
+			status: 500,
+			headers: { 'Content-Type': 'application/json' }
+		});
 	}
 }

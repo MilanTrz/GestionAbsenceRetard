@@ -10,8 +10,8 @@ export const GET: RequestHandler = async ({ url }) => {
 		const statusFilter = url.searchParams.get('status');
 		const startDate = url.searchParams.get('startDate');
 		const endDate = url.searchParams.get('endDate');
-		const page = parseInt(url.searchParams.get('page') || '1', 10);
-		const limit = parseInt(url.searchParams.get('limit') || '10', 10);
+		const page = parseInt(url.searchParams.get('page') || '1');
+		const limit = parseInt(url.searchParams.get('limit') || '10');
 		const offset = (page - 1) * limit;
 
 		if (!studentId) {
