@@ -23,3 +23,14 @@ export type Notification = {
 	timeAgo: string;
 	dotColor: string;
 };
+
+export type NotificationData = {
+	id: number;
+	studentId: number;
+	createdBy: string;
+	dateNotification: string;
+	motif: string;
+	realisee: boolean;
+	compteRendu: string;
+	type: string;
+};

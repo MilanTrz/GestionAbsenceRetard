@@ -3,11 +3,12 @@
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
-	import type { AlertBanner, DashboardAbsenceRow, Notification } from '$lib/types/dashboard';
+	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
 
 	let stats = { totalAbsences: 0, justified: 0, unjustified: 0, pending: 0 };
 	let absencesHistory: DashboardAbsenceRow[] = [];
 	let alerts: AlertBanner[] = [];
+	let notifications: Notification[] = [];
 	let isLoading = true;
 	let error: string | null = null;
 	const studentId = '1'; // TODO: Get from auth context
@@ -15,27 +16,6 @@
 	const semesterOptions = ['Semestre 1 - 2024/2025', 'Semestre 2 - 2024/2025'];
 	let selectedSemester = semesterOptions[0];
 	let isSemesterMenuOpen = false;
-
-	const notifications: Notification[] = [
-		{
-			title: 'Rappel : Cours de Mathématiques demain à 8h00',
-			detail: 'Salle B204',
-			timeAgo: 'il y a 2 heures',
-			dotColor: 'bg-sky-400'
-		},
-		{
-			title: "Justificatif requis pour l'absence du 15/01/2025",
-			detail: 'Cliquez pour déposer le document',
-			timeAgo: 'il y a 1 jour',
-			dotColor: 'bg-amber-400'
-		},
-		{
-			title: "Justificatif accepté pour l'absence du 08/01/2025",
-			detail: 'Certificat validé par le secrétariat',
-			timeAgo: 'il y a 3 jours',
-			dotColor: 'bg-emerald-400'
-		}
-	];
 
 	const fetchDashboardData = async () => {
 		try {
@@ -51,11 +31,51 @@
 				title: alert.type,
 				description: alert.message
 			}));
+
+			// Fetch notifications
+			const notifResponse = await fetch(`/api/notifications?studentId=${studentId}`);
+			if (notifResponse.ok) {
+				const notifData = await notifResponse.json();
+				notifications = formatNotifications(notifData.notifications);
+			}
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unknown error';
 		} finally {
 			isLoading = false;
 		}
+	};
+
+	const formatNotifications = (notifData: NotificationData[]): Notification[] => {
+		const typeColorMap: Record<string, string> = {
+			CONVOCATION: 'bg-amber-400',
+			ALERTE: 'bg-rose-400',
+			RAPPEL: 'bg-sky-400',
+			INFO: 'bg-emerald-400'
+		};
+
+		return notifData.map((notif) => {
+			const date = new Date(notif.dateNotification);
+			const now = new Date();
+			const diffTime = Math.abs(now.getTime() - date.getTime());
+			const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+			const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
+
+			let timeAgo = 'récemment';
+			if (diffHours < 24) {
+				timeAgo = diffHours === 1 ? 'il y a 1 heure' : `il y a ${diffHours} heures`;
+			} else if (diffDays === 1) {
+				timeAgo = 'il y a 1 jour';
+			} else if (diffDays < 30) {
+				timeAgo = `il y a ${diffDays} jours`;
+			}
+
+			return {
+				title: `${notif.type === 'CONVOCATION' ? 'Convocation' : notif.type} - ${notif.motif}`,
+				detail: notif.compteRendu || `Par ${notif.createdBy}`,
+				timeAgo,
+				dotColor: typeColorMap[notif.type] || 'bg-slate-400'
+			};
+		});
 	};
 
 	onMount(() => {
