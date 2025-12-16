@@ -9,7 +9,7 @@
 
     async function getFormationsWithIncident(){
         try{
-            const response = await fetch('/api/Formation/getAllIncident',{
+            const response = await fetch('/api/formations/incidents',{
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -22,7 +22,7 @@
 
     async function getTotalAbsence() {
         try {
-            const response = await fetch('/api/Absence/absenceCount', {
+            const response = await fetch('/api/absences/count', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -35,7 +35,7 @@
 
     async function getTotalRetard() {
         try {
-            const response = await fetch('/api/Retard/retardCount', {
+            const response = await fetch('/api/retards/count', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });

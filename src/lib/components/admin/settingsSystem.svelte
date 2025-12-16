@@ -12,7 +12,7 @@
 	let isModalReason: boolean = false;
 	let labelReason: string = '';
 	async function saveSettings() {
-		await fetch('/api/Settings/saveSettings', {
+		await fetch('/api/settings', {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({

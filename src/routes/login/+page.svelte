@@ -71,7 +71,7 @@
 			isConnected = 1;
 		}
 		onMount(async () => {
-			const res = await fetch('/api/loginChecked');
+			const res = await fetch('/api/auth/check');
 			const data = await res.json();
 
 			if (data.user) {

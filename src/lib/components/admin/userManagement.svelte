@@ -46,7 +46,7 @@
 			univEmail: userEmail,
 			role: userRole
 		};
-		await fetch('/api/User/createUser', {
+		await fetch('/api/users', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -55,7 +55,7 @@
 		});
 	}
 	async function getAllUser() {
-		const response = await fetch('/api/User/findAll', {
+		const response = await fetch('/api/users', {
 			method: 'GET',
 			headers: { 'Content-Type': 'application/json' }
 		});
@@ -64,7 +64,7 @@
 		console.log(tabUser)
 	}
 	async function getStatsUserCount() {
-		const response = await fetch('/api/Statistics/UserCount', {
+		const response = await fetch('/api/statistics/users', {
 			method: 'GET',
 			headers: { 'Content-Type': 'application/json' }
 		});
@@ -75,7 +75,7 @@
 	}
 
 	async function getStudentFormation() {
-		const response = await fetch('/api/Statistics/StudentFormationCount', {
+		const response = await fetch('/api/statistics/students', {
 			method: 'GET',
 			headers: { 'Content-Type': 'application/json' }
 		});

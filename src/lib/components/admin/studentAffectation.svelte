@@ -15,7 +15,7 @@
 	}
 	async function handleSaveAffectStudent() {
 		const isApprenticeShip = isApprentice ? 1 : 0;
-		await fetch('/api/Student/affectStudentGroup/', {
+		await fetch('/api/students/affect', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -27,7 +27,7 @@
 		isModalAffectUser = false;
 	}
 	async function getStudentFormation() {
-		const response = await fetch('/api/Statistics/StudentFormationCount', {
+		const response = await fetch('/api/statistics/students', {
 			method: 'GET',
 			headers: { 'Content-Type': 'application/json' }
 		});

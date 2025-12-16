@@ -21,7 +21,7 @@
 
     async function getAllGroup() {
         try {
-            const response = await fetch('/api/Group/findAllNameGroup/', {
+            const response = await fetch('/api/groups', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });

@@ -15,7 +15,7 @@
 
 	async function getAllStudentPromotions(){
 		try{
-			const response = await fetch('/api/Student/getAllPromotions',{
+			const response = await fetch('/api/students',{
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
@@ -29,7 +29,7 @@
 
 	async function getStatsForAllPromotion(){
 		try{
-			const response = await fetch('/api/Statistics/getStatsForAllPromotion',{
+			const response = await fetch('/api/statistics/promotions',{
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});

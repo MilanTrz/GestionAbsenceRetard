@@ -16,7 +16,7 @@
 		isModalAffectManager = false;
 	}
 	async function handleSaveAffectManger() {
-		await fetch('/api/Manager/affectManagerIntoFormation', {
+		await fetch('/api/managers/affect-formation', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -30,7 +30,7 @@
 	}
 
 	async function getAllTeacher() {
-		const response = await fetch('/api/Teacher/findAll', {
+		const response = await fetch('/api/teachers', {
 			method: 'GET',
 			headers: { 'Content-Type': 'application/json' }
 		});

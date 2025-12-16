@@ -132,7 +132,7 @@
 	];
 
 	async function getPromotionWithManagerId() {
-		const response = await fetch('/api/manager/getAllResponsiblePromotion', {
+		const response = await fetch('/api/managers/promotions', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json'
@@ -150,7 +150,7 @@
 	async function getOverviewDataForPromotion() {
 		if (!selectedPromotion) return;
 		try {
-			const response = await fetch('/api/manager/getOverviewDataForPromotion', {
+			const response = await fetch('/api/managers/overview', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
@@ -169,7 +169,7 @@
 	}
 	async function getAttendanceByGroup() {
 		try {
-			const reponse = await fetch('/api/manager/getAttendanceByGroup', {
+			const reponse = await fetch('/api/managers/attendance', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
@@ -182,7 +182,7 @@
 	}
 	async function getAlertsByGroup() {
 		try {
-			const reponse = await fetch('/api/manager/getAlertsByGroup', {
+			const reponse = await fetch('/api/managers/alerts', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
@@ -209,7 +209,7 @@
 		isModalConvocationOpen = false;
 	}
 	async function handleSaveConvocation() {
-		await fetch('/api/manager/createConvocation', {
+		await fetch('/api/notifications/convocations', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json'
