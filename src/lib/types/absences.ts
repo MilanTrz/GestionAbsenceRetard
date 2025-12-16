@@ -1,0 +1,27 @@
+export type AbsenceType = 'Absence' | 'Retard';
+
+export type AbsenceStatus = 'En attente' | 'Justifiée' | 'Injustifiée';
+
+export type JustificationStatus =
+	| 'A fournir'
+	| 'Reçue'
+	| 'Invalide'
+	| 'Sans justification'
+	| 'Approuvée'
+	| 'Rejetée'
+	| 'En attente';
+
+export type AbsenceRecord = {
+	id: string;
+	type: AbsenceType;
+	absenceDate: string;
+	dateRecorded: string;
+	reason?: string;
+	justificationStatus: JustificationStatus;
+	courseName?: string;
+	courseCode?: string;
+};
+
+export type TypeFilterValue = 'all' | AbsenceType;
+
+export type StatusFilterValue = 'all' | AbsenceStatus;

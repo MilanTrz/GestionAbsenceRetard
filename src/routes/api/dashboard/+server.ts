@@ -1,0 +1,107 @@
+import { json } from '@sveltejs/kit';
+import type { RequestHandler } from '@sveltejs/kit';
+import pool from '$lib/server/db';
+import type { DashboardAbsenceRow } from '$lib/types/dashboard';
+
+export const GET: RequestHandler = async ({ url }) => {
+	try {
+		const studentId = url.searchParams.get('studentId');
+
+		if (!studentId) {
+			return json({ error: 'studentId is required' }, { status: 400 });
+		}
+
+		// Fetch statistics: total absences, justified, unjustified
+		const statsQuery = `
+			SELECT 
+				COUNT(DISTINCT a.id) as totalAbsences,
+				SUM(CASE WHEN j.id IS NULL THEN 1 ELSE 0 END) as unjustified,
+				SUM(CASE WHEN j.STATUT_VALIDATION = 'Approuvée' THEN 1 ELSE 0 END) as justified,
+				SUM(CASE WHEN j.STATUT_VALIDATION = 'En attente' THEN 1 ELSE 0 END) as pending
+			FROM ABSENCE a
+			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
+			WHERE a.ID_ETUDIANT = ?
+		`;
+
+		const [statsResult] = await pool.execute(statsQuery, [studentId]);
+		const statsRows = statsResult as {
+			totalAbsences: number;
+			unjustified: number;
+			justified: number;
+			pending: number;
+		}[];
+		const stats = statsRows[0] || { totalAbsences: 0, unjustified: 0, justified: 0, pending: 0 };
+
+		// Fetch recent absence history (last 5)
+		const historyQuery = `
+			SELECT 
+				a.id,
+				a.TYPE_ABSENCE as type,
+				a.DATE_SAISIE as dateRecorded,
+				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus,
+				s.DATE_SEANCE as absenceDate,
+				c.INTITULE as courseName,
+				c.CODE_COURS as courseCode
+			FROM ABSENCE a
+			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
+			INNER JOIN COURS c ON s.ID_COURS = c.id
+			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
+			WHERE a.ID_ETUDIANT = ?
+			ORDER BY s.DATE_SEANCE DESC
+			LIMIT 5
+		`;
+
+		const [historyRows] = await pool.execute(historyQuery, [studentId]);
+
+		// Fetch alerts: unjustified absences
+		const alertsQuery = `
+			SELECT 
+				a.id,
+				a.TYPE_ABSENCE as type,
+				s.DATE_SEANCE as absenceDate,
+				c.INTITULE as courseName,
+				a.MOTIF as reason
+			FROM ABSENCE a
+			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
+			INNER JOIN COURS c ON s.ID_COURS = c.id
+			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
+			WHERE a.ID_ETUDIANT = ? AND j.id IS NULL
+			ORDER BY s.DATE_SEANCE DESC
+			LIMIT 3
+		`;
+
+		const [alertRows] = await pool.execute(alertsQuery, [studentId]);
+
+		// Format response
+		const absenceHistory = (historyRows as unknown[]).map((row: unknown) => {
+			const r = row as Record<string, unknown>;
+			return {
+				id: r.id,
+				type: r.type,
+				dateRecorded: r.dateRecorded,
+				justificationStatus: r.justificationStatus,
+				absenceDate: r.absenceDate,
+				courseName: r.courseName,
+				courseCode: r.courseCode
+			};
+		}) as DashboardAbsenceRow[];
+
+		const alerts = (alertRows as unknown[]).map((row: unknown) => {
+			const r = row as Record<string, unknown>;
+			return {
+				id: r.id,
+				type: r.type,
+				message: `${r.type} - ${r.courseName} du ${new Date(r.absenceDate as string).toLocaleDateString('fr-FR')}`
+			};
+		});
+
+		return json({
+			stats,
+			absenceHistory,
+			alerts
+		});
+	} catch (error) {
+		console.error('API Error:', error);
+		return json({ error: 'Failed to fetch dashboard data' }, { status: 500 });
+	}
+};
