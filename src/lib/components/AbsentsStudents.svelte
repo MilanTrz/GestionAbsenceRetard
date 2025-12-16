@@ -1,31 +1,32 @@
 <script lang="ts">
-	import { onMount } from "svelte";
-	import Table from "$lib/components/Table.svelte";
+	import { dashboardMock } from "$lib/mocks/dashboardMock";
+	import type { AbsentStudent } from "$lib/mocks/dashboardMock";
 
-	type Student = {
-		id: number;
-		name: string;
-	};
-
-	let students: Student[] = [];
-
-	const columns = [
-		{ key: "name", label: "Nom" }
-	];
-
-	onMount(async () => {
-		try {
-			const res = await fetch("/api/students");
-			students = await res.json();
-		} catch (err) {
-			console.error("Error loading students", err);
-		}
-	});
+	export let students: AbsentStudent[] = dashboardMock.absentsStudents;
 </script>
 
-<div class="w-full flex flex-col gap-10">
-	<section>
-		<h2 class="text-xl font-bold mb-4">Liste des étudiants</h2>
-		<Table {columns} rows={students} striped />
-	</section>
-</div>
+<section class="space-y-4">
+	<h2 class="text-lg font-semibold">Étudiants absents</h2>
+	<table class="min-w-full divide-y divide-slate-200">
+		<thead class="bg-slate-50">
+			<tr>
+				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Nom</th>
+				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Cours</th>
+				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Type</th>
+				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Date</th>
+				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Justification</th>
+			</tr>
+		</thead>
+		<tbody class="bg-white divide-y divide-slate-200">
+			{#each students as s}
+				<tr>
+					<td class="px-4 py-2 text-sm text-slate-900">{s.name}</td>
+					<td class="px-4 py-2 text-sm text-slate-900">{s.cours}</td>
+					<td class="px-4 py-2 text-sm text-slate-900">{s.type}</td>
+					<td class="px-4 py-2 text-sm text-slate-900">{s.date}</td>
+					<td class="px-4 py-2 text-sm text-slate-900">{s.justification}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</section>

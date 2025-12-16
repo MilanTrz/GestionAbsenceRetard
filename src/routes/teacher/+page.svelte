@@ -4,6 +4,8 @@
 	import IndividualStudent from '$lib/components/IndividualStudent.svelte';
 	import RetakeDS from '$lib/components/RetakeDS.svelte';
 	import SelectClasses from '$lib/components/SelectClasses.svelte';
+
+	import { dashboardMock } from '$lib/mocks/dashboardMock';
 </script>
 
 <section class="space-y-8">
@@ -11,8 +13,8 @@
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		<Card
 			label="Absences ce semestre"
-			value="3"
-			comparison="+1 vs semestre dernier"
+			value={dashboardMock.individualStudent.stats.totalAbsences.toString()}
+			comparison={`+${dashboardMock.individualStudent.stats.totalAbsences - 2} vs semestre dernier`}
 			iconClass="fa-solid fa-user-minus"
 			iconBg="bg-indigo-50 text-indigo-600"
 			iconRing="ring-indigo-100"
@@ -27,9 +29,15 @@
 		/>
 	</div>
 
+	<!-- Filtres -->
+	<SelectClasses classes={dashboardMock.classes} />
+
 	<!-- Étudiants absents -->
-     <SelectClasses />
-	<AbsentsStudents />
-    <IndividualStudent />
-    <RetakeDS />
+	<AbsentsStudents students={dashboardMock.absentsStudents} />
+
+	<!-- Suivi individuel -->
+	<IndividualStudent student={dashboardMock.individualStudent} />
+
+	<!-- DS à rattraper -->
+	<RetakeDS dsList={dashboardMock.retakeDS} />
 </section>
