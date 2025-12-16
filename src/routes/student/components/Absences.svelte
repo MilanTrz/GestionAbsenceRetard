@@ -4,6 +4,7 @@
 	import Table from '$lib/components/Table.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
+	
 
 	let absenceRows: AbsenceRecord[] = [];
 	let isLoading = true;
