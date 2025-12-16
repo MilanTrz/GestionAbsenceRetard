@@ -11,6 +11,7 @@
 		});
 	}
 </script>
+{#if userRole}
 <nav class="flex items-center justify-between bg-white px-8 py-4 shadow-sm">
     <div class="flex items-center gap-3">
         <img src="/src/lib/assets/headerImage/Vector.svg" alt="logoHeader" width="30" height="24">
@@ -21,3 +22,4 @@
         <button class="rounded-lg bg-purple-600 px-4 py-2 text-white transition hover:bg-purple-700" onclick={logout}>Se deconnecter</button>
     </div>
 </nav>
+{/if}
