@@ -70,13 +70,15 @@
 		} else {
 			isConnected = 1;
 		}
-		onMount(async () => {
+		
+	}
+	onMount(async () => {
 			const res = await fetch('/api/auth/check');
 			const data = await res.json();
 
 			if (data.user) {
-				if (userRole) {
-					switch (userRole) {
+				if (data.user.userRole) {
+					switch (data.user.userRole) {
 						case 'ETUDIANT':
 							goto('/student');
 							break;
@@ -96,7 +98,6 @@
 				}
 			}
 		});
-	}
 </script>
 
 <section class="flex min-h-screen items-center justify-center bg-gray-50 p-4">
@@ -153,7 +154,6 @@
 							placeholder="Saisissez votre mot de passe"
 							class="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 focus:border-transparent focus:ring-2 focus:ring-gray-400 focus:outline-none"
 						/>
-						<span class="absolute top-1/2 right-3 -translate-y-1/2 text-gray-400"> 🔒 </span>
 					</div>
 				</div>
 
@@ -173,7 +173,7 @@
 					type="submit"
 					class="w-full rounded-md bg-gray-800 py-2.5 font-medium text-white transition-colors hover:bg-gray-900"
 				>
-					🔓 Se connecter
+					Se connecter
 				</button>
 			</form>
 		</div>
@@ -190,7 +190,7 @@
 					on:click={() =>
 						(window.location.href = "mailto:contact@adminUniv.com?subject=Demande d'accès")}
 				>
-					✉️ Demander un accès
+					Demander un accès
 				</button>
 			</a>
 		</div>

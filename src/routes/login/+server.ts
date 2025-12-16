@@ -56,18 +56,18 @@ export async function POST({ request, cookies }: RequestEvent) {
 		const userRole = rows_id[0].ROLES;
 
 		if (isChecked) {
-			const token = jwt.sign({ id: userId }, SECRET, { expiresIn: '7d' });
+			const token = jwt.sign({ id: userId, userRole: userRole }, SECRET, { expiresIn: '7d' });
 
 			cookies.set('session', token, {
 				httpOnly: true,
-				secure: true,
-				sameSite: 'strict',
+				secure: process.env.NODE_ENV === 'production',
+				sameSite: 'lax',
 				path: '/',
 				maxAge: 60 * 60 * 24 * 7
 			});
 		}
 
-		return new Response(
+		return new Response( 
 			JSON.stringify({
 				message: 'Connexion établie. Redirection...',
 				userId,

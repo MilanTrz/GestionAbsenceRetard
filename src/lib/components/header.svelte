@@ -4,8 +4,9 @@
 	let session = sessionStore.get();
 	let userName: string | null = session ? session.userName : null;
 	let userRole: string | null = session ? session.userRole : null;
-	function logout() {
+	async function logout() {
 		sessionStore.clear();
+		await fetch('/api/logout', { method: 'POST' });
 		window.setTimeout(() => {
 			goto('/login');
 		});
