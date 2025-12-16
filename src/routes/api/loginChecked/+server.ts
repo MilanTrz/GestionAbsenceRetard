@@ -6,4 +6,3 @@ export const GET: RequestHandler = ({ locals }) => {
 		headers: { 'Content-Type': 'application/json' }
 	});
 };
-

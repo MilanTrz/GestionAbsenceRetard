@@ -17,7 +17,7 @@
 		userPhoneNumber: string;
 		userRole: string;
 	};
-	let userRole:string;
+	let userRole: string;
 
 	async function sendForm() {
 		let newspecialIdUser: number = parseInt(specialIdUser.replace('p', '1'));
@@ -49,82 +49,73 @@
 			};
 			sessionStore.set(userInfo);
 			window.setTimeout(() => {
-				switch (userRole){
+				switch (userRole) {
 					case 'ETUDIANT':
 						goto('/student');
 						break;
 					case 'ENSEIGNANT':
-						goto('/teacher')
+						goto('/teacher');
 						break;
 					case 'RESPONSABLE':
-						goto('/manager')
+						goto('/manager');
 						break;
 					case 'SECRETAIRE':
-						goto('/secretary')
+						goto('/secretary');
 						break;
 					case 'ADMINISTRATEUR':
-						goto('/admin')
+						goto('/admin');
 						break;
-
-						
 				}
 			});
 		} else {
 			isConnected = 1;
 		}
 		onMount(async () => {
-		const res = await fetch('/api/loginChecked');
-		const data = await res.json();
+			const res = await fetch('/api/loginChecked');
+			const data = await res.json();
 
-		if (data.user) {
-			if (userRole){
-				switch (userRole){
-					case 'ETUDIANT':
-						goto('/student');
-						break;
-					case 'ENSEIGNANT':
-						goto('/teacher')
-						break;
-					case 'RESPONSABLE':
-						goto('/manager')
-						break;
-					case 'SECRETAIRE':
-						goto('/secretary')
-						break;
-					case 'ADMINISTRATEUR':
-						goto('/admin')
-						break;
-
-						
+			if (data.user) {
+				if (userRole) {
+					switch (userRole) {
+						case 'ETUDIANT':
+							goto('/student');
+							break;
+						case 'ENSEIGNANT':
+							goto('/teacher');
+							break;
+						case 'RESPONSABLE':
+							goto('/manager');
+							break;
+						case 'SECRETAIRE':
+							goto('/secretary');
+							break;
+						case 'ADMINISTRATEUR':
+							goto('/admin');
+							break;
+					}
 				}
 			}
-			
-		}
-	});
-
+		});
 	}
 </script>
 
-<section class="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+<section class="flex min-h-screen items-center justify-center bg-gray-50 p-4">
 	<div class="w-full max-w-md space-y-6">
-	
 		<div class="text-center">
-			<div class="flex justify-center mb-4">
-				<div class="w-16 h-16 bg-gray-600 rounded-full flex items-center justify-center">
+			<div class="mb-4 flex justify-center">
+				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-gray-600">
 					<img
 						src="/src/lib/assets/loginImage/logo_login_page.png"
 						alt="logoLogin"
 						width="64"
 						height="64"
-						
 					/>
 				</div>
 			</div>
-			<h2 class="text-2xl font-semibold text-gray-800 mb-2">Connexion</h2>
+			<h2 class="mb-2 text-2xl font-semibold text-gray-800">Connexion</h2>
 			<p class="text-sm text-gray-600">Système de gestion des retards et absences</p>
 		</div>
 
-	
 		{#if isConnected === 0}
 			<p class="rounded bg-green-500 px-4 py-2 text-center text-white">
 				{repbody.message}
@@ -135,11 +126,10 @@
 			</p>
 		{/if}
 
-		
-		<div class="bg-white rounded-lg shadow p-6">
+		<div class="rounded-lg bg-white p-6 shadow">
 			<form on:submit|preventDefault={sendForm} class="space-y-4">
 				<div>
-					<label for="id" class="block text-sm font-medium text-gray-700 mb-1">
+					<label for="id" class="mb-1 block text-sm font-medium text-gray-700">
 						Identifiant spécial
 					</label>
 					<input
@@ -147,12 +137,12 @@
 						type="text"
 						bind:value={specialIdUser}
 						placeholder="Saisissez votre identifiant"
-						class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent"
+						class="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-gray-400 focus:outline-none"
 					/>
 				</div>
 
 				<div>
-					<label for="mdp" class="block text-sm font-medium text-gray-700 mb-1">
+					<label for="mdp" class="mb-1 block text-sm font-medium text-gray-700">
 						Mot de passe
 					</label>
 					<div class="relative">
@@ -161,11 +151,9 @@
 							type="password"
 							bind:value={passwordUser}
 							placeholder="Saisissez votre mot de passe"
-							class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent pr-10"
+							class="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 focus:border-transparent focus:ring-2 focus:ring-gray-400 focus:outline-none"
 						/>
-						<span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-							🔒
-						</span>
+						<span class="absolute top-1/2 right-3 -translate-y-1/2 text-gray-400"> 🔒 </span>
 					</div>
 				</div>
 
@@ -175,7 +163,7 @@
 							id="checkbox"
 							type="checkbox"
 							bind:checked={isChecked}
-							class="w-4 h-4 mr-2 border-gray-300 rounded"
+							class="mr-2 h-4 w-4 rounded border-gray-300"
 						/>
 						Se souvenir de moi
 					</label>
@@ -183,24 +171,24 @@
 
 				<button
 					type="submit"
-					class="w-full bg-gray-800 text-white py-2.5 rounded-md hover:bg-gray-900 transition-colors font-medium"
+					class="w-full rounded-md bg-gray-800 py-2.5 font-medium text-white transition-colors hover:bg-gray-900"
 				>
 					🔓 Se connecter
 				</button>
 			</form>
 		</div>
 
-		
-		<div class="bg-white rounded-lg shadow p-6 text-center">
-			<h4 class="text-base font-medium text-gray-800 mb-2">Pas encore d'accès ?</h4>
-			<p class="text-sm text-gray-600 mb-4">
+		<div class="rounded-lg bg-white p-6 text-center shadow">
+			<h4 class="mb-2 text-base font-medium text-gray-800">Pas encore d'accès ?</h4>
+			<p class="mb-4 text-sm text-gray-600">
 				Vous devez demander un accès auprès de votre administrateur pour utiliser ce système.
 			</p>
 			<a href="/">
 				<button
 					type="button"
-					class="inline-flex items-center px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-					on:click={() => window.location.href = 'mailto:contact@adminUniv.com?subject=Demande d\'accès'}
+					class="inline-flex items-center rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+					on:click={() =>
+						(window.location.href = "mailto:contact@adminUniv.com?subject=Demande d'accès")}
 				>
 					✉️ Demander un accès
 				</button>
