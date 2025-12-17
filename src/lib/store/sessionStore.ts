@@ -12,7 +12,7 @@ function createSessionStore() {
 	const stored = isBrowser ? sessionStorage.getItem('sessionData') : null;
 	const data = stored ? JSON.parse(stored) : null;
 
-	const store = writable<sessionData>(data);
+	const store = writable<sessionData | null>(data);
 
 	return {
 		subscribe: store.subscribe,
@@ -22,6 +22,7 @@ function createSessionStore() {
 		},
 		clear: () => {
 			if (isBrowser) sessionStorage.removeItem('sessionData');
+			store.set(null);
 		},
 		get: () => {
 			return getStoreValue(store);

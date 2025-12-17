@@ -224,7 +224,6 @@
 		getPromotionWithManagerId();
 	});
 </script>
-<Header />
 <section class="min-h-screen bg-gray-50 p-6">
 	<section class="mb-6">
 		<p class="mb-2 font-semibold text-gray-700">Sélection de l'année</p>

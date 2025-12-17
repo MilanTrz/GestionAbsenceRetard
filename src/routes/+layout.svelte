@@ -2,12 +2,15 @@
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import Header from '$lib/components/header.svelte';
-
-	let { children } = $props();
 </script>
-<Header />	
+
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<title>Gestion Absences / Retards</title>
 </svelte:head>
 
-{@render children()}
+<Header />
+
+<main>
+	<slot />
+</main>
