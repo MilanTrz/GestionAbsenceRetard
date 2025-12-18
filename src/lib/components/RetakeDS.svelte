@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { dashboardMock } from "$lib/mocks/dashboardMock";
-	import type { RetakeDS } from "$lib/mocks/dashboardMock";
+	import { dashboardMock } from '$lib/mocks/dashboardMock';
+	import type { RetakeDS } from '$lib/mocks/dashboardMock';
 
 	export let dsList: RetakeDS[] = dashboardMock.retakeDS;
 </script>
@@ -17,7 +17,7 @@
 				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Statut</th>
 			</tr>
 		</thead>
-		<tbody class="bg-white divide-y divide-slate-200">
+		<tbody class="divide-y divide-slate-200 bg-white">
 			{#each dsList as ds}
 				<tr>
 					<td class="px-4 py-2 text-sm text-slate-900">{ds.studentName}</td>

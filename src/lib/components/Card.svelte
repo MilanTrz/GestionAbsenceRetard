@@ -13,8 +13,7 @@
 	let normalizedProgress: number | undefined;
 
 	$: hasDetailSlot = !!$$slots?.detail;
-	$: normalizedProgress =
-		progress === undefined ? undefined : Math.min(100, Math.max(0, progress));
+	$: normalizedProgress = progress === undefined ? undefined : Math.min(100, Math.max(0, progress));
 </script>
 
 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

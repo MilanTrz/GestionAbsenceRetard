@@ -67,7 +67,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 			});
 		}
 
-		return new Response( 
+		return new Response(
 			JSON.stringify({
 				message: 'Connexion établie. Redirection...',
 				userId,

@@ -15,7 +15,9 @@
 	export let footerClass = 'px-6 py-4';
 
 	// Renderer functions - optional alternatives to slots
-	export let cellRenderer: ((row: TableRow, column: TableColumn, value: unknown, index: number) => string) | undefined = undefined;
+	export let cellRenderer:
+		| ((row: TableRow, column: TableColumn, value: unknown, index: number) => string)
+		| undefined = undefined;
 	export let headerRenderer: ((column: TableColumn) => string) | undefined = undefined;
 	export let emptyRenderer: (() => string) | undefined = undefined;
 
@@ -67,7 +69,10 @@
 		<tbody>
 			{#if rows.length === 0}
 				<tr>
-					<td colspan={Math.max(columns.length, 1)} class="px-6 py-10 text-center text-sm text-slate-500">
+					<td
+						colspan={Math.max(columns.length, 1)}
+						class="px-6 py-10 text-center text-sm text-slate-500"
+					>
 						{#if emptyRenderer}
 							{@html emptyRenderer()}
 						{:else if hasEmptySlot}

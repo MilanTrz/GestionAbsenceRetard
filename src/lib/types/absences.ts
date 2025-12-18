@@ -22,6 +22,17 @@ export type AbsenceRecord = {
 	courseCode?: string;
 };
 
+export type Absence = {
+	id:number;
+	studentId:string;
+	seanceId:number;
+	type:string;
+	date: string;
+	enteredBy:string;
+	reason: string;
+	impactDs?:boolean;
+}
+
 export type TypeFilterValue = 'all' | AbsenceType;
 
 export type StatusFilterValue = 'all' | AbsenceStatus;

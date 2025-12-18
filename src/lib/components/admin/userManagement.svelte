@@ -61,7 +61,7 @@
 		});
 		const result = await response.json();
 		tabUser = result.userTab;
-		console.log(tabUser)
+		console.log(tabUser);
 	}
 	async function getStatsUserCount() {
 		const response = await fetch('/api/statistics/users', {
@@ -125,7 +125,7 @@
 					</div>
 					<div>
 						<p class="text-sm font-medium text-gray-900">{user.name} {user.lastName}</p>
-						<p class="text-xs text-gray-500">{user.role} </p>
+						<p class="text-xs text-gray-500">{user.role}</p>
 					</div>
 				</div>
 			</div>
@@ -207,9 +207,7 @@
 				/>
 			</div>
 			<div class="flex flex-col gap-1.5">
-				<label for="role" class="text-sm font-medium text-gray-700"
-					>Rôle de l'utilisateur</label
-				>
+				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<input
 					id="role"
 					type="text"
