@@ -25,8 +25,7 @@ export async function POST({ request }: RequestEvent) {
             INNER JOIN GROUPE g ON g.ID = e.ID_GROUPE
             INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
         WHERE 
-            af.ID = ?  -- L'ID de ta promotion, oh !
-            AND (g.ID = ? OR ? IS NULL)  -- Filtre groupe optionnel
+            af.ID = ?  
         ORDER BY 
             n.DATE_NOTIFICATION DESC, u.NOM, u.PRENOM;
             `,

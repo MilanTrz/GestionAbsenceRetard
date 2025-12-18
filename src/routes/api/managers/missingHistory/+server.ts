@@ -24,11 +24,11 @@ export async function POST({ request }: RequestEvent) {
             INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
             LEFT JOIN ABSENCE a ON a.ID_SEANCE = s.ID AND a.ID_ETUDIANT = e.ID
         WHERE 
-            af.ID = ?  -- L'ID de ta promotion, oh !
+            af.ID = ?  
         GROUP BY 
             s.ID, s.DATE_SEANCE, c.INTITULE
         HAVING
-            COUNT(DISTINCT a.ID) > 0  -- Seulement les séances avec des absences
+            COUNT(DISTINCT a.ID) > 0 
         ORDER BY 
             s.DATE_SEANCE DESC;
             `,
