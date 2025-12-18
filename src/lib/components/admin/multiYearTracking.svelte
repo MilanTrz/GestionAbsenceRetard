@@ -40,7 +40,7 @@
 	}
 	onMount(() => {
 		getAllStudentPromotions();
-		getStatsForAllPromotion();
+		//getStatsForAllPromotion();
 	});
 </script>
 
