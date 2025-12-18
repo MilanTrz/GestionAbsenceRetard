@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount } from 'svelte';
 	import type { YearTracking } from '$lib/models/YearTracking';
 
 	let selectedPromotion = 'Promotion 2024-2025	';
@@ -13,9 +13,9 @@
 
 	function openFilter() {}
 
-	async function getAllStudentPromotions(){
-		try{
-			const response = await fetch('/api/students',{
+	async function getAllStudentPromotions() {
+		try {
+			const response = await fetch('/api/students', {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
@@ -27,9 +27,9 @@
 		}
 	}
 
-	async function getStatsForAllPromotion(){
-		try{
-			const response = await fetch('/api/statistics/promotions',{
+	async function getStatsForAllPromotion() {
+		try {
+			const response = await fetch('/api/statistics/promotions', {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});

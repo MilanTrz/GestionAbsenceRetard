@@ -54,7 +54,8 @@
 		</div>
 		<button
 			on:click={designTeachManager}
-			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800">+ Désigner</button
+			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+			>+ Désigner</button
 		>
 	</div>
 	<div class="divide-y divide-gray-100">

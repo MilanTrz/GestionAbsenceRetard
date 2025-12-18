@@ -175,6 +175,8 @@
 				},
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
+			const data = await reponse.json();
+			//groupAttendanceData = data.attendanceGroup ?? [];
 		} catch (error) {
 			console.error('Error fetching attendance by group:', error);
 		}
@@ -189,15 +191,67 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await reponse.json();
-			alertsByGroup = data.alertsGroup ?? [];
+			// dataAlert = data.alertsGroup ?? [];
 		} catch (error) {
 			console.error('Error fetching alerts by group:', error);
 		}
 	}
-	function handleChange() {
-		getOverviewDataForPromotion();
-		//  getAttendanceByGroup();
-		//getAlertsByGroup();
+	async function getStudentListByPromotion() {
+		try {
+			const reponse = await fetch('/api/managers/students', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({ promotionName: selectedPromotion })
+			});
+			const data = await reponse.json();
+			//studentList = data.studentList ?? [];
+		} catch (error) {
+			console.error('Error fetching student list by promotion:', error);
+		}
+	}
+	async function getMissingHistory() {
+		try {
+			const reponse = await fetch('/api/managers/missingHistory', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({ promotionName: selectedPromotion })
+			});
+			const data = await reponse.json();
+			//absenceHistory = data.absenceHistory ?? [];
+		} catch (error) {
+			console.error('Error fetching student list by promotion:', error);
+		}
+	}
+
+	async function getConvocationManagement() {
+		try {
+			const reponse = await fetch('/api/managers/convocationManagement', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({ promotionName: selectedPromotion })
+			});
+			const data = await reponse.json();
+			//manageConvocation = data.convocationManagement ?? [];
+		} catch (error) {
+			console.error('Error fetching convocation management:', error);
+		}
+	}
+
+	async function handleChange() {
+		await Promise.all([
+			getOverviewDataForPromotion(),
+			getAttendanceByGroup(),
+			getAlertsByGroup(),
+			getStudentListByPromotion(),
+			getMissingHistory(),
+			getConvocationManagement()
+		]);
 	}
 
 	function addConvocation() {
@@ -223,6 +277,7 @@
 		getPromotionWithManagerId();
 	});
 </script>
+
 <section class="min-h-screen bg-gray-50 p-6">
 	<section class="mb-6">
 		<p class="mb-2 font-semibold text-gray-700">Sélection de l'année</p>

@@ -16,7 +16,7 @@
 			<TeacherManagerManagement />
 			<MultiYearTracking />
 			<SettingsSystem />
-			<GlobalStatistics />	
+			<GlobalStatistics />
 		</div>
 		<ImportExportData />
 	</div>

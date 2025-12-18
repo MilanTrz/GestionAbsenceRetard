@@ -70,34 +70,33 @@
 		} else {
 			isConnected = 1;
 		}
-		
 	}
 	onMount(async () => {
-			const res = await fetch('/api/auth/check');
-			const data = await res.json();
+		const res = await fetch('/api/auth/check');
+		const data = await res.json();
 
-			if (data.user) {
-				if (data.user.userRole) {
-					switch (data.user.userRole) {
-						case 'ETUDIANT':
-							goto('/student');
-							break;
-						case 'ENSEIGNANT':
-							goto('/teacher');
-							break;
-						case 'RESPONSABLE':
-							goto('/manager');
-							break;
-						case 'SECRETAIRE':
-							goto('/secretary');
-							break;
-						case 'ADMINISTRATEUR':
-							goto('/admin');
-							break;
-					}
+		if (data.user) {
+			if (data.user.userRole) {
+				switch (data.user.userRole) {
+					case 'ETUDIANT':
+						goto('/student');
+						break;
+					case 'ENSEIGNANT':
+						goto('/teacher');
+						break;
+					case 'RESPONSABLE':
+						goto('/manager');
+						break;
+					case 'SECRETAIRE':
+						goto('/secretary');
+						break;
+					case 'ADMINISTRATEUR':
+						goto('/admin');
+						break;
 				}
 			}
-		});
+		}
+	});
 </script>
 
 <section class="flex min-h-screen items-center justify-center bg-gray-50 p-4">

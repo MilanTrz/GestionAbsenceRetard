@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { dashboardMock } from "$lib/mocks/dashboardMock";
-	import type { AbsentStudent } from "$lib/mocks/dashboardMock";
+	import { dashboardMock } from '$lib/mocks/dashboardMock';
+	import type { AbsentStudent } from '$lib/mocks/dashboardMock';
 
 	export let students: AbsentStudent[] = dashboardMock.absentsStudents;
 </script>
@@ -17,7 +17,7 @@
 				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Justification</th>
 			</tr>
 		</thead>
-		<tbody class="bg-white divide-y divide-slate-200">
+		<tbody class="divide-y divide-slate-200 bg-white">
 			{#each students as s}
 				<tr>
 					<td class="px-4 py-2 text-sm text-slate-900">{s.name}</td>
