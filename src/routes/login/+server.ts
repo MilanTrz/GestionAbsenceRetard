@@ -28,7 +28,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 			[idUser]
 		)) as [
 			Array<{
-				ID: number;
+				ID: string;
 				PRENOM: string;
 				NOM: string;
 				TELEPHONE: string;
