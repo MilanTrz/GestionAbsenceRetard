@@ -33,12 +33,7 @@ export async function POST({ request }: RequestEvent) {
             LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID AND a.ID_SEANCE = s.ID
             LEFT JOIN RETARD r ON r.ID_ETUDIANT = e.ID AND r.ID_SEANCE = s.ID
         WHERE 
-            af.ID = ?  
-            AND (
-                CONCAT(u.PRENOM, ' ', u.NOM) LIKE CONCAT('%', ?, '%')  
-                OR ? IS NULL 
-                OR ? = ''
-            )
+            af.ID = ? 
         GROUP BY 
             e.ID, u.PRENOM, u.NOM, g.NOM
         HAVING 
