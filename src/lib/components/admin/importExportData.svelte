@@ -87,11 +87,9 @@
 
             <div class="grid grid-cols-1 gap-3 mt-auto">
                 <button type="button" class="w-full px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 flex items-center justify-center gap-2 text-sm">
-                    <span>👥</span>
                     <span>Utilisateurs</span>
                 </button>
                 <button type="button" class="w-full px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 flex items-center justify-center gap-2 text-sm">
-                    <span>📋</span>
                     <span>Absences</span>
                 </button>
             </div>
@@ -100,7 +98,6 @@
         <div class="border-2 border-gray-300 rounded-lg p-6 flex flex-col w-full">
             <div class="mb-6">
                 <p class="text-gray-700 font-medium mb-4 flex items-center gap-2">
-                    <span>📤</span>
                     <span>Export de données</span>
                 </p>
                 <p class="text-sm text-gray-600 mb-2">Période d'export</p>
@@ -115,15 +112,13 @@
             
             <div class="space-y-3 flex-grow flex flex-col">
                 <button type="button" class="w-full px-4 py-3 bg-gray-600 text-white rounded hover:bg-gray-700 flex items-center justify-center gap-2">
-                    <span>📄</span>
                     <span>Excel</span>
                 </button>
                 <button type="button" class="w-full px-4 py-3 bg-gray-600 text-white rounded hover:bg-gray-700 flex items-center justify-center gap-2">
-                    <span class="text-red-500">📕</span>
                     <span>PDF</span>
                 </button>
                 <button type="button" on:click={handleExport} class="w-full px-4 py-3 bg-gray-600 text-white rounded hover:bg-gray-700 flex items-center justify-center gap-2">
-                    <span>⬇</span>
+
                     <span>Exporter tout</span>
                 </button>
             </div>
