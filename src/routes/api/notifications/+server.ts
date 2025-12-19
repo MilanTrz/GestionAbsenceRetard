@@ -1,14 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
+import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
-
-		if (!studentId) {
-			return json({ error: 'studentId is required' }, { status: 400 });
-		}
+		const validation = validateRequired(studentId, 'studentId');
+		if (!validation.valid) return validation.response;
 
 		// Fetch recent notifications for the student (last 10)
 		const notificationsQuery = `
@@ -27,7 +26,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 10
 		`;
 
-		const [rows] = await pool.execute(notificationsQuery, [studentId]);
+		const [rows] = await pool.execute(notificationsQuery, [validation.value]);
 
 		// Format response
 		const notifications = (rows as unknown[]).map((row: unknown) => {
@@ -49,7 +48,6 @@ export const GET: RequestHandler = async ({ url }) => {
 			total: notifications.length
 		});
 	} catch (error) {
-		console.error('API Error:', error);
-		return json({ error: 'Failed to fetch notifications' }, { status: 500 });
+		return createErrorResponse(error, 'Failed to fetch notifications');
 	}
 };

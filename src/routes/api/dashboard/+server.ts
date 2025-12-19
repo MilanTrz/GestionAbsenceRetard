@@ -2,14 +2,13 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { DashboardAbsenceRow } from '$lib/types/dashboard';
+import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
-
-		if (!studentId) {
-			return json({ error: 'studentId is required' }, { status: 400 });
-		}
+		const validation = validateRequired(studentId, 'studentId');
+		if (!validation.valid) return validation.response;
 
 		// Fetch statistics: total absences, justified, unjustified
 		const statsQuery = `
@@ -23,7 +22,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			WHERE a.ID_ETUDIANT = ?
 		`;
 
-		const [statsResult] = await pool.execute(statsQuery, [studentId]);
+		const [statsResult] = await pool.query(statsQuery, [validation.value]);
 		const statsRows = statsResult as {
 			totalAbsences: number;
 			unjustified: number;
@@ -40,6 +39,8 @@ export const GET: RequestHandler = async ({ url }) => {
 				a.DATE_SAISIE as dateRecorded,
 				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus,
 				s.DATE_SEANCE as absenceDate,
+				s.HEURE_DEBUT as heureDebut,
+				s.HEURE_FIN as heureFin,
 				c.INTITULE as courseName,
 				c.CODE_COURS as courseCode
 			FROM ABSENCE a
@@ -51,7 +52,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 5
 		`;
 
-		const [historyRows] = await pool.execute(historyQuery, [studentId]);
+		const [historyRows] = await pool.query(historyQuery, [validation.value]);
 
 		// Fetch alerts: unjustified absences
 		const alertsQuery = `
@@ -59,6 +60,8 @@ export const GET: RequestHandler = async ({ url }) => {
 				a.id,
 				a.TYPE_ABSENCE as type,
 				s.DATE_SEANCE as absenceDate,
+				s.HEURE_DEBUT as heureDebut,
+				s.HEURE_FIN as heureFin,
 				c.INTITULE as courseName,
 				a.MOTIF as reason
 			FROM ABSENCE a
@@ -70,7 +73,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 3
 		`;
 
-		const [alertRows] = await pool.execute(alertsQuery, [studentId]);
+		const [alertRows] = await pool.query(alertsQuery, [validation.value]);
 
 		// Format response
 		const absenceHistory = (historyRows as unknown[]).map((row: unknown) => {
@@ -101,7 +104,6 @@ export const GET: RequestHandler = async ({ url }) => {
 			alerts
 		});
 	} catch (error) {
-		console.error('API Error:', error);
-		return json({ error: 'Failed to fetch dashboard data' }, { status: 500 });
+		return createErrorResponse(error, 'Failed to fetch dashboard data');
 	}
 };

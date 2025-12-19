@@ -1,4 +1,4 @@
-import type { AbsenceStatus, AbsenceType, JustificationStatus } from './absences';
+import type { AbsenceType, JustificationStatus } from './absences';
 
 export type AlertBanner = {
 	type: 'warning' | 'info';

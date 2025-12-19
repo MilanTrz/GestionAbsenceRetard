@@ -1,70 +1,70 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { AbsenceRecord } from '$lib/types/absences';
+import { validateRequired, toSqlDate, parsePagination, createPaginatedResponse, createErrorResponse } from '$lib/server/api-helpers';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
+		const validation = validateRequired(studentId, 'studentId');
+		if (!validation.valid) return validation.response;
+
 		const typeFilter = url.searchParams.get('type');
 		const statusFilter = url.searchParams.get('status');
-		const startDate = url.searchParams.get('startDate');
-		const endDate = url.searchParams.get('endDate');
-		const page = parseInt(url.searchParams.get('page') || '1');
-		const limit = parseInt(url.searchParams.get('limit') || '10');
-		const offset = (page - 1) * limit;
+		const startDate = toSqlDate(url.searchParams.get('startDate'));
+		const endDate = toSqlDate(url.searchParams.get('endDate'));
+		const { page, limit, offset } = parsePagination(url);
 
-		if (!studentId) {
-			return json({ error: 'studentId is required' }, { status: 400 });
-		}
-
-		// Base query to fetch absences/retards with justification status
-		let query = `SELECT a.id, a.TYPE_ABSENCE as type, a.DATE_SAISIE as dateRecorded, a.MOTIF as reason, COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus, s.DATE_SEANCE as absenceDate, c.INTITULE as courseName, c.CODE_COURS as courseCode FROM ABSENCE a INNER JOIN SEANCE s ON a.ID_SEANCE = s.id INNER JOIN COURS c ON s.ID_COURS = c.id LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE WHERE a.ID_ETUDIANT = ?`;
-
-		const params: (string | number | Date)[] = [studentId];
+		// Build WHERE parts and parameter lists in order
+		const whereParts: string[] = ['a.ID_ETUDIANT = ?'];
+		const whereParams: (string | number)[] = [validation.value];
 
 		// Apply type filter
 		if (typeFilter && typeFilter !== 'all') {
-			query += ` AND a.TYPE_ABSENCE = ?`;
-			params.push(typeFilter);
+			whereParts.push('a.TYPE_ABSENCE = ?');
+			whereParams.push(typeFilter);
 		}
 
 		// Apply status filter
 		if (statusFilter && statusFilter !== 'all') {
 			if (statusFilter === 'without') {
-				query += ` AND j.id IS NULL`;
+				whereParts.push('j.id IS NULL');
 			} else if (statusFilter === 'En attente') {
-				query += ` AND j.STATUT_VALIDATION = 'En attente'`;
+				whereParts.push('j.STATUT_VALIDATION = ?');
+				whereParams.push('En attente');
 			} else if (statusFilter === 'Justifiée') {
-				query += ` AND j.STATUT_VALIDATION = 'Approuvée'`;
+				whereParts.push('j.STATUT_VALIDATION = ?');
+				whereParams.push('Approuvée');
 			} else if (statusFilter === 'Injustifiée') {
-				query += ` AND j.STATUT_VALIDATION = 'Rejetée'`;
+				whereParts.push('j.STATUT_VALIDATION = ?');
+				whereParams.push('Rejetée');
 			}
 		}
 
-		// Apply date range filter
+		// Apply date range filter (compare by DATE to handle timestamp columns safely)
 		if (startDate) {
-			query += ` AND s.DATE_SEANCE >= ?`;
-			params.push(new Date(startDate));
+			whereParts.push('DATE(s.DATE_SEANCE) >= ?');
+			whereParams.push(startDate);
 		}
 		if (endDate) {
-			query += ` AND s.DATE_SEANCE <= ?`;
-			params.push(new Date(endDate));
+			whereParts.push('DATE(s.DATE_SEANCE) <= ?');
+			whereParams.push(endDate);
 		}
 
-		// Get total count for pagination (before adding ORDER BY)
-		const countQuery =
-			`SELECT COUNT(*) as count FROM ABSENCE a INNER JOIN SEANCE s ON a.ID_SEANCE = s.id INNER JOIN COURS c ON s.ID_COURS = c.id LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE WHERE a.ID_ETUDIANT = ?` +
-			query.substring(query.indexOf(' AND ') >= 0 ? query.indexOf(' AND ') : query.length);
-		const [countResult] = await pool.execute(countQuery, params);
+		const whereClause = `WHERE ${whereParts.join(' AND ')}`;
+		const baseFrom = `FROM ABSENCE a INNER JOIN SEANCE s ON a.ID_SEANCE = s.id INNER JOIN COURS c ON s.ID_COURS = c.id LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE`;
+
+		// Count query
+		const countQuery = `SELECT COUNT(*) as count ${baseFrom} ${whereClause}`;
+		const [countResult] = await pool.query(countQuery, whereParams);
 		const countRows = countResult as { count: number }[];
 		const count = countRows[0]?.count || 0;
 
-		// Add limit and offset
-		query += ` ORDER BY s.DATE_SEANCE DESC LIMIT ? OFFSET ?`;
-		params.push(limit, offset);
+		// Select query with pagination
+		const selectQuery = `SELECT a.id, a.TYPE_ABSENCE as type, a.DATE_SAISIE as dateRecorded, a.MOTIF as reason, COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus, s.DATE_SEANCE as absenceDate, s.HEURE_DEBUT as heureDebut, s.HEURE_FIN as heureFin, c.INTITULE as courseName, c.CODE_COURS as courseCode ${baseFrom} ${whereClause} ORDER BY s.DATE_SEANCE DESC LIMIT ?, ?`;
+		const selectParams = [...whereParams, offset, limit];
 
-		const [rows] = await pool.execute(query, params);
+		const [rows] = await pool.query(selectQuery, selectParams);
 		const absences = (rows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			return {
@@ -74,22 +74,14 @@ export const GET: RequestHandler = async ({ url }) => {
 				reason: r.reason,
 				justificationStatus: r.justificationStatus,
 				absenceDate: r.absenceDate,
+				absenceEndDate: r.heureFin ? `${r.absenceDate}T${r.heureFin}` : undefined,
 				courseName: r.courseName,
 				courseCode: r.courseCode
 			};
 		}) as AbsenceRecord[];
 
-		return json({
-			data: absences,
-			pagination: {
-				total: count,
-				page,
-				limit,
-				pages: Math.ceil(count / limit)
-			}
-		});
+		return createPaginatedResponse(absences, count, page, limit);
 	} catch (error) {
-		console.error('API Error:', error);
-		return json({ error: 'Failed to fetch absences' }, { status: 500 });
+		return createErrorResponse(error, 'Failed to fetch absences');
 	}
 };

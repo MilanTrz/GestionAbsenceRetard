@@ -4,12 +4,19 @@
 	import Table from '$lib/components/Table.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
-	
+	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
 
 	let absenceRows: AbsenceRecord[] = [];
 	let isLoading = true;
 	let error: string | null = null;
 	const studentId = '1'; // TODO: Get from auth context
+	let attendanceRate = '0%';
+	let attendanceStats = {
+		attendanceRate: 0,
+		totalSessions: 0,
+		totalAbsences: 0,
+		presentSessions: 0
+	};
 
 	const typeFilters: { label: string; value: TypeFilterValue }[] = [
 		{ label: 'Tous', value: 'all' },
@@ -31,6 +38,23 @@
 		{ label: 'Toute la période', value: 'all' }
 	];
 
+	const fetchAttendanceRate = async () => {
+		try {
+			const response = await fetch(`/api/students/attendance-rate?studentId=${studentId}`);
+			if (!response.ok) throw new Error('Failed to fetch attendance rate');
+			const data = await response.json();
+			attendanceRate = data.attendanceRateFormatted;
+			attendanceStats = {
+				attendanceRate: data.attendanceRate,
+				totalSessions: data.totalSessions,
+				totalAbsences: data.totalAbsences,
+				presentSessions: data.presentSessions
+			};
+		} catch (err) {
+			console.error('Error fetching attendance rate:', err);
+		}
+	};
+
 	const fetchAbsences = async () => {
 		try {
 			isLoading = true;
@@ -45,7 +69,7 @@
 			if (selectedPeriod !== 'all') {
 				const startDate = new Date();
 				startDate.setDate(startDate.getDate() - Number(selectedPeriod));
-				params.set('startDate', startDate.toISOString());
+				//params.set('startDate', startDate.toISOString());
 			}
 			const response = await fetch(`/api/absences?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch absences');
@@ -60,8 +84,8 @@
 		}
 	};
 
-	onMount(() => {
-		fetchAbsences();
+	onMount(async () => {
+		await Promise.all([fetchAbsences(), fetchAttendanceRate()]);
 	});
 
 	const absenceColumns = [
@@ -73,32 +97,6 @@
 		{ key: 'actions', label: '', align: 'right', headerClass: 'w-12' }
 	] satisfies TableColumn<AbsenceRecord>[];
 
-	const statusPills: Record<string, string> = {
-		'En attente': 'bg-amber-50 text-amber-700',
-		'Justifiée': 'bg-emerald-50 text-emerald-600',
-		'Injustifiée': 'bg-rose-50 text-rose-600',
-		'Sans justification': 'bg-rose-50 text-rose-600',
-		'Approuvée': 'bg-emerald-50 text-emerald-600',
-		'Rejetée': 'bg-rose-100 text-rose-700'
-	};
-
-	const typePills: Record<string, string> = {
-		Absence: 'bg-rose-50 text-rose-600',
-		Retard: 'bg-sky-50 text-sky-700'
-	};
-
-	const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-		weekday: 'short',
-		day: '2-digit',
-		month: 'short',
-		year: 'numeric',
-		hour: '2-digit',
-		minute: '2-digit',
-		hour12: false
-	});
-
-	const formatDateTime = (value: string | Date) => dateFormatter.format(new Date(value));
-
 	// Render function for cells
 	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
 		const record = row as AbsenceRecord;
@@ -106,8 +104,12 @@
 			return `<input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500" ${selectedRowIds.has(record.id) ? 'checked' : ''} />`;
 		}
 		if (column.key === 'absenceDate') {
+			const end = (record as any).absenceEndDate as string | undefined;
+			const startTime = formatDateTime(record.absenceDate);
+			const endTime = end ? formatDateTime(end) : startTime;
 			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
-				<p><span class="text-slate-500">Du</span> <span class="ml-2">${formatDateTime(record.absenceDate)}</span></p>
+				<p><span class="text-slate-500">Du</span> <span class="ml-2">${startTime}</span></p>
+				<p><span class="text-slate-500">Au</span> <span class="ml-2">${endTime}</span></p>
 			</div>`;
 		}
 		if (column.key === 'type') {
@@ -146,17 +148,6 @@
 	let isStatusMenuOpen = false;
 	let isPeriodMenuOpen = false;
 
-	const resetFilters = () => {
-		selectedStatus = 'all';
-		selectedPeriod = '30';
-		activeTypeFilter = 'all';
-		currentPage = 1;
-		selectedRowIds = new Set();
-		isStatusMenuOpen = false;
-		isPeriodMenuOpen = false;
-		fetchAbsences();
-	};
-
 	const setStatusFilter = (value: StatusFilterValue) => {
 		selectedStatus = value;
 		currentPage = 1;
@@ -177,29 +168,6 @@
 	const getPeriodLabel = (value: string) =>
 		periodOptions.find((option) => option.value === value)?.label ?? 'Période';
 
-	const toggleRowSelection = (id: string) => {
-		const next = new Set(selectedRowIds);
-		if (next.has(id)) {
-			next.delete(id);
-		} else {
-			next.add(id);
-		}
-		selectedRowIds = next;
-	};
-
-	const toggleVisibleSelection = () => {
-		if (absenceRows.length === 0) return;
-		const next = new Set(selectedRowIds);
-		const visibleIds = absenceRows.map((row) => row.id);
-		const allSelected = visibleIds.every((id) => next.has(id));
-		if (allSelected) {
-			visibleIds.forEach((id) => next.delete(id));
-		} else {
-			visibleIds.forEach((id) => next.add(id));
-		}
-		selectedRowIds = next;
-	};
-
 	const goToPrevious = () => {
 		if (currentPage > 1) {
 			currentPage -= 1;
@@ -217,10 +185,9 @@
 	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
 	$: unjustifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Sans justification' || r.justificationStatus === 'Rejetée' || r.justificationStatus === 'En attente').length;
 	$: justifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Approuvée').length;
-	$: attendanceRate = '87%'; // TODO: Calculate from data
 
 	$: absenceStats = [
-		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-xmark', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
+		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-minus', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' },
 		{ label: 'Injustifiées', value: String(unjustifiedCount), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
 		{ label: 'Justifiées', value: String(justifiedCount), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
 		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }

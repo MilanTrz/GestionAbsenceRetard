@@ -4,6 +4,7 @@
 	import Table from '$lib/components/Table.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
+	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
 
 	let stats = { totalAbsences: 0, justified: 0, unjustified: 0, pending: 0 };
 	let absencesHistory: DashboardAbsenceRow[] = [];
@@ -13,9 +14,30 @@
 	let error: string | null = null;
 	const studentId = '1'; // TODO: Get from auth context
 
-	const semesterOptions = ['Semestre 1 - 2024/2025', 'Semestre 2 - 2024/2025'];
-	let selectedSemester = semesterOptions[0];
+	type Semester = {
+		id: string;
+		label: string;
+		year: number;
+		semester: number;
+	};
+
+	let semesterOptions: Semester[] = [];
+	let selectedSemester: Semester | null = null;
 	let isSemesterMenuOpen = false;
+
+	const fetchSemesters = async () => {
+		try {
+			const response = await fetch(`/api/semesters?studentId=${studentId}`);
+			if (!response.ok) throw new Error('Failed to fetch semesters');
+			const data = await response.json();
+			semesterOptions = data.semesters || [];
+			if (semesterOptions.length > 0) {
+				selectedSemester = semesterOptions[0];
+			}
+		} catch (err) {
+			console.error('Error fetching semesters:', err);
+		}
+	};
 
 	const fetchDashboardData = async () => {
 		try {
@@ -78,23 +100,9 @@
 		});
 	};
 
-	onMount(() => {
-		fetchDashboardData();
+	onMount(async () => {
+		await Promise.all([fetchSemesters(), fetchDashboardData()]);
 	});
-
-	const typePills: Record<DashboardAbsenceRow['type'], string> = {
-		Absence: 'bg-rose-50 text-rose-600',
-		Retard: 'bg-amber-50 text-amber-700'
-	};
-
-	const statusPills: Record<string, string> = {
-		'En attente': 'bg-amber-50 text-amber-700',
-		'Justifiée': 'bg-emerald-50 text-emerald-600',
-		'Injustifiée': 'bg-rose-50 text-rose-600',
-		'Approuvée': 'bg-emerald-50 text-emerald-600',
-		'Rejetée': 'bg-rose-100 text-rose-700',
-		'Sans justification': 'bg-rose-50 text-rose-600'
-	};
 
 	const absencesColumns = [
 		{ key: 'absenceDate', label: 'Période' },
@@ -102,17 +110,6 @@
 		{ key: 'courseName', label: 'Cours' },
 		{ key: 'justificationStatus', label: 'Justificatif', cellClass: 'text-slate-500' }
 	] satisfies TableColumn<DashboardAbsenceRow>[];
-
-	const historyDateFormatter = new Intl.DateTimeFormat('fr-FR', {
-		weekday: 'short',
-		day: '2-digit',
-		month: 'short',
-		hour: '2-digit',
-		minute: '2-digit',
-		hour12: false
-	});
-
-	const formatHistoryDate = (value: string | Date) => historyDateFormatter.format(new Date(value));
 
 	// Render function for table cells
 	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
@@ -266,7 +263,7 @@
 					aria-expanded={isSemesterMenuOpen}
 					on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
 				>
-					{selectedSemester}
+					{selectedSemester?.label || 'Sélectionner un semestre'}
 					<svg
 						class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
 						viewBox="0 0 20 20"
@@ -283,7 +280,7 @@
 							<button
 								type="button"
 								class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-									option === selectedSemester
+									option.id === selectedSemester?.id
 										? 'bg-slate-100 text-slate-900'
 										: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
 								}`}
@@ -292,8 +289,8 @@
 									isSemesterMenuOpen = false;
 								}}
 							>
-								{option}
-								{#if option === selectedSemester}
+								{option.label}
+								{#if option.id === selectedSemester?.id}
 									<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
 										<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
 									</svg>
