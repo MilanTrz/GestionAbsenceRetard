@@ -6,6 +6,14 @@
 	let totalIncident: number = 0;
 
 	let formations: { name: string; incidents: number; progress: number }[] = [];
+	let currentPage: number = 1;
+	const itemsPerPage: number = 4;
+	
+	$: totalPages = Math.ceil(formations.length / itemsPerPage);
+	$: paginatedFormations = formations.slice(
+		(currentPage - 1) * itemsPerPage,
+		currentPage * itemsPerPage
+	);
 
 	async function getFormationsWithIncident() {
 		try {
@@ -95,7 +103,7 @@
 	</div>
 
 	<div class="space-y-4">
-		{#each formations as f}
+		{#each paginatedFormations as f}
 			<div>
 				<div class="mb-2 flex items-center justify-between">
 					<div class="text-sm text-gray-700">{f.name}</div>
@@ -107,4 +115,26 @@
 			</div>
 		{/each}
 	</div>
+
+	{#if totalPages > 1}
+		<div class="mt-6 flex items-center justify-center gap-2">
+			<button
+				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
+				disabled={currentPage === 1}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				← Précédent
+			</button>
+			<span class="text-sm text-gray-600">
+				Page {currentPage} sur {totalPages}
+			</span>
+			<button
+				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+				disabled={currentPage === totalPages}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				Suivant →
+			</button>
+		</div>
+	{/if}
 </section>

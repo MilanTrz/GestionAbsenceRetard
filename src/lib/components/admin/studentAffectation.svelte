@@ -7,6 +7,14 @@
 	let isApprentice: boolean = false;
 	let isModalAffectUser = false;
 	let tabFormations: Formation[] = [];
+	let currentPage: number = 1;
+	const itemsPerPage: number = 1;
+	
+	$: totalPages = Math.ceil(tabFormations.length / itemsPerPage);
+	$: paginatedFormations = tabFormations.slice(
+		(currentPage - 1) * itemsPerPage,
+		currentPage * itemsPerPage
+	);
 	function affectStudent() {
 		isModalAffectUser = true;
 	}
@@ -53,7 +61,7 @@
 		>
 	</div>
 	<div>
-		{#each tabFormations as formation}
+		{#each paginatedFormations as formation}
 			<div class="mb-4 rounded-lg border border-gray-200 bg-white p-4">
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-base font-semibold text-gray-900">{formation.nom}</h3>
@@ -75,6 +83,28 @@
 			</div>
 		{/each}
 	</div>
+
+	{#if totalPages > 1}
+		<div class="mt-6 flex items-center justify-center gap-2">
+			<button
+				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
+				disabled={currentPage === 1}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				← Précédent
+			</button>
+			<span class="text-sm text-gray-600">
+				Page {currentPage} sur {totalPages}
+			</span>
+			<button
+				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+				disabled={currentPage === totalPages}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				Suivant →
+			</button>
+		</div>
+	{/if}
 	<Modal
 		openModal={isModalAffectUser}
 		onClose={handleClose}

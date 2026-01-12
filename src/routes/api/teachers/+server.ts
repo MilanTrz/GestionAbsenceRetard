@@ -5,14 +5,15 @@ import type { Teacher } from '$lib/models/Teacher';
 export async function GET() {
 	try {
 		const [rowsTeacher] = await pool.query<RowDataPacket[]>(
-			`SELECT u.ID, u.PRENOM, u.NOM, e.DOMAINE FROM UTILISATEUR u 
-            JOIN ENSEIGNANT e ON e.ID_UTILISATEUR = u.ID 
-            WHERE  u.ROLES = 'ENSEIGNANT' OR u.ROLES = 'RESPONSABLE' LIMIT 3`
+			`SELECT DISTINCT u.ID, u.PRENOM, u.NOM, e.DOMAINE 
+			FROM UTILISATEUR u 
+			LEFT JOIN ENSEIGNANT e ON e.ID_UTILISATEUR = u.ID 
+			WHERE u.ROLES IN ('ENSEIGNANT', 'RESPONSABLE')`
 		);
 
 		const [rowsIsManager] = await pool.query<RowDataPacket[]>(`
-            SELECT r.ID_UTILISATEUR, a.NOM FROM RESPONSABLE_ANNEE r
-            JOIN ANNEE_FORMATION a on a.ID_RESPONSABLE_ANNEE = r.ID_UTILISATEUR
+            SELECT r.ID_UTILISATEUR, a.NOM AS NOM_FORMATION FROM RESPONSABLE_ANNEE r
+            JOIN ANNEE_FORMATION a on a.ID_RESPONSABLE_ANNEE = r.ID
             `);
 
 		if (rowsTeacher.length == 0) {
@@ -21,12 +22,14 @@ export async function GET() {
 			});
 		}
 
-		const managerMap = new Map<number, string>(rowsIsManager.map((r) => [r.ID_UTILISATEUR, r.NOM]));
+		const managerMap = new Map<string, string>(
+			rowsIsManager.map((r) => [r.ID_UTILISATEUR, r.NOM_FORMATION])
+		);
 
 		const teachers: Teacher[] = rowsTeacher.map((row) => ({
 			name: row.PRENOM,
 			last_name: row.NOM,
-			domain: row.DOMAINE,
+			domain: row.DOMAINE || 'Non spécifié',
 			responsable_annee: managerMap.get(row.ID)
 		}));
 
