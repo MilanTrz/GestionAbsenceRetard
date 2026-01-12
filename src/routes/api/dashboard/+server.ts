@@ -14,9 +14,9 @@ export const GET: RequestHandler = async ({ url }) => {
 		const statsQuery = `
 			SELECT 
 				COUNT(DISTINCT a.id) as totalAbsences,
-				SUM(CASE WHEN j.id IS NULL THEN 1 ELSE 0 END) as unjustified,
-				SUM(CASE WHEN j.STATUT_VALIDATION = 'Approuvée' THEN 1 ELSE 0 END) as justified,
-				SUM(CASE WHEN j.STATUT_VALIDATION = 'En attente' THEN 1 ELSE 0 END) as pending
+				COALESCE(SUM(CASE WHEN j.id IS NULL THEN 1 ELSE 0 END), 0) as unjustified,
+				COALESCE(SUM(CASE WHEN j.STATUT_VALIDATION = 'Approuvée' THEN 1 ELSE 0 END), 0) as justified,
+				COALESCE(SUM(CASE WHEN j.STATUT_VALIDATION = 'En attente' THEN 1 ELSE 0 END), 0) as pending
 			FROM ABSENCE a
 			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 			WHERE a.ID_ETUDIANT = ?

@@ -5,6 +5,9 @@
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
 	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
+	import { sessionStore } from '$lib/store/sessionStore';
+
+	const session = sessionStore.get();
 
 	let stats = { totalAbsences: 0, justified: 0, unjustified: 0, pending: 0 };
 	let absencesHistory: DashboardAbsenceRow[] = [];
@@ -12,7 +15,7 @@
 	let notifications: Notification[] = [];
 	let isLoading = true;
 	let error: string | null = null;
-	const studentId = '1'; // TODO: Get from auth context
+	const studentId = session?.userId || 1;
 
 	type Semester = {
 		id: string;

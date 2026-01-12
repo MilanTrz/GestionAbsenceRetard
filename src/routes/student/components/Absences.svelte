@@ -5,11 +5,14 @@
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
 	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
+	import { sessionStore } from '$lib/store/sessionStore';
+
+	const session = sessionStore.get();
 
 	let absenceRows: AbsenceRecord[] = [];
 	let isLoading = true;
 	let error: string | null = null;
-	const studentId = '1'; // TODO: Get from auth context
+	const studentId = session?.userId || 1;
 	let attendanceRate = '0%';
 	let attendanceStats = {
 		attendanceRate: 0,
@@ -60,7 +63,7 @@
 			isLoading = true;
 			error = null;
 			const params = new URLSearchParams({
-				studentId,
+				studentId: studentId.toString(),
 				type: activeTypeFilter,
 				status: selectedStatus,
 				page: String(currentPage),
