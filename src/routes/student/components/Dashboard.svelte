@@ -115,7 +115,12 @@
 	] satisfies TableColumn<DashboardAbsenceRow>[];
 
 	// Render function for table cells
-	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
+	const cellRenderer = (
+		row: TableRow,
+		column: TableColumn,
+		value: unknown,
+		index: number
+	): string => {
 		const typedRow = row as DashboardAbsenceRow;
 		if (column.key === 'absenceDate') {
 			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
@@ -146,12 +151,8 @@
 	<header class="space-y-2">
 		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
 			<div>
-				<h1 class="text-3xl font-semibold text-slate-900">
-					Tableau de bord
-				</h1>
-				<p class="mt-1 text-base text-slate-500">
-					Vue d'ensemble de vos absences et retards.
-				</p>
+				<h1 class="text-3xl font-semibold text-slate-900">Tableau de bord</h1>
+				<p class="mt-1 text-base text-slate-500">Vue d'ensemble de vos absences et retards.</p>
 			</div>
 		</div>
 	</header>
@@ -235,28 +236,82 @@
 									</svg>
 								{/if}
 							</div>
-						<div>
-							<p class="text-sm font-semibold text-slate-900">{alert.title}</p>
-							<p class="text-sm text-slate-600">{alert.description}</p>
+							<div>
+								<p class="text-sm font-semibold text-slate-900">{alert.title}</p>
+								<p class="text-sm text-slate-600">{alert.description}</p>
+							</div>
 						</div>
+						{#if alert.action}
+							<button class="text-sm font-semibold text-sky-700 hover:text-sky-600"
+								>→ {alert.action}</button
+							>
+						{/if}
 					</div>
-					{#if alert.action}
-						<button class="text-sm font-semibold text-sky-700 hover:text-sky-600"
-							>→ {alert.action}</button
+				{/each}
+			{/if}
+		</div>
+	</div>
+
+	<div class="lg:col-span-2">
+		<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+			<div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+				<div>
+					<h2 class="text-lg font-semibold text-slate-900">Historique des absences</h2>
+					<p class="text-sm text-slate-500">Suivez vos absences, retards et justificatifs.</p>
+				</div>
+				<div class="relative">
+					<button
+						type="button"
+						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
+						aria-haspopup="listbox"
+						aria-expanded={isSemesterMenuOpen}
+						on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
+					>
+						{selectedSemester}
+						<svg
+							class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
+							viewBox="0 0 20 20"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
 						>
+							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+						</svg>
+					</button>
+					{#if isSemesterMenuOpen}
+						<div
+							class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
+						>
+							{#each semesterOptions as option}
+								<button
+									type="button"
+									class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
+										option === selectedSemester
+											? 'bg-slate-100 text-slate-900'
+											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+									}`}
+									on:click|stopPropagation={() => {
+										selectedSemester = option;
+										isSemesterMenuOpen = false;
+									}}
+								>
+									{option}
+									{#if option === selectedSemester}
+										<svg
+											viewBox="0 0 20 20"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.5"
+											class="h-4 w-4 text-slate-900"
+										>
+											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
+										</svg>
+									{/if}
+								</button>
+							{/each}
+						</div>
 					{/if}
 				</div>
-			{/each}
-		{/if}
-	</div>
-</div>
-
-<div class="lg:col-span-2">
-	<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-		<div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-			<div>
-				<h2 class="text-lg font-semibold text-slate-900">Historique des absences</h2>
-				<p class="text-sm text-slate-500">Suivez vos absences, retards et justificatifs.</p>
 			</div>
 			<div class="relative">
 				<button
