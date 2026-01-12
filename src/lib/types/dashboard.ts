@@ -1,4 +1,4 @@
-import type { AbsenceStatus, AbsenceType, JustificationStatus } from './absences';
+import type { AbsenceType, JustificationStatus } from './absences';
 
 export type AlertBanner = {
 	type: 'warning' | 'info';
@@ -22,4 +22,15 @@ export type Notification = {
 	detail: string;
 	timeAgo: string;
 	dotColor: string;
+};
+
+export type NotificationData = {
+	id: number;
+	studentId: number;
+	createdBy: string;
+	dateNotification: string;
+	motif: string;
+	realisee: boolean;
+	compteRendu: string;
+	type: string;
 };

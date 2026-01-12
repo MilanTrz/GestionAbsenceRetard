@@ -3,39 +3,44 @@
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
-	import type { AlertBanner, DashboardAbsenceRow, Notification } from '$lib/types/dashboard';
+	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
+	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
+	import { sessionStore } from '$lib/store/sessionStore';
+
+	const session = sessionStore.get();
 
 	let stats = { totalAbsences: 0, justified: 0, unjustified: 0, pending: 0 };
 	let absencesHistory: DashboardAbsenceRow[] = [];
 	let alerts: AlertBanner[] = [];
+	let notifications: Notification[] = [];
 	let isLoading = true;
 	let error: string | null = null;
-	const studentId = '1'; // TODO: Get from auth context
+	const studentId = session?.userId || 1;
 
-	const semesterOptions = ['Semestre 1 - 2024/2025', 'Semestre 2 - 2024/2025'];
-	let selectedSemester = semesterOptions[0];
+	type Semester = {
+		id: string;
+		label: string;
+		year: number;
+		semester: number;
+	};
+
+	let semesterOptions: Semester[] = [];
+	let selectedSemester: Semester | null = null;
 	let isSemesterMenuOpen = false;
 
-	const notifications: Notification[] = [
-		{
-			title: 'Rappel : Cours de Mathématiques demain à 8h00',
-			detail: 'Salle B204',
-			timeAgo: 'il y a 2 heures',
-			dotColor: 'bg-sky-400'
-		},
-		{
-			title: "Justificatif requis pour l'absence du 15/01/2025",
-			detail: 'Cliquez pour déposer le document',
-			timeAgo: 'il y a 1 jour',
-			dotColor: 'bg-amber-400'
-		},
-		{
-			title: "Justificatif accepté pour l'absence du 08/01/2025",
-			detail: 'Certificat validé par le secrétariat',
-			timeAgo: 'il y a 3 jours',
-			dotColor: 'bg-emerald-400'
+	const fetchSemesters = async () => {
+		try {
+			const response = await fetch(`/api/semesters?studentId=${studentId}`);
+			if (!response.ok) throw new Error('Failed to fetch semesters');
+			const data = await response.json();
+			semesterOptions = data.semesters || [];
+			if (semesterOptions.length > 0) {
+				selectedSemester = semesterOptions[0];
+			}
+		} catch (err) {
+			console.error('Error fetching semesters:', err);
 		}
-	];
+	};
 
 	const fetchDashboardData = async () => {
 		try {
@@ -51,6 +56,13 @@
 				title: alert.type,
 				description: alert.message
 			}));
+
+			// Fetch notifications
+			const notifResponse = await fetch(`/api/notifications?studentId=${studentId}`);
+			if (notifResponse.ok) {
+				const notifData = await notifResponse.json();
+				notifications = formatNotifications(notifData.notifications);
+			}
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unknown error';
 		} finally {
@@ -58,23 +70,42 @@
 		}
 	};
 
-	onMount(() => {
-		fetchDashboardData();
+	const formatNotifications = (notifData: NotificationData[]): Notification[] => {
+		const typeColorMap: Record<string, string> = {
+			CONVOCATION: 'bg-amber-400',
+			ALERTE: 'bg-rose-400',
+			RAPPEL: 'bg-sky-400',
+			INFO: 'bg-emerald-400'
+		};
+
+		return notifData.map((notif) => {
+			const date = new Date(notif.dateNotification);
+			const now = new Date();
+			const diffTime = Math.abs(now.getTime() - date.getTime());
+			const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+			const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
+
+			let timeAgo = 'récemment';
+			if (diffHours < 24) {
+				timeAgo = diffHours === 1 ? 'il y a 1 heure' : `il y a ${diffHours} heures`;
+			} else if (diffDays === 1) {
+				timeAgo = 'il y a 1 jour';
+			} else if (diffDays < 30) {
+				timeAgo = `il y a ${diffDays} jours`;
+			}
+
+			return {
+				title: `${notif.type === 'CONVOCATION' ? 'Convocation' : notif.type} - ${notif.motif}`,
+				detail: notif.compteRendu || `Par ${notif.createdBy}`,
+				timeAgo,
+				dotColor: typeColorMap[notif.type] || 'bg-slate-400'
+			};
+		});
+	};
+
+	onMount(async () => {
+		await Promise.all([fetchSemesters(), fetchDashboardData()]);
 	});
-
-	const typePills: Record<DashboardAbsenceRow['type'], string> = {
-		Absence: 'bg-rose-50 text-rose-600',
-		Retard: 'bg-amber-50 text-amber-700'
-	};
-
-	const statusPills: Record<string, string> = {
-		'En attente': 'bg-amber-50 text-amber-700',
-		'Justifiée': 'bg-emerald-50 text-emerald-600',
-		'Injustifiée': 'bg-rose-50 text-rose-600',
-		'Approuvée': 'bg-emerald-50 text-emerald-600',
-		'Rejetée': 'bg-rose-100 text-rose-700',
-		'Sans justification': 'bg-rose-50 text-rose-600'
-	};
 
 	const absencesColumns = [
 		{ key: 'absenceDate', label: 'Période' },
@@ -82,17 +113,6 @@
 		{ key: 'courseName', label: 'Cours' },
 		{ key: 'justificationStatus', label: 'Justificatif', cellClass: 'text-slate-500' }
 	] satisfies TableColumn<DashboardAbsenceRow>[];
-
-	const historyDateFormatter = new Intl.DateTimeFormat('fr-FR', {
-		weekday: 'short',
-		day: '2-digit',
-		month: 'short',
-		hour: '2-digit',
-		minute: '2-digit',
-		hour12: false
-	});
-
-	const formatHistoryDate = (value: string | Date) => historyDateFormatter.format(new Date(value));
 
 	// Render function for table cells
 	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
@@ -246,7 +266,7 @@
 					aria-expanded={isSemesterMenuOpen}
 					on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
 				>
-					{selectedSemester}
+					{selectedSemester?.label || 'Sélectionner un semestre'}
 					<svg
 						class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
 						viewBox="0 0 20 20"
@@ -263,7 +283,7 @@
 							<button
 								type="button"
 								class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-									option === selectedSemester
+									option.id === selectedSemester?.id
 										? 'bg-slate-100 text-slate-900'
 										: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
 								}`}
@@ -272,8 +292,8 @@
 									isSemesterMenuOpen = false;
 								}}
 							>
-								{option}
-								{#if option === selectedSemester}
+								{option.label}
+								{#if option.id === selectedSemester?.id}
 									<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
 										<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
 									</svg>
