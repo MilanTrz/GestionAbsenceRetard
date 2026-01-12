@@ -7,7 +7,6 @@ export const GET: RequestHandler = async ({ url }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
-		console.log('Validation result:', validation);
 		if (!validation.valid) return validation.response;
 
 		// Récupérer le groupe
@@ -26,7 +25,6 @@ export const GET: RequestHandler = async ({ url }) => {
 		`;
 
 		const [result] = await pool.query(statsQuery, [validation.value]);
-		console.log('Query result:', result);
 		const rows = result as Array<{groupId: number; totalSessions: number; totalAbsences: number}>;
 		
 		if (!rows || rows.length === 0 || !rows[0].groupId) {
