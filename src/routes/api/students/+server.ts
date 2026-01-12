@@ -17,9 +17,9 @@ export async function GET() {
 		);
 
 		const promotions = (rowsPromotion || []).map((row) => ({
-			total_student: Number((row as RowDataPacket).totalStudent ?? 0),
-			annee_universitaire: String((row as RowDataPacket).annee_universitaire ?? ''),
-			numero_annee: String((row as RowDataPacket).numero_annee ?? '')
+			total_student: Number(row.totalStudent ?? 0),
+			annee_universitaire: String(row.annee_universitaire ?? ''),
+			numero_annee: String(row.numero_annee ?? '')
 		}));
 
 		return new Response(

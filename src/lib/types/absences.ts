@@ -15,6 +15,8 @@ export type AbsenceRecord = {
 	id: string;
 	type: AbsenceType;
 	absenceDate: string;
+	// Optional end date/time when an absence spans a period
+	absenceEndDate?: string;
 	dateRecorded: string;
 	reason?: string;
 	justificationStatus: JustificationStatus;
