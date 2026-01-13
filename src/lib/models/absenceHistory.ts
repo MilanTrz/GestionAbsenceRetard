@@ -1,7 +1,6 @@
 export type absenceHistory = {
-	dateSeance: string;
+	date: string;
 	cours: string;
-	totalAbsents: number;
-	totalStudents: number;
-	pourcentAbsents: number;
+	nbAbsence: number;
+	totalStudent: number;
 };

@@ -20,16 +20,9 @@
 	let userId: string = '';
 	let reasonConvocation: string = '';
 
-	let absenceHistory: { date: string; cours: string; nbAbsence: number; totalStudent: number }[] = [
-		{ date: '2023-09-01', cours: 'Mathématiques', nbAbsence: 5, totalStudent: 25 },
-		{ date: '2023-09-02', cours: 'Physique', nbAbsence: 3, totalStudent: 35 },
-		{ date: '2023-09-03', cours: 'Informatique', nbAbsence: 4, totalStudent: 30 }
-	];
+	let absenceHistory: { date: string; cours: string; nbAbsence: number; totalStudent: number }[] = [];
 
 	let groupAttendanceData: { groupName: string; attendanceRate: number }[] = [
-		{ groupName: 'Groupe A', attendanceRate: 95 },
-		{ groupName: 'Groupe B', attendanceRate: 88 },
-		{ groupName: 'Groupe C', attendanceRate: 92 }
 	];
 	let dataAlert: {
 		name: string;
@@ -37,22 +30,7 @@
 		groupName: string;
 		motif: string;
 		typeAlert: string;
-	}[] = [
-		{
-			name: 'John',
-			lastName: 'Doe',
-			groupName: 'Groupe A',
-			motif: 'Absence répétée',
-			typeAlert: 'Convocation'
-		},
-		{
-			name: 'Jane',
-			lastName: 'Smith',
-			groupName: 'Groupe B',
-			motif: 'Retard fréquent',
-			typeAlert: 'Alerte '
-		}
-	];
+	}[] = [];
 	let studentList: {
 		name: string;
 		lastName: string;
@@ -61,44 +39,10 @@
 		nbAbs: number;
 		nbRetard: number;
 		Statut: string;
-	}[] = [
-		{
-			name: 'John',
-			lastName: 'Doe',
-			groupName: 'Groupe A',
-			attendance: 95,
-			nbAbs: 2,
-			nbRetard: 1,
-			Statut: 'Régulier'
-		},
-		{
-			name: 'Jane',
-			lastName: 'Smith',
-			groupName: 'Groupe B',
-			attendance: 88,
-			nbAbs: 4,
-			nbRetard: 3,
-			Statut: 'Alerte'
-		},
-		{
-			name: 'Alice',
-			lastName: 'Martin',
-			groupName: 'Groupe C',
-			attendance: 92,
-			nbAbs: 1,
-			nbRetard: 0,
-			Statut: 'Régulier'
-		},
-		{
-			name: 'Bob',
-			lastName: 'Dupont',
-			groupName: 'Groupe A',
-			attendance: 80,
-			nbAbs: 6,
-			nbRetard: 2,
-			Statut: 'Décrochage'
-		}
-	];
+	}[] = [];
+		
+		
+
 
 	let manageConvocation: {
 		name: string;
@@ -106,29 +50,32 @@
 		date: string;
 		send: string;
 		state: string;
-	}[] = [
-		{
-			name: 'John',
-			lastName: 'Doe',
-			date: '2025-11-01',
-			send: 'Convocation programmée',
-			state: 'Envoyée'
-		},
-		{
-			name: 'Marie',
-			lastName: 'Curie',
-			date: '2025-10-15',
-			send: 'Avertissement envoyé',
-			state: 'En attente'
-		},
-		{
-			name: 'Lucas',
-			lastName: 'Bernard',
-			date: '2025-09-20',
-			send: 'Convocation programée',
-			state: 'Réglée'
-		}
-	];
+	}[] = [];
+
+	let alertsPage: number = 1;
+	let alertsPerPage: number = 3;
+	let absenceHistoryPage: number = 1;
+	let absenceHistoryPerPage: number = 3;
+	let convocationsPage: number = 1;
+	let convocationsPerPage: number = 3;
+
+	$: paginatedAlerts = dataAlert.slice(
+		(alertsPage - 1) * alertsPerPage,
+		alertsPage * alertsPerPage
+	);
+	$: totalAlertsPages = Math.ceil(dataAlert.length / alertsPerPage);
+
+	$: paginatedAbsenceHistory = absenceHistory.slice(
+		(absenceHistoryPage - 1) * absenceHistoryPerPage,
+		absenceHistoryPage * absenceHistoryPerPage
+	);
+	$: totalAbsenceHistoryPages = Math.ceil(absenceHistory.length / absenceHistoryPerPage);
+
+	$: paginatedConvocations = manageConvocation.slice(
+		(convocationsPage - 1) * convocationsPerPage,
+		convocationsPage * convocationsPerPage
+	);
+	$: totalConvocationsPages = Math.ceil(manageConvocation.length / convocationsPerPage);
 
 	async function getPromotionWithManagerId() {
 		const response = await fetch('/api/managers/promotions', {
@@ -176,7 +123,7 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await reponse.json();
-			//groupAttendanceData = data.attendanceGroup ?? [];
+			groupAttendanceData = data.attendanceGroup ?? [];
 		} catch (error) {
 			console.error('Error fetching attendance by group:', error);
 		}
@@ -191,7 +138,7 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await reponse.json();
-			// dataAlert = data.alertsGroup ?? [];
+			dataAlert = data.alertsGroup ?? [];
 		} catch (error) {
 			console.error('Error fetching alerts by group:', error);
 		}
@@ -206,7 +153,7 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await reponse.json();
-			//studentList = data.studentList ?? [];
+			studentList = data.studentList ?? [];
 		} catch (error) {
 			console.error('Error fetching student list by promotion:', error);
 		}
@@ -221,7 +168,7 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await reponse.json();
-			//absenceHistory = data.absenceHistory ?? [];
+			absenceHistory = data.absenceHistory ?? [];
 		} catch (error) {
 			console.error('Error fetching student list by promotion:', error);
 		}
@@ -237,7 +184,7 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await reponse.json();
-			//manageConvocation = data.convocationManagement ?? [];
+			manageConvocation = data.convocationManagement ?? [];
 		} catch (error) {
 			console.error('Error fetching convocation management:', error);
 		}
@@ -354,21 +301,21 @@
 	<section class="mb-6">
 		<p class="mb-4 font-semibold text-gray-700">Alertes de décrochage</p>
 		<div class="space-y-3">
-			{#each dataAlert as alert, i}
+			{#each paginatedAlerts as alert, i}
 				<div
-					class="flex items-center justify-between rounded-lg border p-4 {i === 0
+					class="flex items-center justify-between rounded-lg border p-4 {alert.typeAlert === "CONVOCATION"
 						? 'border-red-200 bg-red-50'
 						: 'border-yellow-200 bg-yellow-50'}"
 				>
 					<div>
-						<p class="font-semibold {i === 0 ? 'text-red-700' : 'text-yellow-700'}">
+						<p class="font-semibold {alert.typeAlert === "CONVOCATION" ? 'text-red-700' : 'text-yellow-700'}">
 							{alert.name}
 							{alert.lastName} - {alert.groupName}
 						</p>
 						<p class="text-xs text-gray-600">Motif: {alert.motif}</p>
 					</div>
 					<button
-						class="rounded px-4 py-2 font-bold text-white {i === 0
+						class="rounded px-4 py-2 font-bold text-white {alert.typeAlert === "CONVOCATION"
 							? 'bg-red-500 hover:bg-red-600'
 							: 'bg-yellow-500 hover:bg-yellow-600'}"
 					>
@@ -377,6 +324,31 @@
 				</div>
 			{/each}
 		</div>
+		{#if totalAlertsPages > 1}
+			<div class="mt-4 flex items-center justify-center gap-2">
+				<button
+					on:click={() => (alertsPage = Math.max(1, alertsPage - 1))}
+					disabled={alertsPage === 1}
+					class="rounded px-3 py-1 text-sm {alertsPage === 1
+						? 'cursor-not-allowed bg-gray-200 text-gray-500'
+						: 'bg-gray-300 hover:bg-gray-400'}"
+				>
+					Précédent
+				</button>
+				<span class="text-sm font-medium"
+					>Page {alertsPage} / {totalAlertsPages}</span
+				>
+				<button
+					on:click={() => (alertsPage = Math.min(totalAlertsPages, alertsPage + 1))}
+					disabled={alertsPage === totalAlertsPages}
+					class="rounded px-3 py-1 text-sm {alertsPage === totalAlertsPages
+						? 'cursor-not-allowed bg-gray-200 text-gray-500'
+						: 'bg-gray-300 hover:bg-gray-400'}"
+				>
+					Suivant
+				</button>
+			</div>
+		{/if}
 	</section>
 
 	<section>
@@ -457,7 +429,7 @@
 		<section class="rounded-lg bg-white p-6 shadow-sm">
 			<h4 class="mb-4 text-lg font-semibold">Historique des absences</h4>
 			<div class="space-y-3">
-				{#each absenceHistory as data}
+				{#each paginatedAbsenceHistory as data}
 					<div
 						class="flex items-center justify-between rounded-lg border border-orange-100 bg-orange-50 p-4"
 					>
@@ -475,11 +447,36 @@
 					</div>
 				{/each}
 			</div>
+			{#if totalAbsenceHistoryPages > 1}
+				<div class="mt-4 flex items-center justify-center gap-2">
+					<button
+						on:click={() => (absenceHistoryPage = Math.max(1, absenceHistoryPage - 1))}
+						disabled={absenceHistoryPage === 1}
+						class="rounded px-3 py-1 text-sm {absenceHistoryPage === 1
+							? 'cursor-not-allowed bg-gray-200 text-gray-500'
+							: 'bg-gray-300 hover:bg-gray-400'}"
+					>
+						Précédent
+					</button>
+					<span class="text-sm font-medium"
+						>Page {absenceHistoryPage} / {totalAbsenceHistoryPages}</span
+					>
+					<button
+						on:click={() => (absenceHistoryPage = Math.min(totalAbsenceHistoryPages, absenceHistoryPage + 1))}
+						disabled={absenceHistoryPage === totalAbsenceHistoryPages}
+						class="rounded px-3 py-1 text-sm {absenceHistoryPage === totalAbsenceHistoryPages
+							? 'cursor-not-allowed bg-gray-200 text-gray-500'
+							: 'bg-gray-300 hover:bg-gray-400'}"
+					>
+						Suivant
+					</button>
+				</div>
+			{/if}
 		</section>
 		<section class="rounded-lg bg-white p-6 shadow-sm">
 			<h4 class="mb-4 text-lg font-semibold">Gestion des convocations</h4>
 			<div class="mb-4 space-y-3">
-				{#each manageConvocation as convocation}
+				{#each paginatedConvocations as convocation}
 					<div
 						class="flex items-center justify-between rounded-lg p-4 {convocation.state ===
 						'En attente'
@@ -502,6 +499,31 @@
 					</div>
 				{/each}
 			</div>
+			{#if totalConvocationsPages > 1}
+				<div class="mb-4 flex items-center justify-center gap-2">
+					<button
+						on:click={() => (convocationsPage = Math.max(1, convocationsPage - 1))}
+						disabled={convocationsPage === 1}
+						class="rounded px-3 py-1 text-sm {convocationsPage === 1
+							? 'cursor-not-allowed bg-gray-200 text-gray-500'
+							: 'bg-gray-300 hover:bg-gray-400'}"
+					>
+						Précédent
+					</button>
+					<span class="text-sm font-medium"
+						>Page {convocationsPage} / {totalConvocationsPages}</span
+					>
+					<button
+						on:click={() => (convocationsPage = Math.min(totalConvocationsPages, convocationsPage + 1))}
+						disabled={convocationsPage === totalConvocationsPages}
+						class="rounded px-3 py-1 text-sm {convocationsPage === totalConvocationsPages
+							? 'cursor-not-allowed bg-gray-200 text-gray-500'
+							: 'bg-gray-300 hover:bg-gray-400'}"
+					>
+						Suivant
+					</button>
+				</div>
+			{/if}
 			<button
 				on:click={addConvocation}
 				class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 font-medium text-white transition-colors hover:bg-blue-700"

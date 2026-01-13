@@ -16,14 +16,13 @@ export async function POST({ request }: RequestEvent) {
                     NULLIF(COUNT(DISTINCT s.ID), 0)
                 ), 
             0) AS ASSIDUITE_POURCENT,
-            CONCAT('Abs: ', COUNT(DISTINCT a.ID), ' / Retard: ', COUNT(DISTINCT r.ID)) AS RETARD,
+            COUNT(DISTINCT a.ID) AS NOMBRE_ABSENCES,
+            COUNT(DISTINCT r.ID) AS NOMBRE_RETARDS,
             CASE 
                 WHEN (100 - ((COUNT(DISTINCT a.ID) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 90 THEN 'Régulier'
                 WHEN (100 - ((COUNT(DISTINCT a.ID) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 85 THEN 'Alerte'
                 ELSE 'Décrochage'
-            END AS STATUT,
-            COUNT(DISTINCT a.ID) AS NOMBRE_ABSENCES,
-            COUNT(DISTINCT r.ID) AS NOMBRE_RETARDS
+            END AS STATUT
         FROM 
             ETUDIANT e
             INNER JOIN UTILISATEUR u ON u.ID = e.ID_UTILISATEUR
@@ -33,7 +32,7 @@ export async function POST({ request }: RequestEvent) {
             LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID AND a.ID_SEANCE = s.ID
             LEFT JOIN RETARD r ON r.ID_ETUDIANT = e.ID AND r.ID_SEANCE = s.ID
         WHERE 
-            af.ID = ? 
+            af.NOM = ? 
         GROUP BY 
             e.ID, u.PRENOM, u.NOM, g.NOM
         HAVING 
@@ -43,14 +42,21 @@ export async function POST({ request }: RequestEvent) {
             `,
 			[promotionName]
 		);
-		const studentList: studentList[] = rows.map((r) => ({
-			name: r.ETUDIANT,
-			groupe: r.GROUPE,
-			attendance: r.ASSIDUITE_POURCENT,
-			assiduity: r.RETARD,
-			status: r.STATUT
-		}));
-		return new Response(JSON.stringify(studentList), {
+		const studentList: studentList[] = rows.map((r) => {
+			const nameParts = r.ETUDIANT.split(' ');
+			const firstName = nameParts[0];
+			const lastName = nameParts.slice(1).join(' ') || '';
+			return {
+				name: firstName,
+				lastName: lastName,
+				groupName: r.GROUPE,
+				attendance: r.ASSIDUITE_POURCENT,
+				nbAbs: r.NOMBRE_ABSENCES,
+				nbRetard: r.NOMBRE_RETARDS,
+				Statut: r.STATUT
+			};
+		});
+		return new Response(JSON.stringify({ studentList }), {
 			status: 200
 		});
 	} catch (error) {

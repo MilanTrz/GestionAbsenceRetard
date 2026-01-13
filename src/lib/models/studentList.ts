@@ -1,7 +1,9 @@
 export type studentList = {
 	name: string;
-	groupe: string;
+	lastName: string;
+	groupName: string;
 	attendance: number;
-	assiduity: string;
-	status: string;
+	nbAbs: number;
+	nbRetard: number;
+	Statut: string;
 };

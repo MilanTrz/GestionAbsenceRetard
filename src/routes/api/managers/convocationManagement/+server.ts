@@ -25,20 +25,26 @@ export async function POST({ request }: RequestEvent) {
             INNER JOIN GROUPE g ON g.ID = e.ID_GROUPE
             INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
         WHERE 
-            af.ID = ?  
+            af.NOM = ? AND n.TYPE = 'CONVOCATION'
+        GROUP BY n.ID
         ORDER BY 
             n.DATE_NOTIFICATION DESC, u.NOM, u.PRENOM;
             `,
 			[promotionName]
 		);
-		const convocationManagement: convocationManagement[] = rows.map((r) => ({
-			name: r.ETUDIANT,
-			lastName: r.ETUDIANT,
-			date: r.DATE_NOTIFICATION,
-			send: r.TYPE_NOTIFICATION,
-			state: r.STATUT
-		}));
-		return new Response(JSON.stringify(convocationManagement), {
+		const convocationManagement: convocationManagement[] = rows.map((r) => {
+			const nameParts = (r as RowDataPacket).ETUDIANT.split(' ');
+			const firstName = nameParts[0];
+			const lastName = nameParts.slice(1).join(' ') || '';
+			return {
+				name: firstName,
+				lastName: lastName,
+				date: (r as RowDataPacket).DATE_NOTIFICATION,
+				send: (r as RowDataPacket).MOTIF,
+				state: (r as RowDataPacket).STATUT
+			};
+		});
+		return new Response(JSON.stringify({ convocationManagement }), {
 			status: 200
 		});
 	} catch (error) {

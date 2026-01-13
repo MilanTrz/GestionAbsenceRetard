@@ -24,7 +24,7 @@ export async function POST({ request }: RequestEvent) {
             INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
             LEFT JOIN ABSENCE a ON a.ID_SEANCE = s.ID AND a.ID_ETUDIANT = e.ID
         WHERE 
-            af.ID = ?  
+            af.NOM = ?  
         GROUP BY 
             s.ID, s.DATE_SEANCE, c.INTITULE
         HAVING
@@ -35,13 +35,12 @@ export async function POST({ request }: RequestEvent) {
 			[promotionName]
 		);
 		const absenceHistory: absenceHistory[] = rows.map((r) => ({
-			dateSeance: r.DATE_SEANCE,
+			date: r.DATE_SEANCE,
 			cours: r.COURS,
-			totalAbsents: r.NOMBRE_ABSENTS,
-			totalStudents: r.NOMBRE_ETUDIANTS,
-			pourcentAbsents: r.POURCENTAGE_ABSENTS
+			nbAbsence: r.NOMBRE_ABSENTS,
+			totalStudent: r.NOMBRE_ETUDIANTS
 		}));
-		return new Response(JSON.stringify(absenceHistory), {
+		return new Response(JSON.stringify({ absenceHistory }), {
 			status: 200
 		});
 	} catch (error) {

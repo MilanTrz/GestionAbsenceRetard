@@ -15,17 +15,17 @@ export async function POST({ request }: RequestEvent) {
 			COUNT(DISTINCT s.ID) AS NOMBRE_SEANCES,
 			COUNT(a.ID) AS NOMBRE_ABSENCES,
 			ROUND(
-				(COUNT(a.ID) * 100.0) / 
-				(COUNT(DISTINCT e.ID) * COUNT(DISTINCT s.ID))
+				100 - ((COUNT(a.ID) * 100.0) / 
+				NULLIF(COUNT(DISTINCT e.ID) * COUNT(DISTINCT s.ID), 0))
 			, 2) AS TAUX_ABSENTEISME_POURCENT
 		FROM 
 			GROUPE g
 			INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
 			INNER JOIN SEANCE s ON s.ID_GROUPE = g.ID
 			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID AND a.ID_SEANCE = s.ID
-			LEFT JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
+			INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
 		WHERE 
-			g.ID_ANNEE_FORMATION = ? 
+			af.NOM = ? 
 		GROUP BY 
 			g.ID, g.NOM, af.ID
 		HAVING 
@@ -37,9 +37,9 @@ export async function POST({ request }: RequestEvent) {
 		);
 		const attendanceGroup: attendanceGroupRow[] = rows.map((r) => ({
 			groupName: r.NOM_GROUPE,
-			attendancepercent: r.TAUX_ABSENTEISME_POURCENT
+			attendanceRate: r.TAUX_ABSENTEISME_POURCENT
 		}));
-		return new Response(JSON.stringify(attendanceGroup), {
+		return new Response(JSON.stringify({ attendanceGroup }), {
 			status: 200
 		});
 	} catch (error) {
