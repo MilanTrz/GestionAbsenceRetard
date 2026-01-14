@@ -101,7 +101,12 @@
 	] satisfies TableColumn<AbsenceRecord>[];
 
 	// Render function for cells
-	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
+	const cellRenderer = (
+		row: TableRow,
+		column: TableColumn,
+		value: unknown,
+		index: number
+	): string => {
 		const record = row as AbsenceRecord;
 		if (column.key === 'select') {
 			return `<input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500" ${selectedRowIds.has(record.id) ? 'checked' : ''} />`;
@@ -186,7 +191,12 @@
 	};
 
 	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
-	$: unjustifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Sans justification' || r.justificationStatus === 'Rejetée' || r.justificationStatus === 'En attente').length;
+	$: unjustifiedCount = absenceRows.filter(
+		(r) =>
+			r.justificationStatus === 'Sans justification' ||
+			r.justificationStatus === 'Rejetée' ||
+			r.justificationStatus === 'En attente'
+	).length;
 	$: justifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Approuvée').length;
 
 	$: absenceStats = [
@@ -215,7 +225,7 @@
 <section class="space-y-8">
 	<header class="space-y-3">
 		<div>
-			<p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Suivi des absences</p>
+			<p class="text-sm font-semibold tracking-wide text-slate-500 uppercase">Suivi des absences</p>
 			<h1 class="text-3xl font-semibold text-slate-900">Absences & retards</h1>
 			<p class="text-base text-slate-500">
 				Visualisez vos absences récentes, justifications et actions à entreprendre.
@@ -236,7 +246,9 @@
 	</div>
 
 	<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-		<div class="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+		<div
+			class="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 lg:flex-row lg:items-center lg:justify-between"
+		>
 			<div class="flex flex-wrap gap-2">
 				{#each typeFilters as filter}
 					<button
@@ -277,7 +289,9 @@
 						</svg>
 					</button>
 					{#if isStatusMenuOpen}
-						<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
+						<div
+							class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
+						>
 							{#each statusOptions as option}
 								<button
 									type="button"
@@ -290,7 +304,13 @@
 								>
 									{option.label}
 									{#if option.value === selectedStatus}
-										<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
+										<svg
+											viewBox="0 0 20 20"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.5"
+											class="h-4 w-4 text-slate-900"
+										>
 											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
 										</svg>
 									{/if}
@@ -320,7 +340,9 @@
 						</svg>
 					</button>
 					{#if isPeriodMenuOpen}
-						<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
+						<div
+							class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
+						>
 							{#each periodOptions as option}
 								<button
 									type="button"
@@ -333,7 +355,13 @@
 								>
 									{option.label}
 									{#if option.value === selectedPeriod}
-										<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
+										<svg
+											viewBox="0 0 20 20"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.5"
+											class="h-4 w-4 text-slate-900"
+										>
 											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
 										</svg>
 									{/if}
@@ -351,13 +379,13 @@
 				</button>
 			</div>
 		</div>
-		<div class="px-2 pb-2 pt-4 sm:px-4">
+		<div class="px-2 pt-4 pb-2 sm:px-4">
 			{#if isLoading}
-				<div class="text-center py-12">
+				<div class="py-12 text-center">
 					<p class="text-slate-500">Chargement des données...</p>
 				</div>
 			{:else if error}
-				<div class="text-center py-12">
+				<div class="py-12 text-center">
 					<p class="text-red-600">Erreur : {error}</p>
 					<button
 						type="button"
@@ -374,17 +402,22 @@
 					caption="Liste des absences et retards"
 					emptyMessage="Aucune absence à afficher"
 					tableWrapperClass="rounded-2xl"
-					cellRenderer={cellRenderer}
+					{cellRenderer}
 				/>
 			{/if}
 		</div>
-		<div class="px-6 py-4 border-t border-slate-100">
-			<div class="flex flex-col gap-4 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
+		<div class="border-t border-slate-100 px-6 py-4">
+			<div
+				class="flex flex-col gap-4 text-sm text-slate-600 md:flex-row md:items-center md:justify-between"
+			>
 				<p>
 					{#if totalCount === 0}
 						Aucun enregistrement à afficher.
 					{:else}
-						Affichage de {(currentPage - 1) * pageSize + 1} à {Math.min(currentPage * pageSize, totalCount)} sur {totalCount} entrée{totalCount > 1 ? 's' : ''}.
+						Affichage de {(currentPage - 1) * pageSize + 1} à {Math.min(
+							currentPage * pageSize,
+							totalCount
+						)} sur {totalCount} entrée{totalCount > 1 ? 's' : ''}.
 					{/if}
 				</p>
 				<div class="flex items-center gap-3">

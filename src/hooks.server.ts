@@ -8,8 +8,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	if (token) {
 		try {
-			const decoded = jwt.verify(token, SECRET) as { id: number, userRole:string;  };
-			event.locals.user = { id: decoded.id, userRole: decoded.userRole};
+			const decoded = jwt.verify(token, SECRET) as { id: number; userRole: string };
+			event.locals.user = { id: decoded.id, userRole: decoded.userRole };
 		} catch {
 			event.locals.user = null;
 		}
