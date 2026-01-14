@@ -16,11 +16,19 @@ export const GET: RequestHandler = async ({ url }) => {
 				g.ANNEE_UNIVERSITAIRE as annee_universitaire
 			FROM ETUDIANT e
 			JOIN GROUPE g ON e.ID_GROUPE = g.ID
-			WHERE e.ID = ?
+			WHERE e.ID_UTILISATEUR = ?
 			ORDER BY g.ANNEE_UNIVERSITAIRE DESC
 		`;
 
 		const [rows] = await pool.query<RowDataPacket[]>(query, [validation.value]);
+
+		// Si aucune année n'est trouvée, indiquer que l'étudiant n'est pas dans une formation
+		if (!rows || rows.length === 0) {
+			return json({
+				semesters: [],
+				message: "Vous n'êtes actuellement inscrit dans aucune année de formation"
+			});
+		}
 
 		// Générer les semestres pour chaque année universitaire
 		const semesters = rows.flatMap((row) => {
@@ -41,28 +49,6 @@ export const GET: RequestHandler = async ({ url }) => {
 				}
 			];
 		});
-
-		// Si aucune année n'est trouvée, retourner l'année courante par défaut
-		if (semesters.length === 0) {
-			const currentYear = new Date().getFullYear();
-			const nextYear = currentYear + 1;
-			return json({
-				semesters: [
-					{
-						id: `S1-${currentYear}`,
-						label: `Semestre 1 - ${currentYear}/${nextYear}`,
-						year: currentYear,
-						semester: 1
-					},
-					{
-						id: `S2-${currentYear}`,
-						label: `Semestre 2 - ${currentYear}/${nextYear}`,
-						year: currentYear,
-						semester: 2
-					}
-				]
-			});
-		}
 
 		return json({ semesters });
 	} catch (error) {

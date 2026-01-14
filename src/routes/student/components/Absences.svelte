@@ -74,7 +74,7 @@
 				startDate.setDate(startDate.getDate() - Number(selectedPeriod));
 				//params.set('startDate', startDate.toISOString());
 			}
-			const response = await fetch(`/api/absences?${params.toString()}`);
+			const response = await fetch(`/student/api/absences?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch absences');
 			const data = await response.json();
 			absenceRows = data.data;
@@ -397,7 +397,7 @@
 						<i class="fa-solid fa-arrow-left"></i>
 						Précédent
 					</button>
-					<span class="text-sm font-medium text-slate-500">Page {currentPage} / {totalPages}</span>
+					<span class="text-sm font-medium text-slate-500">Page {totalCount > 0 ? currentPage : 0} / {totalPages}</span>
 					<button
 						type="button"
 						class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"

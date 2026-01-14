@@ -27,6 +27,7 @@
 	let semesterOptions: Semester[] = [];
 	let selectedSemester: Semester | null = null;
 	let isSemesterMenuOpen = false;
+	let noFormationMessage: string | null = null;
 
 	const fetchSemesters = async () => {
 		try {
@@ -34,6 +35,7 @@
 			if (!response.ok) throw new Error('Failed to fetch semesters');
 			const data = await response.json();
 			semesterOptions = data.semesters || [];
+			noFormationMessage = data.message || null;
 			if (semesterOptions.length > 0) {
 				selectedSemester = semesterOptions[0];
 			}
@@ -46,7 +48,7 @@
 		try {
 			isLoading = true;
 			error = null;
-			const response = await fetch(`/api/dashboard?studentId=${studentId}`);
+			const response = await fetch(`/student/api/dashboard?studentId=${studentId}`);
 			if (!response.ok) throw new Error('Failed to fetch dashboard data');
 			const data = await response.json();
 			stats = data.stats;
@@ -58,7 +60,7 @@
 			}));
 
 			// Fetch notifications
-			const notifResponse = await fetch(`/api/notifications?studentId=${studentId}`);
+			const notifResponse = await fetch(`/student/api/notifications?studentId=${studentId}`);
 			if (notifResponse.ok) {
 				const notifData = await notifResponse.json();
 				notifications = formatNotifications(notifData.notifications);
@@ -259,48 +261,54 @@
 				<p class="text-sm text-slate-500">Suivez vos absences, retards et justificatifs.</p>
 			</div>
 			<div class="relative">
-				<button
-					type="button"
-					class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-					aria-haspopup="listbox"
-					aria-expanded={isSemesterMenuOpen}
-					on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
-				>
-					{selectedSemester?.label || 'Sélectionner un semestre'}
-					<svg
-						class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
-						viewBox="0 0 20 20"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="1.5"
-					>
-						<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-					</svg>
-				</button>
-				{#if isSemesterMenuOpen}
-					<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
-						{#each semesterOptions as option}
-							<button
-								type="button"
-								class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-									option.id === selectedSemester?.id
-										? 'bg-slate-100 text-slate-900'
-										: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-								}`}
-								on:click|stopPropagation={() => {
-									selectedSemester = option;
-									isSemesterMenuOpen = false;
-								}}
-							>
-								{option.label}
-								{#if option.id === selectedSemester?.id}
-									<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
-										<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-									</svg>
-								{/if}
-							</button>
-						{/each}
+				{#if noFormationMessage}
+					<div class="rounded-full border border-amber-200 bg-amber-50 px-5 py-2 text-sm font-medium text-amber-700">
+						{noFormationMessage}
 					</div>
+				{:else}
+					<button
+						type="button"
+						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
+						aria-haspopup="listbox"
+						aria-expanded={isSemesterMenuOpen}
+						on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
+					>
+						{selectedSemester?.label || 'Sélectionner un semestre'}
+						<svg
+							class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
+							viewBox="0 0 20 20"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+						>
+							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+						</svg>
+					</button>
+					{#if isSemesterMenuOpen}
+						<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
+							{#each semesterOptions as option}
+								<button
+									type="button"
+									class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
+										option.id === selectedSemester?.id
+											? 'bg-slate-100 text-slate-900'
+											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+									}`}
+									on:click|stopPropagation={() => {
+										selectedSemester = option;
+										isSemesterMenuOpen = false;
+									}}
+								>
+									{option.label}
+									{#if option.id === selectedSemester?.id}
+										<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
+											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
+										</svg>
+									{/if}
+								</button>
+							{/each}
+						</div>
+					{/if}
 				{/if}
 			</div>
 		</div>

@@ -74,7 +74,7 @@ export const GET: RequestHandler = async ({ url }) => {
 				reason: r.reason,
 				justificationStatus: r.justificationStatus,
 				absenceDate: r.absenceDate,
-				absenceEndDate: r.heureFin ? `${r.absenceDate}T${r.heureFin}` : undefined,
+				absenceEndDate: r.heureFin ? `${String(r.absenceDate)}T${(r.heureFin as string)}` : undefined,
 				courseName: r.courseName,
 				courseCode: r.courseCode
 			};
