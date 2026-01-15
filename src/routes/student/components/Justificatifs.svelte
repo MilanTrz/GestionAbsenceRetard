@@ -58,49 +58,6 @@
 			totalCount = data.pagination.total;
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unknown error';
-			// Mock data for development
-			justifications = [
-				{
-					id: '1',
-					title: 'Absence médicale',
-					description: 'Consultation médecin',
-					dateSubmitted: '2025-03-16T10:00:00Z',
-					status: 'En attente',
-					absenceStartDate: '2025-03-15T08:00:00Z',
-					absenceEndDate: '2025-03-18T18:00:00Z',
-					documentUrl: '/documents/medical-cert-1.pdf'
-				},
-				{
-					id: '2',
-					title: 'Rendez-vous administratif',
-					description: 'Préfecture',
-					dateSubmitted: '2025-03-11T14:30:00Z',
-					status: 'Approuvée',
-					absenceStartDate: '2025-03-10T09:00:00Z',
-					documentUrl: '/documents/admin-2.pdf'
-				},
-				{
-					id: '3',
-					title: 'Transport en panne',
-					description: 'Grève transports',
-					dateSubmitted: '2025-03-06T08:15:00Z',
-					status: 'Approuvée',
-					absenceStartDate: '2025-03-05T08:00:00Z',
-					documentUrl: '/documents/transport-3.pdf'
-				},
-				{
-					id: '4',
-					title: 'Panne de réveil',
-					description: 'Maison',
-					dateSubmitted: '2025-03-11T10:00:00Z',
-					status: 'Rejetée',
-					absenceStartDate: '2024-12-15T08:00:00Z',
-					rejectionReason: 'Si le justificatif est rejeté, l\'étudiant a la possibilité de reconner un autre justificatif + l\'étudiant reçoit une notification'
-				}
-			];
-			totalCount = justifications.length;
-			totalPages = 1;
-			error = null;
 		} finally {
 			isLoading = false;
 		}

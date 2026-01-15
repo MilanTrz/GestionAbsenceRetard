@@ -2,6 +2,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { AbsenceRecord } from '$lib/types/absences';
 import { validateRequired, toSqlDate, parsePagination, createPaginatedResponse, createErrorResponse } from '$lib/server/api-helpers';
+import { json } from '@sveltejs/kit';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -9,60 +10,134 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+		
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+		
+		const actualStudentId = student.ID as number;
+
 		const typeFilter = url.searchParams.get('type');
 		const statusFilter = url.searchParams.get('status');
 		const startDate = toSqlDate(url.searchParams.get('startDate'));
 		const endDate = toSqlDate(url.searchParams.get('endDate'));
 		const { page, limit, offset } = parsePagination(url);
 
-		// Build WHERE parts and parameter lists in order
-		const whereParts: string[] = ['a.ID_ETUDIANT = ?'];
-		const whereParams: (string | number)[] = [validation.value];
+		// Build WHERE parts for ABSENCE query
+		const absenceWhereParts: string[] = ['a.ID_ETUDIANT = ?'];
+		const absenceWhereParams: (string | number)[] = [actualStudentId];
 
 		// Apply type filter
 		if (typeFilter && typeFilter !== 'all') {
-			whereParts.push('a.TYPE_ABSENCE = ?');
-			whereParams.push(typeFilter);
+			absenceWhereParts.push('a.TYPE_ABSENCE = ?');
+			absenceWhereParams.push(typeFilter);
 		}
 
 		// Apply status filter
 		if (statusFilter && statusFilter !== 'all') {
 			if (statusFilter === 'without') {
-				whereParts.push('j.id IS NULL');
+				absenceWhereParts.push('j.id IS NULL');
 			} else if (statusFilter === 'En attente') {
-				whereParts.push('j.STATUT_VALIDATION = ?');
-				whereParams.push('En attente');
+				absenceWhereParts.push('j.STATUT_VALIDATION = ?');
+				absenceWhereParams.push('En attente');
 			} else if (statusFilter === 'Justifiée') {
-				whereParts.push('j.STATUT_VALIDATION = ?');
-				whereParams.push('Approuvée');
+				absenceWhereParts.push('j.STATUT_VALIDATION = ?');
+				absenceWhereParams.push('Approuvée');
 			} else if (statusFilter === 'Injustifiée') {
-				whereParts.push('j.STATUT_VALIDATION = ?');
-				whereParams.push('Rejetée');
+				absenceWhereParts.push('j.STATUT_VALIDATION = ?');
+				absenceWhereParams.push('Rejetée');
 			}
 		}
 
-		// Apply date range filter (compare by DATE to handle timestamp columns safely)
+		// Apply date range filter
 		if (startDate) {
-			whereParts.push('DATE(s.DATE_SEANCE) >= ?');
-			whereParams.push(startDate);
+			absenceWhereParts.push('DATE(s.DATE_SEANCE) >= ?');
+			absenceWhereParams.push(startDate);
 		}
 		if (endDate) {
-			whereParts.push('DATE(s.DATE_SEANCE) <= ?');
-			whereParams.push(endDate);
+			absenceWhereParts.push('DATE(s.DATE_SEANCE) <= ?');
+			absenceWhereParams.push(endDate);
 		}
 
-		const whereClause = `WHERE ${whereParts.join(' AND ')}`;
-		const baseFrom = `FROM ABSENCE a INNER JOIN SEANCE s ON a.ID_SEANCE = s.id INNER JOIN COURS c ON s.ID_COURS = c.id LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE`;
+		const absenceWhereClause = `WHERE ${absenceWhereParts.join(' AND ')}`;
+		const absenceFrom = `FROM ABSENCE a INNER JOIN SEANCE s ON a.ID_SEANCE = s.id INNER JOIN COURS c ON s.ID_COURS = c.id LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE`;
 
-		// Count query
-		const countQuery = `SELECT COUNT(*) as count ${baseFrom} ${whereClause}`;
-		const [countResult] = await pool.query(countQuery, whereParams);
-		const countRows = countResult as { count: number }[];
-		const count = countRows[0]?.count || 0;
+		// Build WHERE parts for RETARD query
+		const retardWhereParts: string[] = ['r.ID_ETUDIANT = ?'];
+		const retardWhereParams: (string | number)[] = [actualStudentId];
 
-		// Select query with pagination
-		const selectQuery = `SELECT a.id, a.TYPE_ABSENCE as type, a.DATE_SAISIE as dateRecorded, a.MOTIF as reason, COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus, s.DATE_SEANCE as absenceDate, s.HEURE_DEBUT as heureDebut, s.HEURE_FIN as heureFin, c.INTITULE as courseName, c.CODE_COURS as courseCode ${baseFrom} ${whereClause} ORDER BY s.DATE_SEANCE DESC LIMIT ?, ?`;
-		const selectParams = [...whereParams, offset, limit];
+		// Apply type filter for RETARD
+		if (typeFilter && typeFilter !== 'all' && typeFilter !== 'Absence') {
+			retardWhereParts.push('\'Retard\' = ?');
+			retardWhereParams.push(typeFilter);
+		}
+
+		// Apply date range filter for RETARD
+		if (startDate) {
+			retardWhereParts.push('DATE(s.DATE_SEANCE) >= ?');
+			retardWhereParams.push(startDate);
+		}
+		if (endDate) {
+			retardWhereParts.push('DATE(s.DATE_SEANCE) <= ?');
+			retardWhereParams.push(endDate);
+		}
+
+		const retardWhereClause = `WHERE ${retardWhereParts.join(' AND ')}`;
+		const retardFrom = `FROM RETARD r INNER JOIN SEANCE s ON r.ID_SEANCE = s.id INNER JOIN COURS c ON s.ID_COURS = c.id`;
+
+		// Count query: count both ABSENCE and RETARD
+		const countQuery = `
+			(SELECT COUNT(*) as count ${absenceFrom} ${absenceWhereClause})
+			UNION ALL
+			(SELECT COUNT(*) as count ${retardFrom} ${retardWhereClause})
+		`;
+		const countParams = [...absenceWhereParams, ...retardWhereParams];
+		const [countResults] = await pool.query(`SELECT SUM(count) as total FROM (${countQuery}) as counts`, countParams);
+		const countRows = countResults as { total: number }[];
+		const count = countRows[0]?.total || 0;
+
+		// Select query with UNION: combine ABSENCE and RETARD
+		const selectQuery = `
+			(SELECT 
+				a.id, 
+				a.TYPE_ABSENCE as type, 
+				a.DATE_SAISIE as dateRecorded, 
+				a.MOTIF as reason, 
+				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus, 
+				s.DATE_SEANCE as absenceDate, 
+				s.HEURE_DEBUT as heureDebut, 
+				s.HEURE_FIN as heureFin, 
+				c.INTITULE as courseName, 
+				c.CODE_COURS as courseCode 
+			${absenceFrom} 
+			${absenceWhereClause})
+			UNION ALL
+			(SELECT 
+				r.id, 
+				'Retard' as type, 
+				r.DATE_SAISIE as dateRecorded, 
+				r.MOTIF as reason, 
+				'Sans justification' as justificationStatus, 
+				s.DATE_SEANCE as absenceDate, 
+				s.HEURE_DEBUT as heureDebut, 
+				s.HEURE_FIN as heureFin, 
+				c.INTITULE as courseName, 
+				c.CODE_COURS as courseCode 
+			${retardFrom} 
+			${retardWhereClause})
+			ORDER BY absenceDate DESC
+			LIMIT ?, ?
+		`;
+		const selectParams = [...absenceWhereParams, ...retardWhereParams, offset, limit];
 
 		const [rows] = await pool.query(selectQuery, selectParams);
 		const absences = (rows as unknown[]).map((row: unknown) => {

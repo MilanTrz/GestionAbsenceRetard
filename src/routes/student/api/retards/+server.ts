@@ -13,6 +13,22 @@ export const GET: RequestHandler = async ({ url }) => {
 			return json({ error: 'studentId is required' }, { status: 400 });
 		}
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [studentId]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+		
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+		
+		const actualStudentId = student.ID;
+
 		// Get total count for pagination
 		const countQuery = `
 			SELECT COUNT(*) as count 
@@ -21,7 +37,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			INNER JOIN COURS c ON s.ID_COURS = c.id
 			WHERE r.ID_ETUDIANT = ?
 		`;
-		const [countResult] = await pool.execute(countQuery, [studentId]);
+		const [countResult] = await pool.execute(countQuery, [actualStudentId]);
 		const countRows = countResult as { count: number }[];
 		const count = countRows[0]?.count || 0;
 
@@ -42,7 +58,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT ? OFFSET ?
 		`;
 
-		const [rows] = await pool.execute(query, [studentId, limit, offset]);
+		const [rows] = await pool.execute(query, [actualStudentId, limit, offset]);
 		const retards = (rows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			return {

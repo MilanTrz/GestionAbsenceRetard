@@ -10,6 +10,13 @@
 
 	const session = sessionStore.get();
 
+	// Helper to validate dates
+	const isValidDate = (dateStr: unknown): dateStr is string => {
+		if (typeof dateStr !== 'string' || !dateStr.trim()) return false;
+		const date = new Date(dateStr);
+		return !isNaN(date.getTime());
+	};
+
 	let absenceRows: AbsenceRecord[] = [];
 	let isLoading = true;
 	let error: string | null = null;
@@ -114,8 +121,11 @@
 		}
 		if (column.key === 'absenceDate') {
 			const end = (record as any).absenceEndDate as string | undefined;
+			if (!isValidDate(record.absenceDate)) {
+				return '<p class="text-slate-400">—</p>';
+			}
 			const startTime = formatDateTime(record.absenceDate);
-			const endTime = end ? formatDateTime(end) : startTime;
+			const endTime = isValidDate(end) ? formatDateTime(end) : startTime;
 			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
 				<p><span class="text-slate-500">Du</span> <span class="ml-2">${startTime}</span></p>
 				<p><span class="text-slate-500">Au</span> <span class="ml-2">${endTime}</span></p>
@@ -130,6 +140,10 @@
 			return `<p class="font-semibold text-slate-900">${record.courseName || '—'}</p>`;
 		}
 		if (column.key === 'justificationStatus') {
+			// Les retards n'ont pas besoin de justification
+			if (record.type === 'Retard') {
+				return '<p class="text-slate-400 text-xs">N/A</p>';
+			}
 			const statusClass = statusPills[record.justificationStatus] || 'bg-slate-50 text-slate-600';
 			return `<span class="rounded-full px-3 py-1 text-xs font-semibold ${statusClass}">
 				${record.justificationStatus}

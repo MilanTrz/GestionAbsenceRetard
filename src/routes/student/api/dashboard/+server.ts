@@ -10,6 +10,22 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+
+		const actualStudentId = student.ID;
+
 		// Fetch statistics: total absences, justified, unjustified
 		const statsQuery = `
 			SELECT 
@@ -22,7 +38,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			WHERE a.ID_ETUDIANT = ?
 		`;
 
-		const [statsResult] = await pool.query(statsQuery, [validation.value]);
+		const [statsResult] = await pool.query(statsQuery, [actualStudentId]);
 		const statsRows = statsResult as {
 			totalAbsences: number;
 			unjustified: number;
@@ -52,7 +68,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 5
 		`;
 
-		const [historyRows] = await pool.query(historyQuery, [validation.value]);
+		const [historyRows] = await pool.query(historyQuery, [actualStudentId]);
 
 		// Fetch alerts: unjustified absences
 		const alertsQuery = `
@@ -73,7 +89,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 3
 		`;
 
-		const [alertRows] = await pool.query(alertsQuery, [validation.value]);
+		const [alertRows] = await pool.query(alertsQuery, [actualStudentId]);
 
 		// Format response
 		const absenceHistory = (historyRows as unknown[]).map((row: unknown) => {
