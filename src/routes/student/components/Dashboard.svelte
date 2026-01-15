@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
+	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
 	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
@@ -26,7 +27,7 @@
 
 	let semesterOptions: Semester[] = [];
 	let selectedSemester: Semester | null = null;
-	let isSemesterMenuOpen = false;
+	let noFormationMessage: string | null = null;
 
 	const fetchSemesters = async () => {
 		try {
@@ -34,6 +35,7 @@
 			if (!response.ok) throw new Error('Failed to fetch semesters');
 			const data = await response.json();
 			semesterOptions = data.semesters || [];
+			noFormationMessage = data.message || null;
 			if (semesterOptions.length > 0) {
 				selectedSemester = semesterOptions[0];
 			}
@@ -46,7 +48,7 @@
 		try {
 			isLoading = true;
 			error = null;
-			const response = await fetch(`/api/dashboard?studentId=${studentId}`);
+			const response = await fetch(`/student/api/dashboard?studentId=${studentId}`);
 			if (!response.ok) throw new Error('Failed to fetch dashboard data');
 			const data = await response.json();
 			stats = data.stats;
@@ -58,7 +60,7 @@
 			}));
 
 			// Fetch notifications
-			const notifResponse = await fetch(`/api/notifications?studentId=${studentId}`);
+			const notifResponse = await fetch(`/student/api/notifications?studentId=${studentId}`);
 			if (notifResponse.ok) {
 				const notifData = await notifResponse.json();
 				notifications = formatNotifications(notifData.notifications);
@@ -107,6 +109,20 @@
 		await Promise.all([fetchSemesters(), fetchDashboardData()]);
 	});
 
+	const typePills: Record<DashboardAbsenceRow['type'], string> = {
+		Absence: 'bg-rose-50 text-rose-600',
+		Retard: 'bg-amber-50 text-amber-700'
+	};
+
+	const statusPills: Record<string, string> = {
+		'En attente': 'bg-amber-50 text-amber-700',
+		Justifiée: 'bg-emerald-50 text-emerald-600',
+		Injustifiée: 'bg-rose-50 text-rose-600',
+		Approuvée: 'bg-emerald-50 text-emerald-600',
+		Rejetée: 'bg-rose-100 text-rose-700',
+		'Sans justification': 'bg-rose-50 text-rose-600'
+	};
+
 	const absencesColumns = [
 		{ key: 'absenceDate', label: 'Période' },
 		{ key: 'type', label: 'Type', align: 'left' },
@@ -144,8 +160,6 @@
 		return `<span>${value ?? '—'}</span>`;
 	};
 </script>
-
-<svelte:window on:click={() => (isSemesterMenuOpen = false)} />
 
 <section class="space-y-8">
 	<header class="space-y-2">
@@ -313,68 +327,22 @@
 					{/if}
 				</div>
 			</div>
-			<div class="relative">
-				<button
-					type="button"
-					class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-					aria-haspopup="listbox"
-					aria-expanded={isSemesterMenuOpen}
-					on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
-				>
-					{selectedSemester?.label || 'Sélectionner un semestre'}
-					<svg
-						class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
-						viewBox="0 0 20 20"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="1.5"
-					>
-						<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-					</svg>
-				</button>
-				{#if isSemesterMenuOpen}
-					<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
-						{#each semesterOptions as option}
-							<button
-								type="button"
-								class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-									option.id === selectedSemester?.id
-										? 'bg-slate-100 text-slate-900'
-										: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-								}`}
-								on:click|stopPropagation={() => {
-									selectedSemester = option;
-									isSemesterMenuOpen = false;
-								}}
-							>
-								{option.label}
-								{#if option.id === selectedSemester?.id}
-									<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
-										<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-									</svg>
-								{/if}
-							</button>
-						{/each}
-					</div>
-				{/if}
-			</div>
-		</div>
-		{#if isLoading}
-			<div class="px-6 py-12 text-center">
-				<p class="text-slate-500">Chargement...</p>
-			</div>
-		{:else if error}
-			<div class="px-6 py-12 text-center">
-				<p class="text-red-600">Erreur : {error}</p>
-			</div>
-		{:else}
-			<Table 
-				columns={absencesColumns} 
-				rows={absencesHistory} 
-				caption="Historique des absences"
-				cellRenderer={cellRenderer}
-			/>
-		{/if}
+			{#if isLoading}
+				<div class="px-6 py-12 text-center">
+					<p class="text-slate-500">Chargement...</p>
+				</div>
+			{:else if error}
+				<div class="px-6 py-12 text-center">
+					<p class="text-red-600">Erreur : {error}</p>
+				</div>
+			{:else}
+				<Table
+					columns={absencesColumns}
+					rows={absencesHistory}
+					caption="Historique des absences"
+					{cellRenderer}
+				/>
+			{/if}
 		</div>
 	</div>
 

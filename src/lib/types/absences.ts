@@ -38,3 +38,17 @@ export type Absence = {
 export type TypeFilterValue = 'all' | AbsenceType;
 
 export type StatusFilterValue = 'all' | AbsenceStatus;
+
+export type JustificationStatusFilter = 'all' | 'En attente' | 'Approuvée' | 'Rejetée';
+
+export type JustificationRecord = {
+	id: string;
+	title: string;
+	description: string;
+	dateSubmitted: string;
+	status: 'En attente' | 'Approuvée' | 'Rejetée';
+	absenceStartDate: string;
+	absenceEndDate?: string;
+	documentUrl?: string;
+	rejectionReason?: string;
+};

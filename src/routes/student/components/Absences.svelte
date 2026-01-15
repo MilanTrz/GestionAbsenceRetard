@@ -2,12 +2,9 @@
 	import { onMount } from 'svelte';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
+	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
-	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
-	import { sessionStore } from '$lib/store/sessionStore';
-
-	const session = sessionStore.get();
 
 	let absenceRows: AbsenceRecord[] = [];
 	let isLoading = true;
@@ -27,18 +24,18 @@
 		{ label: 'Retards', value: 'Retard' }
 	];
 
-	const statusOptions: { label: string; value: StatusFilterValue }[] = [
-		{ label: 'Tous les statuts', value: 'all' },
-		{ label: 'En attente', value: 'En attente' },
-		{ label: 'Justifiée', value: 'Justifiée' },
-		{ label: 'Injustifiée', value: 'Injustifiée' }
+	const statusOptions: { id: string; label: string }[] = [
+		{ id: 'all', label: 'Tous les statuts' },
+		{ id: 'En attente', label: 'En attente' },
+		{ id: 'Justifiée', label: 'Justifiée' },
+		{ id: 'Injustifiée', label: 'Injustifiée' }
 	];
 
-	const periodOptions = [
-		{ label: '7 derniers jours', value: '7' },
-		{ label: '30 derniers jours', value: '30' },
-		{ label: '90 derniers jours', value: '90' },
-		{ label: 'Toute la période', value: 'all' }
+	const periodOptions: { id: string; label: string }[] = [
+		{ id: '7', label: '7 derniers jours' },
+		{ id: '30', label: '30 derniers jours' },
+		{ id: '90', label: '90 derniers jours' },
+		{ id: 'all', label: 'Toute la période' }
 	];
 
 	const fetchAttendanceRate = async () => {
@@ -74,7 +71,7 @@
 				startDate.setDate(startDate.getDate() - Number(selectedPeriod));
 				//params.set('startDate', startDate.toISOString());
 			}
-			const response = await fetch(`/api/absences?${params.toString()}`);
+			const response = await fetch(`/student/api/absences?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch absences');
 			const data = await response.json();
 			absenceRows = data.data;
@@ -99,6 +96,32 @@
 		{ key: 'justificationStatus', label: 'Justificatif' },
 		{ key: 'actions', label: '', align: 'right', headerClass: 'w-12' }
 	] satisfies TableColumn<AbsenceRecord>[];
+
+	const statusPills: Record<string, string> = {
+		'En attente': 'bg-amber-50 text-amber-700',
+		Justifiée: 'bg-emerald-50 text-emerald-600',
+		Injustifiée: 'bg-rose-50 text-rose-600',
+		'Sans justification': 'bg-rose-50 text-rose-600',
+		Approuvée: 'bg-emerald-50 text-emerald-600',
+		Rejetée: 'bg-rose-100 text-rose-700'
+	};
+
+	const typePills: Record<string, string> = {
+		Absence: 'bg-rose-50 text-rose-600',
+		Retard: 'bg-sky-50 text-sky-700'
+	};
+
+	const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
+		weekday: 'short',
+		day: '2-digit',
+		month: 'short',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false
+	});
+
+	const formatDateTime = (value: string | Date) => dateFormatter.format(new Date(value));
 
 	// Render function for cells
 	const cellRenderer = (
@@ -145,7 +168,9 @@
 	};
 
 	let selectedStatus: StatusFilterValue = 'all';
+	let selectedStatusOption = statusOptions[0];
 	let selectedPeriod = '30';
+	let selectedPeriodOption = periodOptions[1];
 	let activeTypeFilter: TypeFilterValue = 'all';
 	const pageSize = 10;
 	let currentPage = 1;
@@ -153,28 +178,20 @@
 	let totalCount = 0;
 	let selectedRowIds = new Set<string>();
 	let selectAllCheckbox: HTMLInputElement | undefined;
-	let isStatusMenuOpen = false;
-	let isPeriodMenuOpen = false;
 
-	const setStatusFilter = (value: StatusFilterValue) => {
-		selectedStatus = value;
+	const setStatusFilter = (option: { id: string; label: string }) => {
+		selectedStatusOption = option;
+		selectedStatus = option.id as StatusFilterValue;
 		currentPage = 1;
-		isStatusMenuOpen = false;
 		fetchAbsences();
 	};
 
-	const setPeriodFilter = (value: string) => {
-		selectedPeriod = value;
+	const setPeriodFilter = (option: { id: string; label: string }) => {
+		selectedPeriodOption = option;
+		selectedPeriod = option.id;
 		currentPage = 1;
-		isPeriodMenuOpen = false;
 		fetchAbsences();
 	};
-
-	const getStatusLabel = (value: StatusFilterValue) =>
-		statusOptions.find((option) => option.value === value)?.label ?? 'Statut';
-
-	const getPeriodLabel = (value: string) =>
-		periodOptions.find((option) => option.value === value)?.label ?? 'Période';
 
 	const goToPrevious = () => {
 		if (currentPage > 1) {
@@ -239,15 +256,8 @@
 	}
 </script>
 
-<svelte:window
-	on:click={() => {
-		isStatusMenuOpen = false;
-		isPeriodMenuOpen = false;
-	}}
-/>
-
 <section class="space-y-8">
-	<header class="space-y-3">
+	<header class="space-y-2">
 		<div>
 			<p class="text-sm font-semibold tracking-wide text-slate-500 uppercase">Suivi des absences</p>
 			<h1 class="text-3xl font-semibold text-slate-900">Absences & retards</h1>
@@ -454,7 +464,7 @@
 						<i class="fa-solid fa-arrow-left"></i>
 						Précédent
 					</button>
-					<span class="text-sm font-medium text-slate-500">Page {currentPage} / {totalPages}</span>
+					<span class="text-sm font-medium text-slate-500">Page {totalCount > 0 ? currentPage : 0} / {totalPages}</span>
 					<button
 						type="button"
 						class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
