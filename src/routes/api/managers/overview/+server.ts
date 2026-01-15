@@ -27,14 +27,26 @@ export async function POST({ request }: RequestEvent) {
 
 		const [rowsAssiduiteMoyenne] = await pool.query<RowDataPacket[]>(
 			`
-            SELECT COUNT(abs.ID) as nb_absence FROM ABSENCE abs JOIN ETUDIANT e on abs.ID_ETUDIANT = e.ID JOIN GROUPE g on e.ID_GROUPE = g.ID JOIN ANNEE_FORMATION af on g.ID_ANNEE_FORMATION = af.ID WHERE af.NOM = ?
+            SELECT 
+			ROUND(
+				100 - (
+					(COUNT(abs.ID) * 100.0) / 
+					NULLIF(COUNT(*), 0)
+				), 2
+			) AS taux_assiduité
+		FROM ETUDIANT e
+		CROSS JOIN SEANCE s
+		INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID AND s.ID_GROUPE = g.ID
+		INNER JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
+		LEFT JOIN ABSENCE abs ON abs.ID_ETUDIANT = e.ID AND abs.ID_SEANCE = s.ID
+		WHERE af.NOM = ?
             `,
 			[promotionName]
 		);
 		const totalStudents = rowsTotalStudent[0]?.nbStudent || 0;
 		const totalAlertes = rowsTotalAlerte[0]?.nbAlerte || 0;
 		const totalConvocations = rowsTotalConvocation[0]?.nbConvocation || 0;
-		const totalAbsences = rowsAssiduiteMoyenne[0]?.nb_absence || 0;
+		const totalAbsences = rowsAssiduiteMoyenne[0]?.taux_assiduité || 0;
 
 		return new Response(
 			JSON.stringify({

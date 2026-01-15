@@ -2,14 +2,14 @@
 	import { onMount } from 'svelte';
 	import type { YearTracking } from '$lib/models/YearTracking';
 
-	let selectedPromotion = 'Promotion 2024-2025	';
+	let selectedPromotion = '';
 
 	let suivisAnnuels: YearTracking[] = [];
 
-	let tauxAbandon = 15.6;
-	let tauxReussite = 84.4;
-	let tauxAbsence = 25;
-	let tauxRetard = 35;
+	let tauxAbandon = 0;
+	let tauxReussite = 0;
+	let tauxAbsence = 0;
+	let tauxRetard = 0;
 
 	function openFilter() {}
 
@@ -21,7 +21,6 @@
 			});
 			const data = await response.json();
 			suivisAnnuels = data.promotions ?? [];
-			console.log(suivisAnnuels);
 		} catch (e) {
 			console.error('getAllStudentPromotions error', e);
 		}
@@ -30,10 +29,15 @@
 	async function getStatsForAllPromotion() {
 		try {
 			const response = await fetch('/api/statistics/promotions', {
-				method: 'GET',
-				headers: { 'Content-Type': 'application/json' }
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ yearsChoose: '2024' })
 			});
 			const data = await response.json();
+			tauxAbandon = data.tauxAbandon ?? 0;
+			tauxReussite = data.tauxReussite ?? 0;
+			tauxAbsence = data.tauxAbsence ?? 0;
+			tauxRetard = data.tauxRetard ?? 0;
 		} catch (e) {
 			console.error('getStatsForAllPromotion error', e);
 		}
