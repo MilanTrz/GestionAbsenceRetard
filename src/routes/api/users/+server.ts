@@ -6,7 +6,7 @@ import type { RequestEvent } from '@sveltejs/kit';
 
 export async function GET() {
 	try {
-		const [rows] = await pool.query<RowDataPacket[] & User[]>('SELECT * FROM UTILISATEUR LIMIT 3');
+		const [rows] = await pool.query<RowDataPacket[] & User[]>('SELECT * FROM UTILISATEUR');
 		if (rows.length == 0) {
 			return new Response(JSON.stringify({ message: 'Table Vide' }), {
 				status: 400

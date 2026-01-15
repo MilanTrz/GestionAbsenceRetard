@@ -25,15 +25,15 @@ export type AbsenceRecord = {
 };
 
 export type Absence = {
-	id:number;
-	studentId:string;
-	seanceId:number;
-	type:string;
+	id: number;
+	studentId: string;
+	seanceId: number;
+	type: string;
 	date: string;
-	enteredBy:string;
+	enteredBy: string;
 	reason: string;
-	impactDs?:boolean;
-}
+	impactDs?: boolean;
+};
 
 export type TypeFilterValue = 'all' | AbsenceType;
 

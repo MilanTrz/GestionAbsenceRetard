@@ -55,12 +55,7 @@ export function parsePagination(url: URL): {
 /**
  * Create a standardized pagination response
  */
-export function createPaginatedResponse<T>(
-	data: T[],
-	total: number,
-	page: number,
-	limit: number
-) {
+export function createPaginatedResponse<T>(data: T[], total: number, page: number, limit: number) {
 	return json({
 		data,
 		pagination: {

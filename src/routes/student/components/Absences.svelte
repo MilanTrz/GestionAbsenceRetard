@@ -220,9 +220,9 @@
 		{
 			label: 'Absences',
 			value: String(totalAbsencesCount),
-			iconClass: 'fa-solid fa-user-xmark',
-			iconBg: 'bg-rose-50 text-rose-600',
-			iconRing: 'ring-rose-100'
+			iconClass: 'fa-solid fa-user-minus',
+			iconBg: 'bg-indigo-50 text-indigo-600',
+			iconRing: 'ring-indigo-100'
 		},
 		{
 			label: 'Injustifiées',

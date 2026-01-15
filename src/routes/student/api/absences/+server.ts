@@ -1,7 +1,13 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { AbsenceRecord } from '$lib/types/absences';
-import { validateRequired, toSqlDate, parsePagination, createPaginatedResponse, createErrorResponse } from '$lib/server/api-helpers';
+import {
+	validateRequired,
+	toSqlDate,
+	parsePagination,
+	createPaginatedResponse,
+	createErrorResponse
+} from '$lib/server/api-helpers';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
