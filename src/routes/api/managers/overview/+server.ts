@@ -28,18 +28,18 @@ export async function POST({ request }: RequestEvent) {
 		const [rowsAssiduiteMoyenne] = await pool.query<RowDataPacket[]>(
 			`
             SELECT 
-				ROUND(
-					100 - (
-						(COUNT(DISTINCT abs.ID) * 100.0) / 
-						NULLIF(COUNT(DISTINCT e.ID) * COUNT(DISTINCT s.ID), 0)
-					)
-				, 2) AS taux_assiduité
-			FROM ABSENCE abs
-			RIGHT JOIN SEANCE s ON abs.ID_SEANCE = s.ID
-			RIGHT JOIN ETUDIANT e ON abs.ID_ETUDIANT = e.ID AND s.ID_GROUPE = e.ID_GROUPE
-			INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID
-			INNER JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
-			WHERE af.NOM = ?
+			ROUND(
+				100 - (
+					(COUNT(abs.ID) * 100.0) / 
+					NULLIF(COUNT(*), 0)
+				), 2
+			) AS taux_assiduité
+		FROM ETUDIANT e
+		CROSS JOIN SEANCE s
+		INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID AND s.ID_GROUPE = g.ID
+		INNER JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
+		LEFT JOIN ABSENCE abs ON abs.ID_ETUDIANT = e.ID AND abs.ID_SEANCE = s.ID
+		WHERE af.NOM = ?
             `,
 			[promotionName]
 		);

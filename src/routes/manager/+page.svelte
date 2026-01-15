@@ -1,10 +1,10 @@
 <script lang="ts">
 	import DropDown from '$lib/components/dropDown.svelte';
-	import type { alertsGroupRow } from '$lib/models/alertsGroupRow';
 	import type { ResponsiblePromotionRow } from '$lib/models/responsilbePromotionRow';
 	import { sessionStore } from '$lib/store/sessionStore';
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
+	import type { studentList } from '$lib/models/studentList';
 	let session = sessionStore.get();
 
 	let managerId = session ? session.userId : null;
@@ -15,7 +15,6 @@
 	let attendanceRate: number = 0;
 	let activeAlerts: number = 0;
 	let convocations: number = 0;
-	let alertsByGroup: alertsGroupRow[] = [];
 	let isModalConvocationOpen: boolean = false;
 	let userId: string = '';
 	let reasonConvocation: string = '';
@@ -31,15 +30,7 @@
 		motif: string;
 		typeAlert: string;
 	}[] = [];
-	let studentList: {
-		name: string;
-		lastName: string;
-		groupName: string;
-		attendance: number;
-		nbAbs: number;
-		nbRetard: number;
-		Statut: string;
-	}[] = [];
+	let studentsList:studentList[]  = [];
 		
 		
 
@@ -76,6 +67,18 @@
 		convocationsPage * convocationsPerPage
 	);
 	$: totalConvocationsPages = Math.ceil(manageConvocation.length / convocationsPerPage);
+
+	let searchTerm = '';
+
+	$: filteredStudents = studentsList.filter(student => {
+	if (!searchTerm) return true;
+	const search = searchTerm.toLowerCase();
+	return (
+		student.name.toLowerCase().includes(search) ||
+		student.lastName.toLowerCase().includes(search) ||
+		student.groupName.toLowerCase().includes(search)
+	);
+	});
 
 	async function getPromotionWithManagerId() {
 		const response = await fetch('/api/managers/promotions', {
@@ -153,7 +156,7 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await reponse.json();
-			studentList = data.studentList ?? [];
+			studentsList = data.studentList ?? [];
 		} catch (error) {
 			console.error('Error fetching student list by promotion:', error);
 		}
@@ -359,6 +362,7 @@
 					type="text"
 					placeholder="Rechercher..."
 					class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
+					bind:value={searchTerm}
 				/>
 				<button
 					class="bg-primary-600 hover:bg-primary-700 rounded p-2 text-white"
@@ -384,6 +388,7 @@
 			<table class="min-w-full rounded-xl bg-white shadow">
 				<thead>
 					<tr class="bg-gray-100 text-xs text-gray-700 uppercase">
+						<th class="px-4 py-2 text-left">Identifiant</th>
 						<th class="px-4 py-2 text-left">Étudiant</th>
 						<th class="px-4 py-2 text-left">Groupe</th>
 						<th class="px-4 py-2 text-left">Assiduité</th>
@@ -392,8 +397,11 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each studentList as student}
+					{#each filteredStudents as student}
 						<tr class="border-b last:border-none hover:bg-gray-50">
+							<td>
+								<span class="font-medium text-gray-800">{student.id}</span>
+							</td>
 							<td class="flex items-center gap-2 px-4 py-2">
 								<span class="font-medium text-gray-800">{student.name} {student.lastName}</span>
 							</td>

@@ -1,4 +1,5 @@
 export type studentList = {
+	id: number;
 	name: string;
 	lastName: string;
 	groupName: string;

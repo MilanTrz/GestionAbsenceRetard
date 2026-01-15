@@ -8,6 +8,7 @@ export async function POST({ request }: RequestEvent) {
 		const [rows] = await pool.query<RowDataPacket[]>(
 			`
                 SELECT 
+                u.ID AS ID_ETUDIANT,
             CONCAT(u.PRENOM, ' ', u.NOM) AS ETUDIANT,
             g.NOM AS GROUPE,
             ROUND(
@@ -47,6 +48,7 @@ export async function POST({ request }: RequestEvent) {
 			const firstName = nameParts[0];
 			const lastName = nameParts.slice(1).join(' ') || '';
 			return {
+                id: r.ID_ETUDIANT,
 				name: firstName,
 				lastName: lastName,
 				groupName: r.GROUPE,
