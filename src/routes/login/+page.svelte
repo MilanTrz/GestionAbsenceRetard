@@ -20,7 +20,10 @@
 	let userRole: string;
 
 	async function sendForm() {
-		let newspecialIdUser: number = parseInt(specialIdUser.replace('p', '1'));
+		let newspecialIdUser: string =
+			specialIdUser.includes('p24') || specialIdUser.includes('p25')
+				? specialIdUser.replace('p', '1')
+				: specialIdUser;
 		const response = await fetch('/login', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },

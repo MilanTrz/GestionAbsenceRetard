@@ -4,7 +4,7 @@
 	import { sessionStore } from '$lib/store/sessionStore';
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
-	import type { studentList } from '$lib/models/studentList';
+	import Header from '$lib/components/header.svelte';
 	let session = sessionStore.get();
 
 	let managerId = session ? session.userId : null;

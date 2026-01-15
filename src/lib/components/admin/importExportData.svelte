@@ -10,9 +10,26 @@
 	let startDate: string = '';
 	let endDate: string = '';
 
-	function onFileChange(e: Event) {
+	async function onFileChange(e: Event) {
 		const target = e.target as HTMLInputElement;
 		file = target.files?.[0] ?? null;
+		if (selectedSection == 'users') {
+			await fetch('/api/import/importUser', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					file
+				})
+			});
+		} else {
+			await fetch('/api/import/importAbsent', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					file
+				})
+			});
+		}
 	}
 
 	function openFileDialog() {
@@ -129,12 +146,14 @@
 					type="button"
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-2 text-sm text-white hover:bg-gray-700"
 				>
+					<span>👥</span>
 					<span>Utilisateurs</span>
 				</button>
 				<button
 					type="button"
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-2 text-sm text-white hover:bg-gray-700"
 				>
+					<span>📋</span>
 					<span>Absences</span>
 				</button>
 			</div>
@@ -143,6 +162,7 @@
 		<div class="flex w-full flex-col rounded-lg border-2 border-gray-300 p-6">
 			<div class="mb-6">
 				<p class="mb-4 flex items-center gap-2 font-medium text-gray-700">
+					<span>📤</span>
 					<span>Export de données</span>
 				</p>
 				<p class="mb-2 text-sm text-gray-600">Période d'export</p>
@@ -174,12 +194,14 @@
 					type="button"
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
 				>
+					<span>📄</span>
 					<span>Excel</span>
 				</button>
 				<button
 					type="button"
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
 				>
+					<span class="text-red-500">📕</span>
 					<span>PDF</span>
 				</button>
 				<button
@@ -187,6 +209,7 @@
 					on:click={handleExport}
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
 				>
+					<span>⬇</span>
 					<span>Exporter tout</span>
 				</button>
 			</div>
