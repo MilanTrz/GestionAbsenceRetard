@@ -8,7 +8,6 @@
 		{ id: 1, label: 'Maladie' },
 		{ id: 2, label: 'Transport' }
 	];
-	console.log(authorizedReason);
 	let isModalReason: boolean = false;
 	let labelReason: string = '';
 	async function saveSettings() {

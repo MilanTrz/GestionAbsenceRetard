@@ -55,6 +55,7 @@
 	},
 	"dependencies": {
 		"bcryptjs": "^3.0.3",
+		"csv-writer": "^1.6.0",
 		"env": "^0.0.2"
 	}
 }

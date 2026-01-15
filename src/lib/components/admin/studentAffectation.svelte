@@ -9,7 +9,7 @@
 	let tabFormations: Formation[] = [];
 	let currentPage: number = 1;
 	const itemsPerPage: number = 1;
-	
+
 	$: totalPages = Math.ceil(tabFormations.length / itemsPerPage);
 	$: paginatedFormations = tabFormations.slice(
 		(currentPage - 1) * itemsPerPage,
@@ -40,7 +40,6 @@
 			headers: { 'Content-Type': 'application/json' }
 		});
 		const result = await response.json();
-		console.log(result);
 		tabFormations = result.formations;
 	}
 	onMount(() => {

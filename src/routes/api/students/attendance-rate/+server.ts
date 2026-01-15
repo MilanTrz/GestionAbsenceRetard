@@ -25,8 +25,8 @@ export const GET: RequestHandler = async ({ url }) => {
 		`;
 
 		const [result] = await pool.query(statsQuery, [validation.value]);
-		const rows = result as Array<{groupId: number; totalSessions: number; totalAbsences: number}>;
-		
+		const rows = result as Array<{ groupId: number; totalSessions: number; totalAbsences: number }>;
+
 		if (!rows || rows.length === 0 || !rows[0].groupId) {
 			return json({
 				attendanceRate: 0,

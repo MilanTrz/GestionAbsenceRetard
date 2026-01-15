@@ -75,7 +75,10 @@
 							{teacher.name + ' ' + teacher.last_name}
 						</h3>
 					</div>
-					<span class="text-xs text-gray-500">{teacher.responsable_annee ? 'Resp.' + teacher.responsable_annee : 'Enseignant'}</span>
+					<span class="text-xs text-gray-500"
+						>{teacher.responsable_annee.charAt(0).toUpperCase() +
+							teacher.responsable_annee.slice(1).toLowerCase()}</span
+					>
 				</div>
 				<p class="ml-10 text-xs text-gray-500">{teacher.domain}</p>
 			</div>

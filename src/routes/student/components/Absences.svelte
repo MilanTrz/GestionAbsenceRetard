@@ -200,10 +200,34 @@
 	$: justifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Approuvée').length;
 
 	$: absenceStats = [
-		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-minus', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' },
-		{ label: 'Injustifiées', value: String(unjustifiedCount), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-		{ label: 'Justifiées', value: String(justifiedCount), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
-		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
+		{
+			label: 'Absences',
+			value: String(totalAbsencesCount),
+			iconClass: 'fa-solid fa-user-minus',
+			iconBg: 'bg-indigo-50 text-indigo-600',
+			iconRing: 'ring-indigo-100'
+		},
+		{
+			label: 'Injustifiées',
+			value: String(unjustifiedCount),
+			iconClass: 'fa-solid fa-circle-exclamation',
+			iconBg: 'bg-rose-50 text-rose-600',
+			iconRing: 'ring-rose-100'
+		},
+		{
+			label: 'Justifiées',
+			value: String(justifiedCount),
+			iconClass: 'fa-solid fa-file-circle-check',
+			iconBg: 'bg-emerald-50 text-emerald-600',
+			iconRing: 'ring-emerald-100'
+		},
+		{
+			label: 'Taux de présence',
+			value: attendanceRate,
+			iconClass: 'fa-solid fa-user-check',
+			iconBg: 'bg-emerald-50 text-emerald-600',
+			iconRing: 'ring-emerald-100'
+		}
 	];
 
 	$: visibleSelectedCount = absenceRows.filter((row) => selectedRowIds.has(row.id)).length;

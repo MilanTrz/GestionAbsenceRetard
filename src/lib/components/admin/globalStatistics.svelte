@@ -8,7 +8,7 @@
 	let formations: { name: string; incidents: number; progress: number }[] = [];
 	let currentPage: number = 1;
 	const itemsPerPage: number = 4;
-	
+
 	$: totalPages = Math.ceil(formations.length / itemsPerPage);
 	$: paginatedFormations = formations.slice(
 		(currentPage - 1) * itemsPerPage,
