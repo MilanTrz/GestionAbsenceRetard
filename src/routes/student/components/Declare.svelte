@@ -176,11 +176,10 @@
 </script>
 
 <section class="space-y-8">
-	<header class="space-y-3">
+	<header class="space-y-2">
 		<div>
-			<p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Gestion des Absences</p>
 			<h1 class="text-3xl font-semibold text-slate-900">Nouvelle déclaration</h1>
-			<p class="text-base text-slate-500">Remplissez le formulaire ci-dessous pour déclarer votre absence ou retard</p>
+			<p class="text-base text-slate-500">Remplissez le formulaire ci-dessous pour déclarer votre absence ou retard.</p>
 		</div>
 	</header>
 

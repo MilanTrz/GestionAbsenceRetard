@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
+	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
 	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
@@ -27,18 +28,18 @@
 		{ label: 'Retards', value: 'Retard' }
 	];
 
-	const statusOptions: { label: string; value: StatusFilterValue }[] = [
-		{ label: 'Tous les statuts', value: 'all' },
-		{ label: 'En attente', value: 'En attente' },
-		{ label: 'Justifiée', value: 'Justifiée' },
-		{ label: 'Injustifiée', value: 'Injustifiée' }
+	const statusOptions: { id: string; label: string }[] = [
+		{ id: 'all', label: 'Tous les statuts' },
+		{ id: 'En attente', label: 'En attente' },
+		{ id: 'Justifiée', label: 'Justifiée' },
+		{ id: 'Injustifiée', label: 'Injustifiée' }
 	];
 
-	const periodOptions = [
-		{ label: '7 derniers jours', value: '7' },
-		{ label: '30 derniers jours', value: '30' },
-		{ label: '90 derniers jours', value: '90' },
-		{ label: 'Toute la période', value: 'all' }
+	const periodOptions: { id: string; label: string }[] = [
+		{ id: '7', label: '7 derniers jours' },
+		{ id: '30', label: '30 derniers jours' },
+		{ id: '90', label: '90 derniers jours' },
+		{ id: 'all', label: 'Toute la période' }
 	];
 
 	const fetchAttendanceRate = async () => {
@@ -145,7 +146,9 @@
 	};
 
 	let selectedStatus: StatusFilterValue = 'all';
+	let selectedStatusOption = statusOptions[0];
 	let selectedPeriod = '30';
+	let selectedPeriodOption = periodOptions[1];
 	let activeTypeFilter: TypeFilterValue = 'all';
 	const pageSize = 10;
 	let currentPage = 1;
@@ -153,28 +156,20 @@
 	let totalCount = 0;
 	let selectedRowIds = new Set<string>();
 	let selectAllCheckbox: HTMLInputElement | undefined;
-	let isStatusMenuOpen = false;
-	let isPeriodMenuOpen = false;
 
-	const setStatusFilter = (value: StatusFilterValue) => {
-		selectedStatus = value;
+	const setStatusFilter = (option: { id: string; label: string }) => {
+		selectedStatusOption = option;
+		selectedStatus = option.id as StatusFilterValue;
 		currentPage = 1;
-		isStatusMenuOpen = false;
 		fetchAbsences();
 	};
 
-	const setPeriodFilter = (value: string) => {
-		selectedPeriod = value;
+	const setPeriodFilter = (option: { id: string; label: string }) => {
+		selectedPeriodOption = option;
+		selectedPeriod = option.id;
 		currentPage = 1;
-		isPeriodMenuOpen = false;
 		fetchAbsences();
 	};
-
-	const getStatusLabel = (value: StatusFilterValue) =>
-		statusOptions.find((option) => option.value === value)?.label ?? 'Statut';
-
-	const getPeriodLabel = (value: string) =>
-		periodOptions.find((option) => option.value === value)?.label ?? 'Période';
 
 	const goToPrevious = () => {
 		if (currentPage > 1) {
@@ -215,17 +210,9 @@
 	}
 </script>
 
-<svelte:window
-	on:click={() => {
-		isStatusMenuOpen = false;
-		isPeriodMenuOpen = false;
-	}}
-/>
-
 <section class="space-y-8">
-	<header class="space-y-3">
+	<header class="space-y-2">
 		<div>
-			<p class="text-sm font-semibold tracking-wide text-slate-500 uppercase">Suivi des absences</p>
 			<h1 class="text-3xl font-semibold text-slate-900">Absences & retards</h1>
 			<p class="text-base text-slate-500">
 				Visualisez vos absences récentes, justifications et actions à entreprendre.
@@ -268,108 +255,18 @@
 				{/each}
 			</div>
 			<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-				<div class="relative">
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						on:click|stopPropagation={() => {
-							isStatusMenuOpen = !isStatusMenuOpen;
-							isPeriodMenuOpen = false;
-						}}
-					>
-						{getStatusLabel(selectedStatus)}
-						<svg
-							class={`h-4 w-4 text-slate-500 transition-transform ${isStatusMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isStatusMenuOpen}
-						<div
-							class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
-						>
-							{#each statusOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-4 py-2 text-left font-medium ${
-										option.value === selectedStatus
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => setStatusFilter(option.value)}
-								>
-									{option.label}
-									{#if option.value === selectedStatus}
-										<svg
-											viewBox="0 0 20 20"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											class="h-4 w-4 text-slate-900"
-										>
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
-				<div class="relative">
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						on:click|stopPropagation={() => {
-							isPeriodMenuOpen = !isPeriodMenuOpen;
-							isStatusMenuOpen = false;
-						}}
-					>
-						{getPeriodLabel(selectedPeriod)}
-						<svg
-							class={`h-4 w-4 text-slate-500 transition-transform ${isPeriodMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isPeriodMenuOpen}
-						<div
-							class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
-						>
-							{#each periodOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-4 py-2 text-left font-medium ${
-										option.value === selectedPeriod
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => setPeriodFilter(option.value)}
-								>
-									{option.label}
-									{#if option.value === selectedPeriod}
-										<svg
-											viewBox="0 0 20 20"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											class="h-4 w-4 text-slate-900"
-										>
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+				<SelectButton
+					options={statusOptions}
+					selected={selectedStatusOption}
+					placeholder="Statut"
+					onSelect={setStatusFilter}
+				/>
+				<SelectButton
+					options={periodOptions}
+					selected={selectedPeriodOption}
+					placeholder="Période"
+					onSelect={setPeriodFilter}
+				/>
 				<button
 					type="button"
 					class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800"

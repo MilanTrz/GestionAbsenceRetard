@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
+	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
 	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
@@ -26,7 +27,6 @@
 
 	let semesterOptions: Semester[] = [];
 	let selectedSemester: Semester | null = null;
-	let isSemesterMenuOpen = false;
 	let noFormationMessage: string | null = null;
 
 	const fetchSemesters = async () => {
@@ -147,8 +147,6 @@
 	};
 </script>
 
-<svelte:window on:click={() => (isSemesterMenuOpen = false)} />
-
 <section class="space-y-8">
 	<header class="space-y-2">
 		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
@@ -261,113 +259,25 @@
 					<h2 class="text-lg font-semibold text-slate-900">Historique des absences</h2>
 					<p class="text-sm text-slate-500">Suivez vos absences, retards et justificatifs.</p>
 				</div>
-				<div class="relative">
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						aria-haspopup="listbox"
-						aria-expanded={isSemesterMenuOpen}
-						on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
-					>
-						{selectedSemester}
-						<svg
-							class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isSemesterMenuOpen}
-						<div
-							class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
-						>
-							{#each semesterOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-										option === selectedSemester
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => {
-										selectedSemester = option;
-										isSemesterMenuOpen = false;
-									}}
-								>
-									{option}
-									{#if option === selectedSemester}
-										<svg
-											viewBox="0 0 20 20"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											class="h-4 w-4 text-slate-900"
-										>
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+				{#if !noFormationMessage}
+					<SelectButton
+						options={semesterOptions}
+						selected={selectedSemester}
+						placeholder="Sélectionner un semestre"
+						onSelect={(option) => {
+							selectedSemester = semesterOptions.find(s => s.id === option.id) || null;
+						}}
+					/>
+				{/if}
 			</div>
-			<div class="relative">
-				{#if noFormationMessage}
+			{#if noFormationMessage}
+				<div class="px-6 py-4">
 					<div class="rounded-full border border-amber-200 bg-amber-50 px-5 py-2 text-sm font-medium text-amber-700">
 						{noFormationMessage}
 					</div>
-				{:else}
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						aria-haspopup="listbox"
-						aria-expanded={isSemesterMenuOpen}
-						on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
-					>
-						{selectedSemester?.label || 'Sélectionner un semestre'}
-						<svg
-							class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isSemesterMenuOpen}
-						<div class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
-							{#each semesterOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-										option.id === selectedSemester?.id
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => {
-										selectedSemester = option;
-										isSemesterMenuOpen = false;
-									}}
-								>
-									{option.label}
-									{#if option.id === selectedSemester?.id}
-										<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 text-slate-900">
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				{/if}
-			</div>
-		</div>
-		{#if isLoading}
+				</div>
+			{/if}
+			{#if isLoading}
 			<div class="px-6 py-12 text-center">
 				<p class="text-slate-500">Chargement...</p>
 			</div>

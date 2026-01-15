@@ -232,7 +232,15 @@
 </script>
 
 <section class="space-y-8">
-	<!-- Profile header -->
+	<header class="space-y-2">
+		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+			<div>
+				<h1 class="text-3xl font-semibold text-slate-900">Paramètres</h1>
+				<p class="mt-1 text-base text-slate-500">Gérez vos informations personnelles et préférences.</p>
+			</div>
+		</div>
+	</header>
+
 	<div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 		<div class="flex items-center gap-4">
 			<div class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-600">

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
+	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { JustificationRecord, JustificationStatusFilter } from '$lib/types/absences';
 	import { sessionStore } from '$lib/store/sessionStore';
@@ -19,22 +20,24 @@
 	let currentPage = 1;
 	let totalPages = 1;
 	let totalCount = 0;
-	let isStatusMenuOpen = false;
-	let isPeriodMenuOpen = false;
 
-	const statusOptions: { label: string; value: JustificationStatusFilter }[] = [
-		{ label: 'Tous', value: 'all' },
-		{ label: 'En attente', value: 'En attente' },
-		{ label: 'Approuvés', value: 'Approuvée' },
-		{ label: 'Rejetés', value: 'Rejetée' }
+	const statusOptions: { id: string; label: string }[] = [
+		{ id: 'all', label: 'Tous les statuts' },
+		{ id: 'En attente', label: 'En attente' },
+		{ id: 'Approuvée', label: 'Approuvés' },
+		{ id: 'Rejetée', label: 'Rejetés' }
 	];
 
-	const periodOptions = [
-		{ label: 'Ce mois', value: 'month' },
-		{ label: 'Ce trimestre', value: 'quarter' },
-		{ label: 'Cette année', value: 'year' },
-		{ label: 'Tout', value: 'all' }
+	const periodOptions: { id: string; label: string }[] = [
+		{ id: 'week', label: 'Cette semaine' },
+		{ id: 'month', label: 'Ce mois' },
+		{ id: 'semester', label: 'Ce semestre' },
+		{ id: 'year', label: 'Cette année' },
+		{ id: 'all', label: 'Tout' }
 	];
+
+	let selectedStatusOption = statusOptions[0];
+	let selectedPeriodOption = periodOptions[1];
 
 	const fetchJustifications = async () => {
 		try {
@@ -143,25 +146,19 @@
 		}
 	];
 
-	const setStatusFilter = (value: JustificationStatusFilter) => {
-		selectedStatus = value;
+	const setStatusFilter = (option: { id: string; label: string }) => {
+		selectedStatusOption = option;
+		selectedStatus = option.id as JustificationStatusFilter;
 		currentPage = 1;
-		isStatusMenuOpen = false;
 		fetchJustifications();
 	};
 
-	const setPeriodFilter = (value: string) => {
-		selectedPeriod = value;
+	const setPeriodFilter = (option: { id: string; label: string }) => {
+		selectedPeriodOption = option;
+		selectedPeriod = option.id;
 		currentPage = 1;
-		isPeriodMenuOpen = false;
 		fetchJustifications();
 	};
-
-	const getStatusLabel = (value: JustificationStatusFilter) =>
-		statusOptions.find((option) => option.value === value)?.label ?? 'Statut';
-
-	const getPeriodLabel = (value: string) =>
-		periodOptions.find((option) => option.value === value)?.label ?? 'Période';
 
 	const goToPrevious = () => {
 		if (currentPage > 1) {
@@ -326,19 +323,9 @@
 	};
 </script>
 
-<svelte:window
-	on:click={() => {
-		isStatusMenuOpen = false;
-		isPeriodMenuOpen = false;
-	}}
-/>
-
 <section class="space-y-8">
-	<header class="space-y-3">
+	<header class="space-y-2">
 		<div>
-			<p class="text-sm font-semibold uppercase tracking-wide text-slate-500">
-				Gestion des Absences
-			</p>
 			<h1 class="text-3xl font-semibold text-slate-900">Justificatifs d'absence</h1>
 			<p class="text-base text-slate-500">
 				Gérez vos justificatifs d'absence et suivez leur statut.
@@ -362,126 +349,34 @@
 		<div
 			class="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 lg:flex-row lg:items-center lg:justify-between"
 		>
-			<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-				<div class="relative">
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						on:click|stopPropagation={() => {
-							isStatusMenuOpen = !isStatusMenuOpen;
-							isPeriodMenuOpen = false;
-						}}
-					>
-						<span class="text-slate-500">Statut:</span>
-						{getStatusLabel(selectedStatus)}
-						<svg
-							class={`h-4 w-4 text-slate-500 transition-transform ${isStatusMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isStatusMenuOpen}
-						<div
-							class="absolute left-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
-						>
-							{#each statusOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-4 py-2 text-left font-medium ${
-										option.value === selectedStatus
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => setStatusFilter(option.value)}
-								>
-									{option.label}
-									{#if option.value === selectedStatus}
-										<svg
-											viewBox="0 0 20 20"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											class="h-4 w-4 text-slate-900"
-										>
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
-				<div class="relative">
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						on:click|stopPropagation={() => {
-							isPeriodMenuOpen = !isPeriodMenuOpen;
-							isStatusMenuOpen = false;
-						}}
-					>
-						<span class="text-slate-500">Période:</span>
-						{getPeriodLabel(selectedPeriod)}
-						<svg
-							class={`h-4 w-4 text-slate-500 transition-transform ${isPeriodMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isPeriodMenuOpen}
-						<div
-							class="absolute left-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
-						>
-							{#each periodOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-4 py-2 text-left font-medium ${
-										option.value === selectedPeriod
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => setPeriodFilter(option.value)}
-								>
-									{option.label}
-									{#if option.value === selectedPeriod}
-										<svg
-											viewBox="0 0 20 20"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											class="h-4 w-4 text-slate-900"
-										>
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
-				<div class="relative">
-					<input
-						type="text"
-						placeholder="Rechercher..."
-						class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm text-slate-700 placeholder-slate-400 shadow-sm focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-100"
-					/>
-				</div>
+			<div class="relative">
+				<input
+					type="text"
+					placeholder="Rechercher..."
+					class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm text-slate-700 placeholder-slate-400 shadow-sm focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-100"
+				/>
 			</div>
-			<button
-				type="button"
-				class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800"
-			>
-				<i class="fa-solid fa-plus"></i>
-				Nouveau justificatif
-			</button>
+			<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+				<SelectButton
+					options={statusOptions}
+					selected={selectedStatusOption}
+					placeholder="Statut"
+					onSelect={setStatusFilter}
+				/>
+				<SelectButton
+					options={periodOptions}
+					selected={selectedPeriodOption}
+					placeholder="Période"
+					onSelect={setPeriodFilter}
+				/>
+				<button
+					type="button"
+					class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800"
+				>
+					<i class="fa-solid fa-plus"></i>
+					Nouveau justificatif
+				</button>
+			</div>
 		</div>
 
 		<!-- svelte-ignore a11y-click-events-have-key-events -->
