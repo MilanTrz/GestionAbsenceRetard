@@ -1,12 +1,14 @@
 <script lang="ts">
   import Card from '$lib/components/Card.svelte';
-  import RecentAbsences, { type RecentAbsence } from '$lib/components/RecentAbsent.svelte';
+  import RecentAbsences from '$lib/components/secretary/RecentAbsences.svelte';
+  import QuickActions from '$lib/components/secretary/QuickActions.svelte';
+  import Alerts from '$lib/components/secretary/Alerts.svelte';
   import { dashboardMock } from '$lib/mocks/dashboardMock';
 
   let selectedClass = '';
 
   // Générer recentAbsences depuis ton mock pour test
-  let recentAbsences: RecentAbsence[] = dashboardMock.absentsStudents.map(s => ({
+  let recentAbsences = dashboardMock.absentsStudents.map(s => ({
     id: s.id,
     studentName: s.name,
     date: s.date,
@@ -29,5 +31,9 @@
   </div>
 
   <!-- Tableau des absences récentes -->
-  <RecentAbsences absences={recentAbsences} />
+  <RecentAbsences />
+  <QuickActions />
+  <Alerts  />
+
+
 </main>
