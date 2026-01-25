@@ -67,3 +67,38 @@ export async function POST({ request }: RequestEvent) {
 		});
 	}
 }
+export async function DELETE({ url }: RequestEvent) {
+	const userId = Number(url.searchParams.get('userId'));
+	try{
+		await pool.query('DELETE FROM UTILISATEUR WHERE ID = ?', [userId]);
+		return new Response(
+			JSON.stringify({
+				message: 'Utilisateur supprimé avec succès.'
+			}),
+			{ status: 200 }
+		);
+	}catch (error) {
+		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
+			status: 500
+		});
+	}
+}
+export async function PUT({ request }: RequestEvent) {
+	const { data } = await request.json();
+	const user: User = data;
+	try {
+		const updateQuery = 'UPDATE UTILISATEUR SET PRENOM = ?, NOM = ?, TELEPHONE = ?, EMAIL_UNIVERSITAIRE = ?, ROLES = ? WHERE ID = ?';
+		await pool.query(updateQuery, [user.name, user.lastName, user.phone, user.univEmail, user.role, user.id]);
+		return new Response(
+			JSON.stringify({
+				message: 'Utilisateur mis à jour avec succès.'
+			}),
+			{ status: 200 }
+		);
+	}catch (error) {
+		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
+			status: 500
+		});
+	}
+
+}
