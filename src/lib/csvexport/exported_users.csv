@@ -20,6 +20,6 @@ ID,Prenom,Nom,Groupe,Formation,NbConvocation,NbAbsence,NbRetard,TauxAssiduite
 124598422,Elodie,Faure,M2B,Master Informatique,0,2,3,98.00
 124598423,Benjamin,Carre,M2B,Master Informatique,0,2,3,98.00
 124598424,Marine,Blanc,M1A,Master Informatique,0,1,3,99.50
-124598425,Julien,Renaud,M1A,Master Informatique,0,1,3,99.50
+124598425,Julien,Renaud,M1A,Master Informatique,1,1,3,99.50
 124598426,Cecile,Noel,M1B,Master Informatique,0,1,3,99.50
 124598427,Marc,Lemoine,M1B,Master Informatique,0,1,3,99.50

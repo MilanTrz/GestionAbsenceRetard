@@ -1,11 +1,10 @@
 <script lang="ts">
-	import DropDown from '../dropDown.svelte';
 	import { onMount } from 'svelte';
 	let groupList: string[] = [];
 	let selectedGroup: string = '';
 	let file: File | null = null;
 	let fileInputEl: HTMLInputElement | null = null;
-	let selectedSection: 'users' | 'absences' = 'users';
+	let selectedSection: 'users' | 'absences' | 'retards' = 'users';
 	let startDate: string = '';
 	let endDate: string = '';
 
@@ -20,8 +19,16 @@
 					file
 				})
 			});
-		} else {
+		} else if (selectedSection == 'absences') {
 			await fetch('/api/import/importAbsent', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					file
+				})
+			});
+		} else if (selectedSection == 'retards') {
+			await fetch('/api/import/importRetard', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -33,6 +40,21 @@
 
 	function openFileDialog() {
 		fileInputEl?.click();
+	}
+
+	async function downloadTemplate() {
+		const response = await fetch(`/api/export/template?type=${selectedSection}`);
+		if (response.ok) {
+			const blob = await response.blob();
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = `template_${selectedSection}.csv`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			window.URL.revokeObjectURL(url);
+		}
 	}
 
 	async function getAllGroup() {
@@ -64,6 +86,28 @@
 			})
 		});
 	}
+
+	async function handleExportGlobal() {
+		await fetch('/api/export/exportGlobal', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				startDate,
+				endDate
+			})
+		});
+	}
+
+	async function handleExportFormation() {
+		await fetch('/api/export/exportFormation', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				startDate,
+				endDate
+			})
+		});
+	}
 </script>
 
 <section class="p-6">
@@ -80,7 +124,7 @@
 					disabled={selectedSection === 'users'}
 					class="flex flex-1 items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700 disabled:bg-gray-700"
 				>
-					<span class="text-sm">Import de données</span>
+					<span class="text-sm">Import utilisateurs</span>
 				</button>
 				<button
 					type="button"
@@ -91,7 +135,18 @@
 					disabled={selectedSection === 'absences'}
 					class="flex-1 rounded bg-gray-500 px-4 py-3 text-sm text-white hover:bg-gray-600 disabled:bg-gray-600"
 				>
-					Choisir le formation
+					Import absences
+				</button>
+				<button
+					type="button"
+					on:click={() => {
+						selectedSection = 'retards';
+						file = null;
+					}}
+					disabled={selectedSection === 'retards'}
+					class="flex-1 rounded bg-gray-500 px-4 py-3 text-sm text-white hover:bg-gray-600 disabled:bg-gray-600"
+				>
+					Import retards
 				</button>
 			</div>
 
@@ -115,6 +170,13 @@
 						>
 							Parcourir
 						</button>
+						<button
+							type="button"
+							on:click={downloadTemplate}
+							class="rounded bg-blue-600 px-8 py-2 text-white hover:bg-blue-700"
+						>
+							Télécharger modèle CSV
+						</button>
 					</div>
 				</div>
 			{:else}
@@ -137,24 +199,16 @@
 						>
 							Parcourir
 						</button>
+						<button
+							type="button"
+							on:click={downloadTemplate}
+							class="rounded bg-blue-600 px-8 py-2 text-white hover:bg-blue-700"
+						>
+							Télécharger modèle CSV
+						</button>
 					</div>
 				</div>
 			{/if}
-
-			<div class="mt-auto grid grid-cols-1 gap-3">
-				<button
-					type="button"
-					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-2 text-sm text-white hover:bg-gray-700"
-				>
-					<span>Utilisateurs</span>
-				</button>
-				<button
-					type="button"
-					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-2 text-sm text-white hover:bg-gray-700"
-				>
-					<span>Absences</span>
-				</button>
-			</div>
 		</div>
 
 		<div class="flex w-full flex-col rounded-lg border-2 border-gray-300 p-6">
@@ -189,10 +243,24 @@
 			<div class="flex grow flex-col space-y-3">
 				<button
 					type="button"
+					on:click={handleExportGlobal}
+					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
+				>
+					<span>Rapport Global</span>
+				</button>
+				<button
+					type="button"
+					on:click={handleExportFormation}
+					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
+				>
+					<span>Rapport par Formation</span>
+				</button>
+				<button
+					type="button"
 					on:click={handleExport}
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
 				>
-					<span>Exporter les étudiants</span>
+					<span>Rapport Étudiants</span>
 				</button>
 			</div>
 		</div>
