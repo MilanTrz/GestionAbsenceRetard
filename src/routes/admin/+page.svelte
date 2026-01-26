@@ -6,9 +6,8 @@
 	import SettingsSystem from '$lib/components/admin/settingsSystem.svelte';
 	import GlobalStatistics from '$lib/components/admin/globalStatistics.svelte';
 	import ImportExportData from '$lib/components/admin/importExportData.svelte';
-	import Header from '$lib/components/header.svelte'
 </script>
-<Header />
+
 <section>
 	<div class="min-h-screen bg-gray-50 p-6">
 		<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -17,7 +16,7 @@
 			<TeacherManagerManagement />
 			<MultiYearTracking />
 			<SettingsSystem />
-			<GlobalStatistics />	
+			<GlobalStatistics />
 		</div>
 		<ImportExportData />
 	</div>

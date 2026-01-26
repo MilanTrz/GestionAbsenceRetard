@@ -8,6 +8,14 @@
 	let nameClass: string = '';
 	let formationId: number;
 	let yearLevel: number;
+	let currentPage: number = 1;
+	const itemsPerPage: number = 5;
+
+	$: totalPages = Math.ceil((teachers?.length ?? 0) / itemsPerPage);
+	$: paginatedTeachers = (teachers ?? []).slice(
+		(currentPage - 1) * itemsPerPage,
+		currentPage * itemsPerPage
+	);
 
 	function designTeachManager() {
 		isModalAffectManager = true;
@@ -54,11 +62,12 @@
 		</div>
 		<button
 			on:click={designTeachManager}
-			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800">+ Désigner</button
+			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+			>+ Désigner</button
 		>
 	</div>
 	<div class="divide-y divide-gray-100">
-		{#each teachers as teacher}
+		{#each paginatedTeachers as teacher}
 			<div class="px-4 py-3">
 				<div class="mb-1 flex items-start justify-between">
 					<div class="flex items-center gap-2">
@@ -66,12 +75,37 @@
 							{teacher.name + ' ' + teacher.last_name}
 						</h3>
 					</div>
-					<span class="text-xs text-gray-500">{teacher.responsable_annee ?? 'Enseignant'}</span>
+					<span class="text-xs text-gray-500"
+						>{teacher.responsable_annee.charAt(0).toUpperCase() +
+							teacher.responsable_annee.slice(1).toLowerCase()}</span
+					>
 				</div>
 				<p class="ml-10 text-xs text-gray-500">{teacher.domain}</p>
 			</div>
 		{/each}
 	</div>
+
+	{#if totalPages > 1}
+		<div class="flex items-center justify-center gap-2 border-t border-gray-200 px-4 py-3">
+			<button
+				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
+				disabled={currentPage === 1}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				← Précédent
+			</button>
+			<span class="text-sm text-gray-600">
+				Page {currentPage} sur {totalPages}
+			</span>
+			<button
+				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+				disabled={currentPage === totalPages}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				Suivant →
+			</button>
+		</div>
+	{/if}
 </section>
 <Modal
 	openModal={isModalAffectManager}

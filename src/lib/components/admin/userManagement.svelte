@@ -19,6 +19,14 @@
 
 	let tabUser: User[];
 	let tabFormations: Formation[] = [];
+	let currentPage: number = 1;
+	const itemsPerPage: number = 3;
+
+	$: totalPages = Math.ceil((tabUser?.length ?? 0) / itemsPerPage);
+	$: paginatedUsers = (tabUser ?? []).slice(
+		(currentPage - 1) * itemsPerPage,
+		currentPage * itemsPerPage
+	);
 
 	function handleClose() {
 		isModal = false;
@@ -61,7 +69,6 @@
 		});
 		const result = await response.json();
 		tabUser = result.userTab;
-		console.log(tabUser)
 	}
 	async function getStatsUserCount() {
 		const response = await fetch('/api/statistics/users', {
@@ -111,7 +118,7 @@
 	</div>
 
 	<div class="mb-5 space-y-3">
-		{#each tabUser as user}
+		{#each paginatedUsers as user}
 			<div class="flex items-center justify-between py-2">
 				<div class="flex items-center gap-3">
 					<div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200">
@@ -125,12 +132,31 @@
 					</div>
 					<div>
 						<p class="text-sm font-medium text-gray-900">{user.name} {user.lastName}</p>
-						<p class="text-xs text-gray-500">{user.role} </p>
+						<p class="text-xs text-gray-500">{user.role}</p>
 					</div>
 				</div>
 			</div>
 		{/each}
 	</div>
+	{#if totalPages > 1}
+		<div class="mt-3 flex items-center justify-center gap-2">
+			<button
+				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
+				disabled={currentPage === 1}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				← Précédent
+			</button>
+			<span class="text-sm text-gray-600">Page {currentPage} sur {totalPages}</span>
+			<button
+				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+				disabled={currentPage === totalPages}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				Suivant →
+			</button>
+		</div>
+	{/if}
 	<div class="grid grid-cols-3 gap-4 border-t border-gray-100 pt-4">
 		<div class="text-center">
 			<p class="text-2xl font-bold text-gray-900">{totalUser}</p>
@@ -207,9 +233,7 @@
 				/>
 			</div>
 			<div class="flex flex-col gap-1.5">
-				<label for="role" class="text-sm font-medium text-gray-700"
-					>Rôle de l'utilisateur</label
-				>
+				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<input
 					id="role"
 					type="text"

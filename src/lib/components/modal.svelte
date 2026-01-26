@@ -8,7 +8,7 @@
 
 {#if openModal}
 	<div
-		class="bg-opacity-50 fixed inset-0 z-40 bg-black transition-opacity"
+		class="bg-opacity-50 fixed inset-0 z-40 backdrop-blur transition-opacity"
 		on:click={onClose}
 		on:keydown={(e) => e.key === 'Escape' && onClose()}
 		role="button"

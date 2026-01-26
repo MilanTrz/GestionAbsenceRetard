@@ -4,11 +4,11 @@ declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			user: { id: number, userRole: string } | null;
+			user: { id: number; userRole: string } | null;
 		}
 
 		interface PageData {
-			user: { id: number, userRole: string;} | null;
+			user: { id: number; userRole: string } | null;
 		}
 
 		// interface PageState {}

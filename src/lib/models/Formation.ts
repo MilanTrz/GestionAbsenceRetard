@@ -7,12 +7,12 @@ export interface Formation {
 }
 
 export interface FormationIncident {
-    name: string;
-    incidents: number;
+	name: string;
+	incidents: number;
 }
 
 export interface FormationResult {
-    name: string;
-    incidents: number;
-    progress: number;
+	name: string;
+	incidents: number;
+	progress: number;
 }
