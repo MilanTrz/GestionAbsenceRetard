@@ -30,8 +30,8 @@ export const GET: RequestHandler = async ({ url }) => {
 		const statsQuery = `
 			SELECT 
 				COUNT(DISTINCT a.id) as totalAbsences,
-				COALESCE(SUM(CASE WHEN j.id IS NULL THEN 1 ELSE 0 END), 0) as unjustified,
-				COALESCE(SUM(CASE WHEN j.STATUT_VALIDATION = 'Approuvée' THEN 1 ELSE 0 END), 0) as justified,
+				COALESCE(SUM(CASE WHEN a.JUSTIFIEE = 0 THEN 1 ELSE 0 END), 0) as unjustified,
+				COALESCE(SUM(CASE WHEN a.JUSTIFIEE = 1 THEN 1 ELSE 0 END), 0) as justified,
 				COALESCE(SUM(CASE WHEN j.STATUT_VALIDATION = 'En attente' THEN 1 ELSE 0 END), 0) as pending
 			FROM ABSENCE a
 			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
@@ -51,9 +51,13 @@ export const GET: RequestHandler = async ({ url }) => {
 		const historyQuery = `
 			SELECT 
 				a.id,
-				a.TYPE_ABSENCE as type,
+				'Absence' as type,
 				a.DATE_SAISIE as dateRecorded,
-				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus,
+				CASE 
+					WHEN a.JUSTIFIEE = 1 THEN 'Justifiée'
+					WHEN j.STATUT_VALIDATION = 'En attente' THEN 'En attente'
+					ELSE 'Injustifiée'
+				END as justificationStatus,
 				s.DATE_SEANCE as absenceDate,
 				s.HEURE_DEBUT as heureDebut,
 				s.HEURE_FIN as heureFin,
@@ -74,7 +78,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		const alertsQuery = `
 			SELECT 
 				a.id,
-				a.TYPE_ABSENCE as type,
+				'Absence' as type,
 				s.DATE_SEANCE as absenceDate,
 				s.HEURE_DEBUT as heureDebut,
 				s.HEURE_FIN as heureFin,
@@ -83,8 +87,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			FROM ABSENCE a
 			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
 			INNER JOIN COURS c ON s.ID_COURS = c.id
-			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
-			WHERE a.ID_ETUDIANT = ? AND j.id IS NULL
+			WHERE a.ID_ETUDIANT = ? AND a.JUSTIFIEE = 0
 			ORDER BY s.DATE_SEANCE DESC
 			LIMIT 3
 		`;

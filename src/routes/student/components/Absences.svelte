@@ -100,7 +100,6 @@
 	});
 
 	const absenceColumns = [
-		{ key: 'select', label: '', headerClass: 'w-12' },
 		{ key: 'absenceDate', label: 'Période' },
 		{ key: 'type', label: 'Type', align: 'center' },
 		{ key: 'courseName', label: 'Cours' },
@@ -116,9 +115,6 @@
 		index: number
 	): string => {
 		const record = row as AbsenceRecord;
-		if (column.key === 'select') {
-			return `<input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500" ${selectedRowIds.has(record.id) ? 'checked' : ''} />`;
-		}
 		if (column.key === 'absenceDate') {
 			const end = (record as any).absenceEndDate as string | undefined;
 			if (!isValidDate(record.absenceDate)) {
@@ -140,9 +136,9 @@
 			return `<p class="font-semibold text-slate-900">${record.courseName || '—'}</p>`;
 		}
 		if (column.key === 'justificationStatus') {
-			// Les retards n'ont pas besoin de justification
+			// Les retards affichent N/A au lieu du statut
 			if (record.type === 'Retard') {
-				return '<p class="text-slate-400 text-xs">N/A</p>';
+				return `<p class="text-slate-400 text-xs">N/A</p>`;
 			}
 			const statusClass = statusPills[record.justificationStatus] || 'bg-slate-50 text-slate-600';
 			return `<span class="rounded-full px-3 py-1 text-xs font-semibold ${statusClass}">
@@ -150,13 +146,35 @@
 			</span>`;
 		}
 		if (column.key === 'actions') {
-			return `<div class="flex justify-end">
-				<button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700" aria-label="Afficher les actions">
-					<i class="fa-solid fa-ellipsis-vertical"></i>
-				</button>
-			</div>`;
+			// Les retards n'ont pas de bouton d'action
+			if (record.type === 'Retard') {
+				return `<div class="flex justify-end"></div>`;
+			}
+			
+			// Pour les absences:
+			const hasJustif = record.hasJustification === true;
+			const isJustified = record.isJustified === true;
+			
+			if (hasJustif) {
+				// Il y a un justificatif → montrer l'œil
+				return `<div class="flex justify-end">
+					<button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700" aria-label="Voir le justificatif" data-action-type="view" data-action-id="${record.id}">
+						<i class="fa-solid fa-eye"></i>
+					</button>
+				</div>`;
+			} else if (isJustified) {
+				// C'est justifié mais sans justificatif → pas de bouton
+				return `<div class="flex justify-end"></div>`;
+			} else {
+				// Pas justifié → montrer le + pour ajouter
+				return `<div class="flex justify-end">
+					<button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700" aria-label="Ajouter un justificatif" data-action-type="add" data-action-id="${record.id}">
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				</div>`;
+			}
 		}
-		return `<span>${value ?? '—'}</span>`;
+		return `<span>${value ?? '-'}</span>`;
 	};
 
 	let selectedStatus: StatusFilterValue = 'all';
@@ -168,8 +186,6 @@
 	let currentPage = 1;
 	let totalPages = 1;
 	let totalCount = 0;
-	let selectedRowIds = new Set<string>();
-	let selectAllCheckbox: HTMLInputElement | undefined;
 
 	const setStatusFilter = (option: { id: string; label: string }) => {
 		selectedStatusOption = option;
@@ -201,12 +217,9 @@
 
 	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
 	$: unjustifiedCount = absenceRows.filter(
-		(r) =>
-			r.justificationStatus === 'Sans justification' ||
-			r.justificationStatus === 'Rejetée' ||
-			r.justificationStatus === 'En attente'
+		(r) => r.type === 'Absence' && r.justificationStatus === 'Injustifiée'
 	).length;
-	$: justifiedCount = absenceRows.filter((r) => r.justificationStatus === 'Approuvée').length;
+	$: justifiedCount = absenceRows.filter((r) => r.type === 'Absence' && r.justificationStatus === 'Justifiée').length;
 
 	$: absenceStats = [
 		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-minus', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' },
@@ -215,13 +228,45 @@
 		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
 	];
 
-	$: visibleSelectedCount = absenceRows.filter((row) => selectedRowIds.has(row.id)).length;
-	$: allVisibleSelected = absenceRows.length > 0 && visibleSelectedCount === absenceRows.length;
-	$: partiallySelected = visibleSelectedCount > 0 && !allVisibleSelected;
-	$: if (selectAllCheckbox) {
-		selectAllCheckbox.indeterminate = partiallySelected;
-		selectAllCheckbox.checked = allVisibleSelected;
-	}
+	const handleTableClick = (event: MouseEvent) => {
+		const target = event.target as HTMLElement;
+		const button = target.closest('button');
+		if (!button) return;
+		const actionId = button.getAttribute('data-action-id');
+		const actionType = button.getAttribute('data-action-type');
+		if (actionId) {
+			const record = absenceRows.find(r => r.id === actionId);
+			if (record) {
+				console.log('Clicked action:', actionType, 'for record:', record);
+				if (actionType === 'add') {
+					// Ouvrir Declare avec préremplissage
+					try {
+						const dateObj = new Date(record.absenceDate);
+						if (isNaN(dateObj.getTime())) {
+							console.error('Invalid absenceDate:', record.absenceDate);
+							alert('Erreur: date invalide');
+							return;
+						}
+						const dateStr = dateObj.toISOString().split('T')[0];
+						const params = new URLSearchParams({
+							cat: 'declare',
+							absenceId: record.id,
+							startDate: dateStr,
+							startTime: '09:00'
+						});
+						console.log('Navigating to:', `/student?${params.toString()}`);
+						window.location.href = `/student?${params.toString()}`;
+					} catch (err) {
+						console.error('Error in add action:', err);
+						alert('Erreur lors de l\'ouverture du formulaire');
+					}
+				} else if (actionType === 'view') {
+					// TODO: Afficher modal justificatif
+					console.log('Voir justificatif pour:', record);
+				}
+			}
+		}
+	};
 </script>
 
 <section class="space-y-8">
@@ -262,6 +307,12 @@
 						on:click={() => {
 							activeTypeFilter = filter.value;
 							currentPage = 1;
+							// Forcer le status à 'all' si on sélectionne Retard
+							if (filter.value === 'Retard') {
+								selectedStatus = 'all';
+								selectedStatusOption = statusOptions[0];
+							}
+							fetchAbsences();
 						}}
 					>
 						{filter.label}
@@ -274,6 +325,7 @@
 					selected={selectedStatusOption}
 					placeholder="Statut"
 					onSelect={setStatusFilter}
+					disabled={activeTypeFilter === 'Retard'}
 				/>
 				<SelectButton
 					options={periodOptions}
@@ -284,6 +336,9 @@
 				<button
 					type="button"
 					class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800"
+					on:click={() => {
+						window.location.href = `/student?cat=declare`;
+					}}
 				>
 					<i class="fa-solid fa-file-circle-plus"></i>
 					Justifier une absence
@@ -307,14 +362,17 @@
 					</button>
 				</div>
 			{:else}
-				<Table
-					columns={absenceColumns}
-					rows={absenceRows}
-					caption="Liste des absences et retards"
-					emptyMessage="Aucune absence à afficher"
-					tableWrapperClass="rounded-2xl"
-					{cellRenderer}
-				/>
+				<!-- svelte-ignore a11y-click-events-have-key-events -->
+				<div on:click={handleTableClick} role="presentation">
+					<Table
+						columns={absenceColumns}
+						rows={absenceRows}
+						caption="Liste des absences et retards"
+						emptyMessage="Aucune absence à afficher"
+						tableWrapperClass="rounded-2xl"
+						{cellRenderer}
+					/>
+				</div>
 			{/if}
 		</div>
 		<div class="border-t border-slate-100 px-6 py-4">

@@ -40,7 +40,7 @@ export const GET: RequestHandler = async ({ url }) => {
 				 WHERE s.ID_GROUPE = g.ID) as totalSessions,
 				(SELECT COUNT(DISTINCT a.ID_SEANCE) 
 				 FROM ABSENCE a 
-				 WHERE a.ID_ETUDIANT = ? AND a.TYPE_ABSENCE = 'Absence') as totalAbsences
+				 WHERE a.ID_ETUDIANT = ?) as totalAbsences
 			FROM ETUDIANT e
 			INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID
 			WHERE e.ID = ?

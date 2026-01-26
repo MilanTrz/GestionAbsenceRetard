@@ -51,10 +51,14 @@ export const GET: RequestHandler = async ({ url }) => {
 		const absencesQuery = `
 			SELECT 
 				a.id,
-				a.TYPE_ABSENCE as type,
+				'Absence' as type,
 				s.DATE_SEANCE as absenceDate,
 				c.INTITULE as courseName,
-				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as status
+				CASE 
+					WHEN a.JUSTIFIEE = 1 THEN 'Justifiée'
+					WHEN j.STATUT_VALIDATION = 'En attente' THEN 'En attente'
+					ELSE 'Injustifiée'
+				END as status
 			FROM ABSENCE a
 			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
 			INNER JOIN COURS c ON s.ID_COURS = c.id
