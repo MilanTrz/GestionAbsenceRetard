@@ -464,7 +464,9 @@
 						<i class="fa-solid fa-arrow-left"></i>
 						Précédent
 					</button>
-					<span class="text-sm font-medium text-slate-500">Page {totalCount > 0 ? currentPage : 0} / {totalPages}</span>
+					<span class="text-sm font-medium text-slate-500"
+						>Page {totalCount > 0 ? currentPage : 0} / {totalPages}</span
+					>
 					<button
 						type="button"
 						class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"

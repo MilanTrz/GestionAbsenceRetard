@@ -64,7 +64,7 @@
 				data: user
 			})
 		});
-		if (response.ok){
+		if (response.ok) {
 			await getAllUser();
 			await getStatsUserCount();
 		}
@@ -107,8 +107,15 @@
 			await getStatsUserCount();
 		}
 	}
-	async function handleUpdateUser(userId: number, name: string, lastName: string, phone: string, univEmail: string, role: string) {
-		 userUpdate = {
+	async function handleUpdateUser(
+		userId: number,
+		name: string,
+		lastName: string,
+		phone: string,
+		univEmail: string,
+		role: string
+	) {
+		userUpdate = {
 			id: userId,
 			name: name,
 			lastName: lastName,
@@ -119,8 +126,7 @@
 		};
 		isModalUpdateUser = true;
 	}
-	async function handleSaveUpdateUser(){
-		
+	async function handleSaveUpdateUser() {
 		const response = await fetch('/api/users', {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
@@ -128,10 +134,11 @@
 				data: userUpdate
 			})
 		});
-		if (response.ok){
+		if (response.ok) {
 			await getAllUser();
 			await getStatsUserCount();
 		}
+		isModalUpdateUser = false;
 	}
 	onMount(() => {
 		getAllUser();
@@ -180,14 +187,40 @@
 					</div>
 				</div>
 				<div class="flex gap-2">
-					<button on:click={() => handleUpdateUser(user.id,user.name,user.lastName,user.phone,user.univEmail,user.role)} class="text-green-500 hover:text-green-700" aria-label="Modifier l'utilisateur">
+					<button
+						on:click={() =>
+							handleUpdateUser(
+								user.id,
+								user.name,
+								user.lastName,
+								user.phone,
+								user.univEmail,
+								user.role
+							)}
+						class="text-green-500 hover:text-green-700"
+						aria-label="Modifier l'utilisateur"
+					>
 						<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+							/>
 						</svg>
 					</button>
-					<button on:click={() => handleDeleteUser(user.id)} class="text-red-500 hover:text-red-700" aria-label="Supprimer l'utilisateur">
+					<button
+						on:click={() => handleDeleteUser(user.id)}
+						class="text-red-500 hover:text-red-700"
+						aria-label="Supprimer l'utilisateur"
+					>
 						<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M6 18L18 6M6 6l12 12"
+							/>
 						</svg>
 					</button>
 				</div>
@@ -305,7 +338,7 @@
 		onClose={handleClose}
 		onSave={handleSaveUpdateUser}
 		title="Mettre à jour un utilisateur"
-		>
+	>
 		<div class="flex flex-col gap-4">
 			<div class="flex flex-col gap-1.5">
 				<label for="name" class="text-sm font-medium text-gray-700">Prénom de l'utilisateur</label>

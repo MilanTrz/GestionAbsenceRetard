@@ -55,9 +55,12 @@ export async function POST({ request }) {
 			);
 			insertedCount++;
 		}
-		return new Response(JSON.stringify({ message: `${insertedCount} retards insérés avec succès` }), {
-			status: 200
-		});
+		return new Response(
+			JSON.stringify({ message: `${insertedCount} retards insérés avec succès` }),
+			{
+				status: 200
+			}
+		);
 	} catch (error) {
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500

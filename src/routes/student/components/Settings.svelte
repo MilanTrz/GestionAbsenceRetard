@@ -76,7 +76,7 @@
 			alert('Préférences enregistrées avec succès');
 		} catch (err) {
 			console.error('Error saving preferences:', err);
-			alert('Erreur lors de l\'enregistrement des préférences');
+			alert("Erreur lors de l'enregistrement des préférences");
 		}
 	};
 
@@ -104,7 +104,7 @@
 			currentContactIndex = emergencyContacts.length - 1;
 		} catch (err) {
 			console.error('Error adding contact:', err);
-			alert('Erreur lors de l\'ajout du contact');
+			alert("Erreur lors de l'ajout du contact");
 		}
 	};
 
@@ -236,14 +236,18 @@
 		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
 			<div>
 				<h1 class="text-3xl font-semibold text-slate-900">Paramètres</h1>
-				<p class="mt-1 text-base text-slate-500">Gérez vos informations personnelles et préférences.</p>
+				<p class="mt-1 text-base text-slate-500">
+					Gérez vos informations personnelles et préférences.
+				</p>
 			</div>
 		</div>
 	</header>
 
 	<div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 		<div class="flex items-center gap-4">
-			<div class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+			<div
+				class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-600"
+			>
 				<i class="fa-solid fa-user text-xl"></i>
 			</div>
 			<div class="flex-1">
@@ -251,7 +255,10 @@
 				<p class="text-sm text-slate-500">{role} · Classe: {classe}</p>
 				<p class="text-xs text-slate-400">ID: {studentId}</p>
 			</div>
-			<button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+			<button
+				type="button"
+				class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+			>
 				Changer la photo
 			</button>
 		</div>
@@ -263,24 +270,50 @@
 		<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
 			<div class="border-b border-slate-100 px-6 py-4">
 				<h2 class="text-sm font-semibold text-slate-700">Informations personnelles</h2>
-				<p class="text-xs text-slate-500 mt-1">Les informations personnelles ne peuvent pas être modifiées ici</p>
+				<p class="mt-1 text-xs text-slate-500">
+					Les informations personnelles ne peuvent pas être modifiées ici
+				</p>
 			</div>
 			<div class="grid gap-4 px-6 py-5">
 				<div class="space-y-2">
 					<label for="fullName" class="text-sm font-semibold text-slate-700">Nom complet</label>
-					<input id="fullName" type="text" value={fullName} disabled class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-slate-50 text-slate-500 cursor-not-allowed" />
+					<input
+						id="fullName"
+						type="text"
+						value={fullName}
+						disabled
+						class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
+					/>
 				</div>
 				<div class="space-y-2">
 					<label for="email" class="text-sm font-semibold text-slate-700">Email</label>
-					<input id="email" type="email" value={email} disabled class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-slate-50 text-slate-500 cursor-not-allowed" />
+					<input
+						id="email"
+						type="email"
+						value={email}
+						disabled
+						class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
+					/>
 				</div>
 				<div class="space-y-2">
 					<label for="phone" class="text-sm font-semibold text-slate-700">Téléphone</label>
-					<input id="phone" type="tel" value={phone} disabled class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-slate-50 text-slate-500 cursor-not-allowed" />
+					<input
+						id="phone"
+						type="tel"
+						value={phone}
+						disabled
+						class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
+					/>
 				</div>
 				<div class="space-y-2">
 					<label for="classe" class="text-sm font-semibold text-slate-700">Classe</label>
-					<input id="classe" type="text" value={classe} disabled class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-slate-50 text-slate-500 cursor-not-allowed" />
+					<input
+						id="classe"
+						type="text"
+						value={classe}
+						disabled
+						class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
+					/>
 				</div>
 			</div>
 		</div>
@@ -290,7 +323,7 @@
 			<div class="border-b border-slate-100 px-6 py-4">
 				<h2 class="text-sm font-semibold text-slate-700">Préférences de notification</h2>
 			</div>
-			<div class="px-6 py-5 space-y-4">
+			<div class="space-y-4 px-6 py-5">
 				<div class="flex items-center justify-between">
 					<div>
 						<p class="text-sm font-semibold text-slate-700">Notifications email</p>
@@ -298,7 +331,9 @@
 					</div>
 					<label class="relative inline-flex cursor-pointer items-center">
 						<input type="checkbox" bind:checked={notifEmail} class="peer sr-only" />
-						<span class="peer h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-slate-900 peer-checked:after:translate-x-5"></span>
+						<span
+							class="peer h-6 w-11 rounded-full bg-slate-200 peer-checked:bg-slate-900 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"
+						></span>
 					</label>
 				</div>
 				<div class="flex items-center justify-between">
@@ -308,7 +343,9 @@
 					</div>
 					<label class="relative inline-flex cursor-pointer items-center">
 						<input type="checkbox" bind:checked={notifSms} class="peer sr-only" />
-						<span class="peer h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-slate-900 peer-checked:after:translate-x-5"></span>
+						<span
+							class="peer h-6 w-11 rounded-full bg-slate-200 peer-checked:bg-slate-900 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"
+						></span>
 					</label>
 				</div>
 				<div class="flex items-center justify-between">
@@ -318,7 +355,9 @@
 					</div>
 					<label class="relative inline-flex cursor-pointer items-center">
 						<input type="checkbox" bind:checked={reminders} class="peer sr-only" />
-						<span class="peer h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-slate-900 peer-checked:after:translate-x-5"></span>
+						<span
+							class="peer h-6 w-11 rounded-full bg-slate-200 peer-checked:bg-slate-900 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"
+						></span>
 					</label>
 				</div>
 			</div>
@@ -331,19 +370,47 @@
 			</div>
 			<div class="grid gap-4 px-6 py-5">
 				<div class="space-y-2">
-					<label for="oldPassword" class="text-sm font-semibold text-slate-700">Ancien mot de passe</label>
-					<input id="oldPassword" type="password" bind:value={oldPassword} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Entrez votre ancien mot de passe" />
+					<label for="oldPassword" class="text-sm font-semibold text-slate-700"
+						>Ancien mot de passe</label
+					>
+					<input
+						id="oldPassword"
+						type="password"
+						bind:value={oldPassword}
+						class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+						placeholder="Entrez votre ancien mot de passe"
+					/>
 				</div>
 				<div class="space-y-2">
-					<label for="newPassword" class="text-sm font-semibold text-slate-700">Nouveau mot de passe</label>
-					<input id="newPassword" type="password" bind:value={newPassword} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Entrez votre nouveau mot de passe" />
+					<label for="newPassword" class="text-sm font-semibold text-slate-700"
+						>Nouveau mot de passe</label
+					>
+					<input
+						id="newPassword"
+						type="password"
+						bind:value={newPassword}
+						class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+						placeholder="Entrez votre nouveau mot de passe"
+					/>
 				</div>
 				<div class="space-y-2">
-					<label for="confirmPassword" class="text-sm font-semibold text-slate-700">Confirmer nouveau mot de passe</label>
-					<input id="confirmPassword" type="password" bind:value={confirmPassword} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Confirmez votre nouveau mot de passe" />
+					<label for="confirmPassword" class="text-sm font-semibold text-slate-700"
+						>Confirmer nouveau mot de passe</label
+					>
+					<input
+						id="confirmPassword"
+						type="password"
+						bind:value={confirmPassword}
+						class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+						placeholder="Confirmez votre nouveau mot de passe"
+					/>
 				</div>
 				<div class="flex items-center justify-end">
-					<button type="button" on:click={changePassword} class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+					<button
+						type="button"
+						on:click={changePassword}
+						class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+					>
 						Modifier le mot de passe
 					</button>
 				</div>
@@ -355,9 +422,13 @@
 			<div class="border-b border-slate-100 px-6 py-4">
 				<div class="flex items-center justify-between">
 					<div>
-						<h2 class="text-sm font-semibold text-slate-700">Contact{emergencyContacts.length > 1 ? 's' : ''} d'urgence</h2>
+						<h2 class="text-sm font-semibold text-slate-700">
+							Contact{emergencyContacts.length > 1 ? 's' : ''} d'urgence
+						</h2>
 						{#if emergencyContacts.length > 0}
-							<p class="text-xs text-slate-500 mt-1">Contact {currentContactIndex + 1} sur {emergencyContacts.length}</p>
+							<p class="mt-1 text-xs text-slate-500">
+								Contact {currentContactIndex + 1} sur {emergencyContacts.length}
+							</p>
 						{/if}
 					</div>
 				</div>
@@ -369,8 +440,12 @@
 				</div>
 			{:else if emergencyContacts.length === 0 && !isAddingContact}
 				<div class="px-6 py-8 text-center">
-					<p class="text-slate-500 mb-4">Aucun contact d'urgence enregistré</p>
-					<button type="button" class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800" on:click={() => (isAddingContact = true)}>
+					<p class="mb-4 text-slate-500">Aucun contact d'urgence enregistré</p>
+					<button
+						type="button"
+						class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+						on:click={() => (isAddingContact = true)}
+					>
 						<i class="fa-solid fa-plus mr-2"></i>Ajouter un contact
 					</button>
 				</div>
@@ -378,25 +453,54 @@
 				<div class="grid gap-4 px-6 py-5">
 					<div class="space-y-2">
 						<label for="newName" class="text-sm font-semibold text-slate-700">Nom du contact</label>
-						<input id="newName" type="text" bind:value={newContactForm.name} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+						<input
+							id="newName"
+							type="text"
+							bind:value={newContactForm.name}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+						/>
 					</div>
 					<div class="space-y-2">
 						<label for="newRelation" class="text-sm font-semibold text-slate-700">Relation</label>
-						<input id="newRelation" type="text" bind:value={newContactForm.relation} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="ex: Père, Mère, Frère..." />
+						<input
+							id="newRelation"
+							type="text"
+							bind:value={newContactForm.relation}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+							placeholder="ex: Père, Mère, Frère..."
+						/>
 					</div>
 					<div class="space-y-2">
 						<label for="newPhone" class="text-sm font-semibold text-slate-700">Téléphone</label>
-						<input id="newPhone" type="tel" bind:value={newContactForm.phone} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />Preferences
+						<input
+							id="newPhone"
+							type="tel"
+							bind:value={newContactForm.phone}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+						/>Preferences
 					</div>
 					<div class="space-y-2">
 						<label for="newEmail" class="text-sm font-semibold text-slate-700">Email</label>
-						<input id="newEmail" type="email" bind:value={newContactForm.email} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+						<input
+							id="newEmail"
+							type="email"
+							bind:value={newContactForm.email}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+						/>
 					</div>
 					<div class="flex items-center justify-end gap-2">
-						<button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" on:click={() => isAddingContact = false}>
+						<button
+							type="button"
+							class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+							on:click={() => (isAddingContact = false)}
+						>
 							Annuler
 						</button>
-						<button type="button" class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800" on:click={addEmergencyContact}>
+						<button
+							type="button"
+							class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+							on:click={addEmergencyContact}
+						>
 							<i class="fa-solid fa-plus mr-2"></i>Ajouter
 						</button>
 					</div>
@@ -407,26 +511,59 @@
 					<div class="grid gap-4 px-6 py-5">
 						{#if isEditingCurrentContact}
 							<div class="space-y-2">
-								<label for="editName" class="text-sm font-semibold text-slate-700">Nom du contact</label>
-								<input id="editName" type="text" bind:value={currentContact.name} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+								<label for="editName" class="text-sm font-semibold text-slate-700"
+									>Nom du contact</label
+								>
+								<input
+									id="editName"
+									type="text"
+									bind:value={currentContact.name}
+									class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+								/>
 							</div>
 							<div class="space-y-2">
-								<label for="editRelation" class="text-sm font-semibold text-slate-700">Relation</label>
-								<input id="editRelation" type="text" bind:value={currentContact.relation} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+								<label for="editRelation" class="text-sm font-semibold text-slate-700"
+									>Relation</label
+								>
+								<input
+									id="editRelation"
+									type="text"
+									bind:value={currentContact.relation}
+									class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+								/>
 							</div>
 							<div class="space-y-2">
-								<label for="editPhone" class="text-sm font-semibold text-slate-700">Téléphone</label>
-								<input id="editPhone" type="tel" bind:value={currentContact.phone} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+								<label for="editPhone" class="text-sm font-semibold text-slate-700">Téléphone</label
+								>
+								<input
+									id="editPhone"
+									type="tel"
+									bind:value={currentContact.phone}
+									class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+								/>
 							</div>
 							<div class="space-y-2">
 								<label for="editEmail" class="text-sm font-semibold text-slate-700">Email</label>
-								<input id="editEmail" type="email" bind:value={currentContact.email} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+								<input
+									id="editEmail"
+									type="email"
+									bind:value={currentContact.email}
+									class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+								/>
 							</div>
 							<div class="flex items-center justify-end gap-2">
-								<button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" on:click={() => (isEditingCurrentContact = false)}>
+								<button
+									type="button"
+									class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+									on:click={() => (isEditingCurrentContact = false)}
+								>
 									Annuler
 								</button>
-								<button type="button" class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800" on:click={updateEmergencyContact}>
+								<button
+									type="button"
+									class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+									on:click={updateEmergencyContact}
+								>
 									<i class="fa-solid fa-check mr-2"></i>Enregistrer
 								</button>
 							</div>
@@ -452,22 +589,46 @@
 							<div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
 								<div class="flex items-center gap-2">
 									{#if emergencyContacts.length > 1}
-										<button type="button" disabled={currentContactIndex === 0} class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed" on:click={goToPreviousContact} aria-label="Contact précédent">
+										<button
+											type="button"
+											disabled={currentContactIndex === 0}
+											class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+											on:click={goToPreviousContact}
+											aria-label="Contact précédent"
+										>
 											<i class="fa-solid fa-chevron-left"></i>
 										</button>
-										<button type="button" disabled={currentContactIndex === emergencyContacts.length - 1} class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed" on:click={goToNextContact} aria-label="Contact suivant">
+										<button
+											type="button"
+											disabled={currentContactIndex === emergencyContacts.length - 1}
+											class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+											on:click={goToNextContact}
+											aria-label="Contact suivant"
+										>
 											<i class="fa-solid fa-chevron-right"></i>
 										</button>
 									{/if}
 								</div>
-								<div class="flex items-center gap-2 flex-wrap">
-									<button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" on:click={() => (isAddingContact = true)}>
+								<div class="flex flex-wrap items-center gap-2">
+									<button
+										type="button"
+										class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+										on:click={() => (isAddingContact = true)}
+									>
 										<i class="fa-solid fa-plus mr-2"></i>Ajouter un contact
 									</button>
-									<button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" on:click={() => (isEditingCurrentContact = true)}>
+									<button
+										type="button"
+										class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+										on:click={() => (isEditingCurrentContact = true)}
+									>
 										<i class="fa-solid fa-pen mr-2"></i>Modifier
 									</button>
-									<button type="button" class="rounded-full border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50" on:click={deleteEmergencyContact}>
+									<button
+										type="button"
+										class="rounded-full border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"
+										on:click={deleteEmergencyContact}
+									>
 										<i class="fa-solid fa-trash mr-2"></i>Supprimer
 									</button>
 								</div>
@@ -481,13 +642,19 @@
 
 	<!-- Footer actions -->
 	<div class="flex items-center justify-end gap-3">
-		<button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+		<button
+			type="button"
+			class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+		>
 			Annuler
 		</button>
-		<button type="button" class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800" on:click={savePreferences}>
+		<button
+			type="button"
+			class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800"
+			on:click={savePreferences}
+		>
 			<i class="fa-solid fa-floppy-disk"></i>
 			Enregistrer les modifications
 		</button>
 	</div>
 </section>
-

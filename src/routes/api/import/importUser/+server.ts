@@ -52,20 +52,25 @@ export async function POST({ request }) {
 			);
 			if (user.role === 'ETUDIANT') {
 				const groupeResult = await pool.query('SELECT ID FROM GROUPE WHERE NOM = ?', [user.groupe]);
-				const groupeRows = Array.isArray(groupeResult) ? groupeResult : (groupeResult as { rows: Array<{ ID: number }> }).rows || [];
+				const groupeRows = Array.isArray(groupeResult)
+					? groupeResult
+					: (groupeResult as { rows: Array<{ ID: number }> }).rows || [];
 				const groupeId = (groupeRows[0] as { ID: number } | undefined)?.ID;
 				if (groupeId) {
-					await pool.query(
-						`INSERT INTO ETUDIANT (ID_UTILISATEUR, ID_GROUPE) VALUES (?, ?)`,
-						[user.id, groupeId]
-					);
+					await pool.query(`INSERT INTO ETUDIANT (ID_UTILISATEUR, ID_GROUPE) VALUES (?, ?)`, [
+						user.id,
+						groupeId
+					]);
 				}
 			}
 			insertedCount = insertedCount + 1;
 		}
-		return new Response(JSON.stringify({ message: `${insertedCount} utilisateurs insérés avec succès` }), {
-			status: 200
-		});
+		return new Response(
+			JSON.stringify({ message: `${insertedCount} utilisateurs insérés avec succès` }),
+			{
+				status: 200
+			}
+		);
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : String(error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur: ' + errorMessage }), {

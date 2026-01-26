@@ -40,7 +40,7 @@ export async function GET({ url }) {
 		header: headers
 	});
 
-	await csvWriter.writeRecords([]); 
+	await csvWriter.writeRecords([]);
 
 	const fs = await import('fs');
 	const fileContent = fs.readFileSync('src/lib/csvexport/template.csv');

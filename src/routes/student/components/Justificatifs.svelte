@@ -95,7 +95,8 @@
 					dateSubmitted: '2025-03-11T10:00:00Z',
 					status: 'Rejetée',
 					absenceStartDate: '2024-12-15T08:00:00Z',
-					rejectionReason: 'Si le justificatif est rejeté, l\'étudiant a la possibilité de reconner un autre justificatif + l\'étudiant reçoit une notification'
+					rejectionReason:
+						"Si le justificatif est rejeté, l'étudiant a la possibilité de reconner un autre justificatif + l'étudiant reçoit une notification"
 				}
 			];
 			totalCount = justifications.length;
@@ -229,24 +230,33 @@
 	] satisfies TableColumn<JustificationRecord>[];
 
 	// Renderer pour les cellules du tableau
-	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
+	const cellRenderer = (
+		row: TableRow,
+		column: TableColumn,
+		value: unknown,
+		index: number
+	): string => {
 		const justification = row as JustificationRecord;
-		
+
 		if (column.key === 'icon') {
 			return `<div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
 				<i class="fa-solid fa-file text-lg"></i>
 			</div>`;
 		}
-		
+
 		if (column.key === 'details') {
-			const dateRange = formatDateRange(justification.absenceStartDate, justification.absenceEndDate);
+			const dateRange = formatDateRange(
+				justification.absenceStartDate,
+				justification.absenceEndDate
+			);
 			const submitDate = formatDate(justification.dateSubmitted);
-			const rejectionButton = justification.status === 'Rejetée' && justification.rejectionReason 
-				? `<button type="button" class="mt-2 text-xs text-rose-600 hover:text-rose-700 underline" data-rejection-id="${justification.id}">
+			const rejectionButton =
+				justification.status === 'Rejetée' && justification.rejectionReason
+					? `<button type="button" class="mt-2 text-xs text-rose-600 hover:text-rose-700 underline" data-rejection-id="${justification.id}">
 					Voir la raison du rejet
-				</button>` 
-				: '';
-			
+				</button>`
+					: '';
+
 			return `<div class="space-y-1">
 				<h3 class="text-base font-semibold text-slate-900">${justification.title}</h3>
 				<p class="text-sm text-slate-600">${justification.description} - ${dateRange}</p>
@@ -254,7 +264,7 @@
 				${rejectionButton}
 			</div>`;
 		}
-		
+
 		if (column.key === 'status') {
 			const statusClass = getStatusBadgeClass(justification.status);
 			const statusLabel = getStatusLabel2(justification.status);
@@ -262,7 +272,7 @@
 				${statusLabel}
 			</span>`;
 		}
-		
+
 		if (column.key === 'actions') {
 			return `<div class="flex items-center justify-end gap-1">
 				<button type="button" class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Voir" data-action="view" data-id="${justification.id}">
@@ -276,7 +286,7 @@
 				</button>
 			</div>`;
 		}
-		
+
 		return `<span>${value ?? '—'}</span>`;
 	};
 
@@ -284,27 +294,27 @@
 	const handleTableClick = (event: MouseEvent) => {
 		const target = event.target as HTMLElement;
 		const button = target.closest('button');
-		
+
 		if (!button) return;
-		
+
 		// Gestion du bouton de rejet
 		const rejectionId = button.getAttribute('data-rejection-id');
 		if (rejectionId) {
-			const justification = justifications.find(j => j.id === rejectionId);
+			const justification = justifications.find((j) => j.id === rejectionId);
 			if (justification) {
 				showRejectionReason(justification);
 			}
 			return;
 		}
-		
+
 		// Gestion des autres actions
 		const action = button.getAttribute('data-action');
 		const id = button.getAttribute('data-id');
-		
+
 		if (action && id) {
-			const justification = justifications.find(j => j.id === id);
+			const justification = justifications.find((j) => j.id === id);
 			if (!justification) return;
-			
+
 			switch (action) {
 				case 'view':
 					console.log('Voir le justificatif:', justification);
@@ -315,7 +325,7 @@
 					// TODO: Implémenter le téléchargement
 					break;
 				case 'more':
-					console.log('Plus d\'actions pour:', justification);
+					console.log("Plus d'actions pour:", justification);
 					// TODO: Implémenter le menu d'actions
 					break;
 			}
@@ -353,7 +363,7 @@
 				<input
 					type="text"
 					placeholder="Rechercher..."
-					class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm text-slate-700 placeholder-slate-400 shadow-sm focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-100"
+					class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm text-slate-700 placeholder-slate-400 shadow-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100 focus:outline-none"
 				/>
 			</div>
 			<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
@@ -381,7 +391,7 @@
 
 		<!-- svelte-ignore a11y-click-events-have-key-events -->
 		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="px-2 pb-2 pt-4 sm:px-4" on:click={handleTableClick}>
+		<div class="px-2 pt-4 pb-2 sm:px-4" on:click={handleTableClick}>
 			{#if isLoading}
 				<div class="py-12 text-center">
 					<p class="text-slate-500">Chargement des données...</p>
