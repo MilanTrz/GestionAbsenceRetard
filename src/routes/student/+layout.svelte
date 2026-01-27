@@ -13,8 +13,8 @@
 	let currentCategory = $derived($page.url.searchParams.get('cat') || 'dashboard');
 </script>
 
-<div class="flex h-screen bg-gray-50">
-	<aside class="h-screen w-52 border-r border-gray-200 bg-gray-50">
+<div class="flex h-full bg-gray-50">
+	<aside class="h-full w-52 flex-shrink-0 border-r border-gray-200 bg-gray-50">
 		<nav class="flex-1 px-3 py-4">
 			<ul class="space-y-1">
 				{#each categories as cat}

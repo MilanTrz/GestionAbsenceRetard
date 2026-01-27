@@ -143,16 +143,16 @@
 			if (courses.length === 0 && !record.courseName) {
 				return '<p class="text-slate-400">Pas de cours</p>';
 			}
-			const visible = courses.length > 0 ? courses.slice(0, 2) : [{ courseName: record.courseName }];
-			const extraCount = courses.length > visible.length ? courses.length - visible.length : 0;
-			const courseItems = visible
-				.map((course) => `<p class="text-sm font-semibold text-slate-900">${course.courseName || 'Cours'}</p>`)
+			const allCourses = courses.length > 0 ? courses : [{ courseName: record.courseName }];
+			const uniqueCourseNames = [...new Set(allCourses.map(c => c.courseName).filter(Boolean))];
+			
+			const courseItems = uniqueCourseNames
+				.map((courseName) => `<p class="text-sm font-semibold text-slate-900">${courseName || 'Cours'}</p>`)
 				.join('');
-			const extras = extraCount > 0 ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${extraCount}</span>` : '';
 			const evaluationBadge = record.hasEvaluationImpact
 				? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>Eval</span>'
 				: '';
-			return `<div class="flex flex-wrap items-center gap-2">${courseItems}${extras}${evaluationBadge}</div>`;
+			return `<div class="flex flex-wrap items-center gap-2">${courseItems}${evaluationBadge}</div>`;
 		}
 		if (column.key === 'reason') {
 			const reason = record.reason || 'Pas de motif fourni';

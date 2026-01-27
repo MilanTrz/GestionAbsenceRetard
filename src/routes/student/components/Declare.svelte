@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import Card from '$lib/components/Card.svelte';
 	import { sessionStore } from '$lib/store/sessionStore';
 	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
 
