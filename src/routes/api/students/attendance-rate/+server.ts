@@ -9,7 +9,29 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
-		// Récupérer le groupe
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+		
+		if (!student?.ID) {
+			return json({
+				attendanceRate: 0,
+				attendanceRateFormatted: '0%',
+				totalSessions: 0,
+				totalAbsences: 0,
+				presentSessions: 0
+			});
+		}
+
+		const actualStudentId = student.ID as number;
+
+		// Récupérer le groupe et les statistiques
 		const statsQuery = `
 			SELECT 
 				g.ID as groupId,
@@ -18,15 +40,15 @@ export const GET: RequestHandler = async ({ url }) => {
 				 WHERE s.ID_GROUPE = g.ID) as totalSessions,
 				(SELECT COUNT(DISTINCT a.ID_SEANCE) 
 				 FROM ABSENCE a 
-				 WHERE a.ID_ETUDIANT = e.ID AND a.TYPE_ABSENCE = 'Absence') as totalAbsences
+				 WHERE a.ID_ETUDIANT = ?) as totalAbsences
 			FROM ETUDIANT e
 			INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID
 			WHERE e.ID = ?
 		`;
 
-		const [result] = await pool.query(statsQuery, [validation.value]);
-		const rows = result as Array<{ groupId: number; totalSessions: number; totalAbsences: number }>;
-
+		const [result] = await pool.query(statsQuery, [actualStudentId, actualStudentId]);
+		const rows = result as Array<{groupId: number; totalSessions: number; totalAbsences: number}>;
+		
 		if (!rows || rows.length === 0 || !rows[0].groupId) {
 			return json({
 				attendanceRate: 0,

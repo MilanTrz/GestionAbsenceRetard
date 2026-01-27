@@ -9,6 +9,22 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+		
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+		
+		const actualStudentId = student.ID;
+
 		// Fetch presence/absence statistics
 		const statsQuery = `
 			SELECT 
@@ -21,7 +37,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			WHERE s.DATE_SEANCE <= NOW()
 		`;
 
-		const [statsResult] = await pool.query(statsQuery, [validation.value]);
+		const [statsResult] = await pool.query(statsQuery, [actualStudentId]);
 		const statsRow = (statsResult as unknown[])[0] as Record<string, unknown>;
 
 		const stats = {
@@ -35,10 +51,14 @@ export const GET: RequestHandler = async ({ url }) => {
 		const absencesQuery = `
 			SELECT 
 				a.id,
-				a.TYPE_ABSENCE as type,
+				'Absence' as type,
 				s.DATE_SEANCE as absenceDate,
 				c.INTITULE as courseName,
-				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as status
+				CASE 
+					WHEN a.JUSTIFIEE = 1 THEN 'Justifiée'
+					WHEN j.STATUT_VALIDATION = 'En attente' THEN 'En attente'
+					ELSE 'Injustifiée'
+				END as status
 			FROM ABSENCE a
 			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
 			INNER JOIN COURS c ON s.ID_COURS = c.id
@@ -48,7 +68,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 3
 		`;
 
-		const [absenceRows] = await pool.query(absencesQuery, [validation.value]);
+		const [absenceRows] = await pool.query(absencesQuery, [actualStudentId]);
 		const recentAbsences = (absenceRows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			return {
@@ -75,7 +95,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 3
 		`;
 
-		const [subjectRows] = await pool.query(subjectStatsQuery, [validation.value]);
+		const [subjectRows] = await pool.query(subjectStatsQuery, [actualStudentId]);
 		const subjectStats = (subjectRows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			return {

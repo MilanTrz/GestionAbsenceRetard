@@ -3,9 +3,9 @@
 
 	const categories = [
 		{ id: 'dashboard', icon: 'fa-chart-line', label: 'Tableau de bord' },
-		{ id: 'absences', icon: 'fa-calendar-xmark', label: 'Mes absences' },
+		{ id: 'absences', icon: 'fa-calendar-xmark', label: 'Mes absences et retards' },
 		{ id: 'justificatifs', icon: 'fa-file-medical', label: 'Justificatifs' },
-		{ id: 'declare', icon: 'fa-plus-circle', label: 'Déclarer absence/retard' },
+		{ id: 'declare', icon: 'fa-plus-circle', label: 'Déclarer une absence' },
 		{ id: 'statistics', icon: 'fa-chart-bar', label: 'Statistiques personnelles' },
 		{ id: 'settings', icon: 'fa-cog', label: 'Paramètres' }
 	];

@@ -1,16 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import Card from '$lib/components/Card.svelte';
 	import { sessionStore } from '$lib/store/sessionStore';
 	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
-
-	type DeclarationType = 'Absence' | 'Retard';
 
 	const session = sessionStore.get();
 	const studentId = session?.userId || 1;
 
 	// Form state
-	let declarationType: DeclarationType = 'Absence';
 	let startDate = '';
 	let startTime = '';
 	let endDate = '';
@@ -34,7 +32,7 @@
 	// Recent declarations (mock until API is wired)
 	type RecentDecl = {
 		id: string;
-		type: DeclarationType;
+		type: 'Absence';
 		course?: string;
 		start: string;
 		end?: string;
@@ -45,6 +43,18 @@
 	let recent: RecentDecl[] = [];
 
 	onMount(() => {
+		// Read URL parameters for préremplissage
+		const params = $page.url.searchParams;
+		const urlStartDate = params.get('startDate');
+		const urlStartTime = params.get('startTime');
+		
+		if (urlStartDate) {
+			startDate = urlStartDate;
+		}
+		if (urlStartTime) {
+			startTime = urlStartTime;
+		}
+
 		// Mock recent list
 		recent = [
 			{
@@ -55,14 +65,6 @@
 				end: '2025-01-15T12:00:00Z',
 				motif: 'Maladie',
 				status: 'En attente'
-			},
-			{
-				id: 'r2',
-				type: 'Retard',
-				course: 'Économie',
-				start: '2025-01-12T08:00:00Z',
-				motif: 'Transport',
-				status: 'Approuvée'
 			}
 		];
 	});
@@ -95,7 +97,6 @@
 	// Validation
 	const isValid = () => {
 		if (!startDate || !startTime) return false;
-		if (declarationType === 'Absence' && (!endDate || !endTime)) return false; // require end for absence periods
 		if (!motif) return false;
 		return true;
 	};
@@ -119,7 +120,6 @@
 		try {
 			const payload: Record<string, unknown> = {
 				studentId,
-				type: declarationType,
 				startAt: composeISO(startDate, startTime),
 				endAt:
 					declarationType === 'Absence' && endDate && endTime ? composeISO(endDate, endTime) : null,
@@ -133,21 +133,21 @@
 			});
 			if (file) formData.append('attachment', file);
 
-			const res = await fetch('/api/students/declarations', {
+			const res = await fetch('/student/api/declare', {
 				method: 'POST',
 				body: formData
 			});
 
 			if (!res.ok) {
 				// Fallback to mock success if endpoint not available
-				console.warn('POST /api/students/declarations failed, using mock success');
+				console.warn('POST /student/api/declare failed, using mock success');
 			}
 
 			// Update recent list optimistically
 			recent = [
 				{
 					id: Math.random().toString(36).slice(2),
-					type: declarationType,
+					type: 'Absence',
 					course: undefined,
 					start: composeISO(startDate, startTime),
 					end:
@@ -163,10 +163,8 @@
 			// Reset form
 			description = '';
 			file = null;
-			if (declarationType === 'Absence') {
-				endDate = '';
-				endTime = '';
-			}
+			endDate = '';
+			endTime = '';
 			submitSuccess = true;
 		} catch (err) {
 			submitError = err instanceof Error ? err.message : 'Erreur inconnue';

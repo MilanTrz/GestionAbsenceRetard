@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Card from '$lib/components/Card.svelte';
-	import AbsentsStudents from '$lib/components/AbsentsStudents.svelte';
-	import IndividualStudent from '$lib/components/IndividualStudent.svelte';
-	import RetakeDS from '$lib/components/RetakeDS.svelte';
-	import SelectClasses from '$lib/components/SelectClasses.svelte';
+	import AbsentsStudents from '$lib/components/teacher/AbsentsStudents.svelte';
+	import IndividualStudent from '$lib/components/teacher/IndividualStudent.svelte';
+	import RetakeDS from '$lib/components/teacher/RetakeDS.svelte';
+	import SelectClasses from '$lib/components/teacher/SelectClasses.svelte';
 
 	import { dashboardMock } from '$lib/mocks/dashboardMock';
 </script>

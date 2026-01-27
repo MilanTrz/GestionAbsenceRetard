@@ -1,11 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
-import {
-	validateRequired,
-	parsePagination,
-	createPaginatedResponse,
-	createErrorResponse
-} from '$lib/server/api-helpers';
+import { validateRequired, parsePagination, createPaginatedResponse, createErrorResponse } from '$lib/server/api-helpers';
+import { json } from '@sveltejs/kit';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -13,13 +9,29 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+		
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+		
+		const actualStudentId = student.ID as number;
+
 		const statusFilter = url.searchParams.get('status');
 		const periodFilter = url.searchParams.get('period');
 		const { page, limit, offset } = parsePagination(url);
 
 		// Build WHERE clause
-		const whereParts: string[] = ['j.ID_ETUDIANT = ?'];
-		const whereParams: (string | number)[] = [validation.value];
+		const whereParts: string[] = ['a.ID_ETUDIANT = ?'];
+		const whereParams: (string | number)[] = [actualStudentId];
 
 		if (statusFilter && statusFilter !== 'all') {
 			whereParts.push('j.STATUT_VALIDATION = ?');
@@ -27,8 +39,15 @@ export const GET: RequestHandler = async ({ url }) => {
 		}
 
 		if (periodFilter && periodFilter !== 'all') {
-			const days = Number.parseInt(periodFilter);
-			whereParts.push('j.DATE_SAISIE >= DATE_SUB(NOW(), INTERVAL ? DAY)');
+			// Map period labels to days
+			const periodDays: Record<string, number> = {
+				week: 7,
+				month: 30,
+				semester: 180,
+				year: 365
+			};
+			const days = periodDays[periodFilter] || 30;
+			whereParts.push('a.DATE_SAISIE >= DATE_SUB(NOW(), INTERVAL ? DAY)');
 			whereParams.push(days);
 		}
 
@@ -45,15 +64,15 @@ export const GET: RequestHandler = async ({ url }) => {
 		const selectQuery = `
 			SELECT 
 				j.id,
-				a.TYPE_ABSENCE as type,
+				'Absence' as type,
 				j.STATUT_VALIDATION as status,
-				j.DATE_SAISIE as dateSubmitted,
-				j.RAISON_REJET as rejectionReason,
+				j.DATE_DEPOT as dateSubmitted,
+				j.COMMENTAIRE as rejectionReason,
 				c.INTITULE as courseName,
 				s.DATE_SEANCE as absenceDate
 			${baseFrom}
 			${whereClause}
-			ORDER BY j.DATE_SAISIE DESC
+			ORDER BY j.DATE_DEPOT DESC
 			LIMIT ?, ?
 		`;
 		const selectParams = [...whereParams, offset, limit];
