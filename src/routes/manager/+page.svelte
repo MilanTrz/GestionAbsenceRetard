@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
 	import Header from '$lib/components/header.svelte';
+	import type { studentList } from '$lib/models/studentList';
 	let session = sessionStore.get();
 
 	let managerId = session ? session.userId : null;
@@ -19,10 +20,10 @@
 	let userId: string = '';
 	let reasonConvocation: string = '';
 
-	let absenceHistory: { date: string; cours: string; nbAbsence: number; totalStudent: number }[] = [];
+	let absenceHistory: { date: string; cours: string; nbAbsence: number; totalStudent: number }[] =
+		[];
 
-	let groupAttendanceData: { groupName: string; attendanceRate: number }[] = [
-	];
+	let groupAttendanceData: { groupName: string; attendanceRate: number }[] = [];
 	let dataAlert: {
 		name: string;
 		lastName: string;
@@ -30,10 +31,7 @@
 		motif: string;
 		typeAlert: string;
 	}[] = [];
-	let studentsList:studentList[]  = [];
-		
-		
-
+	let studentsList: studentList[] = [];
 
 	let manageConvocation: {
 		name: string;
@@ -70,14 +68,14 @@
 
 	let searchTerm = '';
 
-	$: filteredStudents = studentsList.filter(student => {
-	if (!searchTerm) return true;
-	const search = searchTerm.toLowerCase();
-	return (
-		student.name.toLowerCase().includes(search) ||
-		student.lastName.toLowerCase().includes(search) ||
-		student.groupName.toLowerCase().includes(search)
-	);
+	$: filteredStudents = studentsList.filter((student) => {
+		if (!searchTerm) return true;
+		const search = searchTerm.toLowerCase();
+		return (
+			student.name.toLowerCase().includes(search) ||
+			student.lastName.toLowerCase().includes(search) ||
+			student.groupName.toLowerCase().includes(search)
+		);
 	});
 
 	async function getPromotionWithManagerId() {
@@ -306,19 +304,24 @@
 		<div class="space-y-3">
 			{#each paginatedAlerts as alert, i}
 				<div
-					class="flex items-center justify-between rounded-lg border p-4 {alert.typeAlert === "CONVOCATION"
+					class="flex items-center justify-between rounded-lg border p-4 {alert.typeAlert ===
+					'CONVOCATION'
 						? 'border-red-200 bg-red-50'
 						: 'border-yellow-200 bg-yellow-50'}"
 				>
 					<div>
-						<p class="font-semibold {alert.typeAlert === "CONVOCATION" ? 'text-red-700' : 'text-yellow-700'}">
+						<p
+							class="font-semibold {alert.typeAlert === 'CONVOCATION'
+								? 'text-red-700'
+								: 'text-yellow-700'}"
+						>
 							{alert.name}
 							{alert.lastName} - {alert.groupName}
 						</p>
 						<p class="text-xs text-gray-600">Motif: {alert.motif}</p>
 					</div>
 					<button
-						class="rounded px-4 py-2 font-bold text-white {alert.typeAlert === "CONVOCATION"
+						class="rounded px-4 py-2 font-bold text-white {alert.typeAlert === 'CONVOCATION'
 							? 'bg-red-500 hover:bg-red-600'
 							: 'bg-yellow-500 hover:bg-yellow-600'}"
 					>
@@ -338,9 +341,7 @@
 				>
 					Précédent
 				</button>
-				<span class="text-sm font-medium"
-					>Page {alertsPage} / {totalAlertsPages}</span
-				>
+				<span class="text-sm font-medium">Page {alertsPage} / {totalAlertsPages}</span>
 				<button
 					on:click={() => (alertsPage = Math.min(totalAlertsPages, alertsPage + 1))}
 					disabled={alertsPage === totalAlertsPages}
@@ -470,7 +471,8 @@
 						>Page {absenceHistoryPage} / {totalAbsenceHistoryPages}</span
 					>
 					<button
-						on:click={() => (absenceHistoryPage = Math.min(totalAbsenceHistoryPages, absenceHistoryPage + 1))}
+						on:click={() =>
+							(absenceHistoryPage = Math.min(totalAbsenceHistoryPages, absenceHistoryPage + 1))}
 						disabled={absenceHistoryPage === totalAbsenceHistoryPages}
 						class="rounded px-3 py-1 text-sm {absenceHistoryPage === totalAbsenceHistoryPages
 							? 'cursor-not-allowed bg-gray-200 text-gray-500'
@@ -518,11 +520,11 @@
 					>
 						Précédent
 					</button>
-					<span class="text-sm font-medium"
-						>Page {convocationsPage} / {totalConvocationsPages}</span
+					<span class="text-sm font-medium">Page {convocationsPage} / {totalConvocationsPages}</span
 					>
 					<button
-						on:click={() => (convocationsPage = Math.min(totalConvocationsPages, convocationsPage + 1))}
+						on:click={() =>
+							(convocationsPage = Math.min(totalConvocationsPages, convocationsPage + 1))}
 						disabled={convocationsPage === totalConvocationsPages}
 						class="rounded px-3 py-1 text-sm {convocationsPage === totalConvocationsPages
 							? 'cursor-not-allowed bg-gray-200 text-gray-500'

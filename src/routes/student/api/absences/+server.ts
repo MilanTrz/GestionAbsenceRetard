@@ -221,7 +221,7 @@ export const GET: RequestHandler = async ({ url }) => {
 				justificationStatus: r.justificationStatus,
 				hasJustification: r.hasJustification === 1,
 				absenceDate: r.absenceDate,
-				absenceEndDate: r.heureFin ? `${String(r.absenceDate)}T${(r.heureFin as string)}` : undefined,
+				absenceEndDate: r.heureFin ? `${String(r.absenceDate)}T${r.heureFin as string}` : undefined,
 				courseName: r.courseName,
 				courseCode: r.courseCode
 			};

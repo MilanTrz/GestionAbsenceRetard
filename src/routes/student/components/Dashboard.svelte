@@ -4,7 +4,12 @@
 	import Table from '$lib/components/Table.svelte';
 	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
-	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
+	import type {
+		AlertBanner,
+		DashboardAbsenceRow,
+		Notification,
+		NotificationData
+	} from '$lib/types/dashboard';
 	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
 	import { sessionStore } from '$lib/store/sessionStore';
 

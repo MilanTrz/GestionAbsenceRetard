@@ -55,7 +55,7 @@
 	}
 
 	onMount(() => {
-		getTotalAbsence();
+		//getTotalAbsence();
 		getTotalRetard();
 		getFormationsWithIncident();
 	});

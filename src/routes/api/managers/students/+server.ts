@@ -48,7 +48,7 @@ export async function POST({ request }: RequestEvent) {
 			const firstName = nameParts[0];
 			const lastName = nameParts.slice(1).join(' ') || '';
 			return {
-                id: r.ID_ETUDIANT,
+				id: r.ID_ETUDIANT,
 				name: firstName,
 				lastName: lastName,
 				groupName: r.GROUPE,

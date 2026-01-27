@@ -66,7 +66,12 @@ export const PATCH: RequestHandler = async ({ request, url }) => {
 				SET email_notifications = ?, sms_notifications = ?, reminders = ?
 				WHERE ID_USER = ?
 			`;
-			await pool.query(prefQuery, [emailNotifications ? 1 : 0, smsNotifications ? 1 : 0, reminders ? 1 : 0, validation.value]);
+			await pool.query(prefQuery, [
+				emailNotifications ? 1 : 0,
+				smsNotifications ? 1 : 0,
+				reminders ? 1 : 0,
+				validation.value
+			]);
 		}
 
 		return json({ success: true, message: 'Settings updated successfully' });
@@ -91,7 +96,14 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				INSERT INTO CONTACT_URGENCE (ID_ETUDIANT, NOM, PRENOM, RELATION, TELEPHONE, EMAIL)
 				VALUES (?, ?, ?, ?, ?, ?)
 			`;
-			const [result] = await pool.query(insertQuery, [actualStudentId, name, firstName, relation, phone, email]);
+			const [result] = await pool.query(insertQuery, [
+				actualStudentId,
+				name,
+				firstName,
+				relation,
+				phone,
+				email
+			]);
 			const insertResult = result as { insertId: number };
 			return json({
 				success: true,
