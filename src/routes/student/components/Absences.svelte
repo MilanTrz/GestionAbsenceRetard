@@ -103,6 +103,7 @@
 		{ key: 'absenceDate', label: 'Période' },
 		{ key: 'type', label: 'Type', align: 'center' },
 		{ key: 'courseName', label: 'Cours' },
+		{ key: 'reason', label: 'Motif' },
 		{ key: 'justificationStatus', label: 'Justificatif' },
 		{ key: 'actions', label: '', align: 'right', headerClass: 'w-12' }
 	] satisfies TableColumn<AbsenceRecord>[];
@@ -118,10 +119,15 @@
 		if (column.key === 'absenceDate') {
 			const end = (record as any).absenceEndDate as string | undefined;
 			if (!isValidDate(record.absenceDate)) {
-				return '<p class="text-slate-400">—</p>';
+				return '<p class="text-slate-400">Pas de date fournie</p>';
 			}
 			const startTime = formatDateTime(record.absenceDate);
 			const endTime = isValidDate(end) ? formatDateTime(end) : startTime;
+			
+			if (record.type === 'Retard') {
+				return `<p class="text-sm font-semibold text-slate-900"><span class="text-slate-500">Le</span> <span class="ml-2">${startTime}</span></p>`;
+			}
+			
 			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
 				<p><span class="text-slate-500">Du</span> <span class="ml-2">${startTime}</span></p>
 				<p><span class="text-slate-500">Au</span> <span class="ml-2">${endTime}</span></p>
@@ -133,10 +139,26 @@
 			</span>`;
 		}
 		if (column.key === 'courseName') {
-			return `<p class="font-semibold text-slate-900">${record.courseName || '—'}</p>`;
+			const courses = record.courses || [];
+			if (courses.length === 0 && !record.courseName) {
+				return '<p class="text-slate-400">Pas de cours</p>';
+			}
+			const visible = courses.length > 0 ? courses.slice(0, 2) : [{ courseName: record.courseName }];
+			const extraCount = courses.length > visible.length ? courses.length - visible.length : 0;
+			const courseItems = visible
+				.map((course) => `<p class="text-sm font-semibold text-slate-900">${course.courseName || 'Cours'}</p>`)
+				.join('');
+			const extras = extraCount > 0 ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${extraCount}</span>` : '';
+			const evaluationBadge = record.hasEvaluationImpact
+				? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>Eval</span>'
+				: '';
+			return `<div class="flex flex-wrap items-center gap-2">${courseItems}${extras}${evaluationBadge}</div>`;
+		}
+		if (column.key === 'reason') {
+			const reason = record.reason || 'Pas de motif fourni';
+			return `<p class="text-sm text-slate-700">${reason}</p>`;
 		}
 		if (column.key === 'justificationStatus') {
-			// Les retards affichent N/A au lieu du statut
 			if (record.type === 'Retard') {
 				return `<p class="text-slate-400 text-xs">N/A</p>`;
 			}
@@ -146,27 +168,22 @@
 			</span>`;
 		}
 		if (column.key === 'actions') {
-			// Les retards n'ont pas de bouton d'action
 			if (record.type === 'Retard') {
 				return `<div class="flex justify-end"></div>`;
 			}
 			
-			// Pour les absences:
 			const hasJustif = record.hasJustification === true;
 			const isJustified = record.isJustified === true;
 			
 			if (hasJustif) {
-				// Il y a un justificatif → montrer l'œil
 				return `<div class="flex justify-end">
 					<button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700" aria-label="Voir le justificatif" data-action-type="view" data-action-id="${record.id}">
 						<i class="fa-solid fa-eye"></i>
 					</button>
 				</div>`;
 			} else if (isJustified) {
-				// C'est justifié mais sans justificatif → pas de bouton
 				return `<div class="flex justify-end"></div>`;
 			} else {
-				// Pas justifié → montrer le + pour ajouter
 				return `<div class="flex justify-end">
 					<button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700" aria-label="Ajouter un justificatif" data-action-type="add" data-action-id="${record.id}">
 						<i class="fa-solid fa-plus"></i>
@@ -252,7 +269,7 @@
 							cat: 'declare',
 							absenceId: record.id,
 							startDate: dateStr,
-							startTime: '09:00'
+							startTime: dateObj.toTimeString().slice(0, 5)
 						});
 						console.log('Navigating to:', `/student?${params.toString()}`);
 						window.location.href = `/student?${params.toString()}`;
@@ -307,7 +324,6 @@
 						on:click={() => {
 							activeTypeFilter = filter.value;
 							currentPage = 1;
-							// Forcer le status à 'all' si on sélectionne Retard
 							if (filter.value === 'Retard') {
 								selectedStatus = 'all';
 								selectedStatusOption = statusOptions[0];

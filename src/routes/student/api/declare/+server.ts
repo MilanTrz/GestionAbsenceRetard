@@ -24,10 +24,10 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		const studentId = studentRows[0].ID;
-		const groupId = studentRows[0].ID_GROUPE;
 
 		// Parse form data
 		const startAt = formData.get('startAt') as string;
+		const endAt = (formData.get('endAt') as string) || startAt;
 		const motif = formData.get('motif') as string;
 		const description = formData.get('description') as string;
 		const attachment = formData.get('attachment') as File;
@@ -37,29 +37,15 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json({ error: 'startAt and motif are required' }, { status: 400 });
 		}
 
-		// Parse the ISO date to get YYYY-MM-DD format
-		const startDate = new Date(startAt).toISOString().split('T')[0];
-
-		// Find seance for this student's group on this date
-		const [seanceRows] = await pool.query<RowDataPacket[]>(
-			'SELECT ID FROM SEANCE WHERE ID_GROUPE = ? AND DATE_SEANCE = ? LIMIT 1',
-			[groupId, startDate]
-		);
-
-		if (seanceRows.length === 0) {
-			return json({ error: 'No seance found for this date' }, { status: 400 });
-		}
-
-		const seanceId = seanceRows[0].ID;
 		const currentDate = new Date().toISOString().split('T')[0];
 
 		const justifiee = 0;
 
 		// Insert absence record
 		const [insertResult] = await pool.query<ResultSetHeader>(
-			`INSERT INTO ABSENCE (ID_ETUDIANT, ID_SEANCE, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			[studentId, seanceId, justifiee, currentDate, studentIdParam, motif]
+			`INSERT INTO ABSENCE (ID_ETUDIANT, DEBUT_ABSENCE, FIN_ABSENCE, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			[studentId, startAt, endAt, justifiee, currentDate, studentIdParam, motif]
 		);
 
 		const absenceId = insertResult.insertId;
@@ -84,7 +70,8 @@ export const POST: RequestHandler = async ({ request }) => {
 				declared: {
 					id: absenceId,
 					type: 'Absence',
-					startDate,
+					startDate: startAt,
+					endDate: endAt,
 					motif,
 					status: 'En attente'
 				}

@@ -1,7 +1,13 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { AbsenceRecord } from '$lib/types/absences';
-import { validateRequired, toSqlDate, parsePagination, createPaginatedResponse, createErrorResponse } from '$lib/server/api-helpers';
+import {
+	validateRequired,
+	toSqlDate,
+	parsePagination,
+	createPaginatedResponse,
+	createErrorResponse
+} from '$lib/server/api-helpers';
 import { json } from '@sveltejs/kit';
 
 export const GET: RequestHandler = async ({ url }) => {
@@ -10,21 +16,22 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
-		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		// Get the actual student ID & group from ETUDIANT table using ID_UTILISATEUR
 		const studentQuery = `
-			SELECT ID
+			SELECT ID, ID_GROUPE
 			FROM ETUDIANT
 			WHERE ID_UTILISATEUR = ?
 			LIMIT 1
 		`;
 		const [studentRows] = await pool.query(studentQuery, [validation.value]);
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
-		
+
 		if (!student?.ID) {
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
-		
+
 		const actualStudentId = student.ID as number;
+		const studentGroupId = student.ID_GROUPE as number | null;
 
 		const typeFilter = url.searchParams.get('type');
 		const statusFilter = url.searchParams.get('status');
@@ -32,17 +39,10 @@ export const GET: RequestHandler = async ({ url }) => {
 		const endDate = toSqlDate(url.searchParams.get('endDate'));
 		const { page, limit, offset } = parsePagination(url);
 
-		// Build WHERE parts for ABSENCE query
+		// Build WHERE parts for ABSENCE query (now based on period, not seance)
 		const absenceWhereParts: string[] = ['a.ID_ETUDIANT = ?'];
 		const absenceWhereParams: (string | number)[] = [actualStudentId];
 
-		// Apply type filter for ABSENCE (exclude if filtering for Retard only)
-		if (typeFilter && typeFilter !== 'all' && typeFilter !== 'Absence') {
-			// If filtering for Retard only, we don't query ABSENCE at all
-			// This will be handled below
-		}
-
-		// Apply status filter
 		if (statusFilter && statusFilter !== 'all') {
 			if (statusFilter === 'without') {
 				absenceWhereParts.push('j.id IS NULL');
@@ -56,30 +56,22 @@ export const GET: RequestHandler = async ({ url }) => {
 			}
 		}
 
-		// Apply date range filter
+		// Period filter: keep absences that overlap the requested window
 		if (startDate) {
-			absenceWhereParts.push('DATE(s.DATE_SEANCE) >= ?');
+			absenceWhereParts.push('DATE(a.FIN_ABSENCE) >= ?');
 			absenceWhereParams.push(startDate);
 		}
 		if (endDate) {
-			absenceWhereParts.push('DATE(s.DATE_SEANCE) <= ?');
+			absenceWhereParts.push('DATE(a.DEBUT_ABSENCE) <= ?');
 			absenceWhereParams.push(endDate);
 		}
 
 		const absenceWhereClause = `WHERE ${absenceWhereParts.join(' AND ')}`;
-		const absenceFrom = `FROM ABSENCE a INNER JOIN SEANCE s ON a.ID_SEANCE = s.id INNER JOIN COURS c ON s.ID_COURS = c.id LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE`;
 
 		// Build WHERE parts for RETARD query
 		const retardWhereParts: string[] = ['r.ID_ETUDIANT = ?'];
 		const retardWhereParams: (string | number)[] = [actualStudentId];
 
-		// Apply type filter for RETARD (only if not filtering by Absence only)
-		if (typeFilter && typeFilter !== 'all' && typeFilter !== 'Retard') {
-			// If filtering for Absence only, we don't query RETARD at all
-			// This will be handled below
-		}
-
-		// Apply date range filter for RETARD
 		if (startDate) {
 			retardWhereParts.push('DATE(s.DATE_SEANCE) >= ?');
 			retardWhereParams.push(startDate);
@@ -98,18 +90,16 @@ export const GET: RequestHandler = async ({ url }) => {
 		let selectQuery: string;
 		let selectParams: (string | number)[];
 
-		// If statusFilter is set (not 'all'), only query ABSENCE, not RETARD
 		const onlyAbsences = statusFilter && statusFilter !== 'all';
 
 		if (typeFilter === 'Absence' || onlyAbsences) {
-			// Only query ABSENCE
-			countQuery = `SELECT COUNT(*) as total FROM (SELECT COUNT(*) as count ${absenceFrom} ${absenceWhereClause}) as counts`;
+			countQuery = `SELECT COUNT(*) as total FROM ABSENCE a LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE ${absenceWhereClause}`;
 			countParams = absenceWhereParams;
 			selectQuery = `
 				SELECT 
-					a.id, 
-					'Absence' as type, 
-					a.DATE_SAISIE as dateRecorded, 
+					a.id,
+					'Absence' as type,
+					a.DATE_SAISIE as dateRecorded,
 					a.MOTIF as reason,
 					a.JUSTIFIEE as isJustified,
 					CASE 
@@ -118,46 +108,41 @@ export const GET: RequestHandler = async ({ url }) => {
 						ELSE 'Injustifiée'
 					END as justificationStatus,
 					IF(j.ID IS NOT NULL, 1, 0) as hasJustification,
-					s.DATE_SEANCE as absenceDate, 
-					s.HEURE_DEBUT as heureDebut, 
-					s.HEURE_FIN as heureFin, 
-					c.INTITULE as courseName, 
-					c.CODE_COURS as courseCode 
-				${absenceFrom} 
+					a.DEBUT_ABSENCE as absenceDate,
+					a.FIN_ABSENCE as absenceEndDate
+				FROM ABSENCE a
+				LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 				${absenceWhereClause}
-				ORDER BY absenceDate DESC
+				ORDER BY a.DEBUT_ABSENCE DESC
 				LIMIT ?, ?
 			`;
 			selectParams = [...absenceWhereParams, offset, limit];
 		} else if (typeFilter === 'Retard') {
-			// Only query RETARD
-			countQuery = `SELECT COUNT(*) as total FROM (SELECT COUNT(*) as count ${retardFrom} ${retardWhereClause}) as counts`;
+			countQuery = `SELECT COUNT(*) as total ${retardFrom} ${retardWhereClause}`;
 			countParams = retardWhereParams;
 			selectQuery = `
 				SELECT 
-					r.id, 
-					'Retard' as type, 
-					r.DATE_SAISIE as dateRecorded, 
+					r.id,
+					'Retard' as type,
+					r.DATE_SAISIE as dateRecorded,
 					r.MOTIF as reason,
 					0 as isJustified,
-					'Injustifiée' as justificationStatus, 
+					'Injustifiée' as justificationStatus,
 					0 as hasJustification,
-					s.DATE_SEANCE as absenceDate, 
-					s.HEURE_DEBUT as heureDebut, 
-					s.HEURE_FIN as heureFin, 
-					c.INTITULE as courseName, 
-					c.CODE_COURS as courseCode 
-				${retardFrom} 
+					CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) as absenceDate,
+					null as absenceEndDate,
+					c.INTITULE as courseName,
+					c.CODE_COURS as courseCode
+				${retardFrom}
 				${retardWhereClause}
 				ORDER BY absenceDate DESC
 				LIMIT ?, ?
 			`;
 			selectParams = [...retardWhereParams, offset, limit];
 		} else {
-			// Query both ABSENCE and RETARD
 			countQuery = `
 				SELECT SUM(count) as total FROM (
-					(SELECT COUNT(*) as count ${absenceFrom} ${absenceWhereClause})
+					(SELECT COUNT(*) as count FROM ABSENCE a LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE ${absenceWhereClause})
 					UNION ALL
 					(SELECT COUNT(*) as count ${retardFrom} ${retardWhereClause})
 				) as counts
@@ -165,9 +150,9 @@ export const GET: RequestHandler = async ({ url }) => {
 			countParams = [...absenceWhereParams, ...retardWhereParams];
 			selectQuery = `
 				(SELECT 
-					a.id, 
-					'Absence' as type, 
-					a.DATE_SAISIE as dateRecorded, 
+					a.id,
+					'Absence' as type,
+					a.DATE_SAISIE as dateRecorded,
 					a.MOTIF as reason,
 					a.JUSTIFIEE as isJustified,
 					CASE 
@@ -176,28 +161,27 @@ export const GET: RequestHandler = async ({ url }) => {
 						ELSE 'Injustifiée'
 					END as justificationStatus,
 					IF(j.ID IS NOT NULL, 1, 0) as hasJustification,
-					s.DATE_SEANCE as absenceDate, 
-					s.HEURE_DEBUT as heureDebut, 
-					s.HEURE_FIN as heureFin, 
-					c.INTITULE as courseName, 
-					c.CODE_COURS as courseCode 
-				${absenceFrom} 
+					a.DEBUT_ABSENCE as absenceDate,
+					a.FIN_ABSENCE as absenceEndDate,
+					null as courseName,
+					null as courseCode
+				FROM ABSENCE a
+				LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 				${absenceWhereClause})
 				UNION ALL
 				(SELECT 
-					r.id, 
-					'Retard' as type, 
-					r.DATE_SAISIE as dateRecorded, 
+					r.id,
+					'Retard' as type,
+					r.DATE_SAISIE as dateRecorded,
 					r.MOTIF as reason,
 					0 as isJustified,
-					'Injustifiée' as justificationStatus, 
+					'Injustifiée' as justificationStatus,
 					0 as hasJustification,
-					s.DATE_SEANCE as absenceDate, 
-					s.HEURE_DEBUT as heureDebut, 
-					s.HEURE_FIN as heureFin, 
-					c.INTITULE as courseName, 
-					c.CODE_COURS as courseCode 
-				${retardFrom} 
+				CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) as absenceDate,
+					null as absenceEndDate,
+					c.INTITULE as courseName,
+					c.CODE_COURS as courseCode
+				${retardFrom}
 				${retardWhereClause})
 				ORDER BY absenceDate DESC
 				LIMIT ?, ?
@@ -210,20 +194,75 @@ export const GET: RequestHandler = async ({ url }) => {
 		const count = countRows[0]?.total || 0;
 
 		const [rows] = await pool.query(selectQuery, selectParams);
-		const absences = (rows as unknown[]).map((row: unknown) => {
-			const r = row as Record<string, unknown>;
+		const mappedRows = rows as Record<string, unknown>[];
+
+		// Fetch impacted courses for the absences that appear in the page
+		const absenceIds = mappedRows.filter((r) => r.type === 'Absence').map((r) => r.id as number);
+		let courseByAbsence = new Map<
+			number,
+			Array<{
+				seanceId?: number;
+				courseName?: string;
+				courseCode?: string;
+				isEvaluation?: boolean;
+				startDateTime?: string;
+				endDateTime?: string;
+			}>
+		>();
+
+		if (absenceIds.length > 0 && studentGroupId) {
+			const courseQuery = `
+				SELECT 
+					a.id as absenceId,
+					s.id as seanceId,
+					c.INTITULE as courseName,
+					s.EST_EVALUATION as isEvaluation,
+					CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) as startDateTime,
+					CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) as endDateTime
+				FROM ABSENCE a
+				INNER JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+				INNER JOIN SEANCE s ON s.ID_GROUPE = e.ID_GROUPE
+				INNER JOIN COURS c ON c.id = s.ID_COURS
+				WHERE a.id IN (?)
+					AND STR_TO_DATE(CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN), '%Y-%m-%d %H:%i') > a.DEBUT_ABSENCE
+					AND STR_TO_DATE(CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT), '%Y-%m-%d %H:%i') < a.FIN_ABSENCE
+			`;
+
+			const [courseRows] = await pool.query(courseQuery, [absenceIds]);
+			const courses = courseRows as Record<string, unknown>[];
+
+			courseByAbsence = courses.reduce((acc, row) => {
+				const absenceId = row.absenceId as number;
+				const current = acc.get(absenceId) || [];
+				current.push({
+					seanceId: row.seanceId as number,
+					courseName: row.courseName as string | undefined,
+					isEvaluation: Boolean(row.isEvaluation),
+					startDateTime: row.startDateTime as string | undefined,
+					endDateTime: row.endDateTime as string | undefined
+				});
+				acc.set(absenceId, current);
+				return acc;
+			}, new Map<number, Array<{ seanceId?: number; courseName?: string; isEvaluation?: boolean; startDateTime?: string; endDateTime?: string }>>());
+		}
+
+		const absences = mappedRows.map((row: Record<string, unknown>) => {
+			const courses = row.type === 'Absence' ? courseByAbsence.get(row.id as number) || [] : [];
+			const firstCourse = courses[0];
 			return {
-				id: String(r.id),
-				type: r.type,
-				dateRecorded: r.dateRecorded,
-				reason: r.reason,
-				isJustified: r.isJustified === 1,
-				justificationStatus: r.justificationStatus,
-				hasJustification: r.hasJustification === 1,
-				absenceDate: r.absenceDate,
-				absenceEndDate: r.heureFin ? `${String(r.absenceDate)}T${(r.heureFin as string)}` : undefined,
-				courseName: r.courseName,
-				courseCode: r.courseCode
+				id: String(row.id),
+				type: row.type,
+				dateRecorded: row.dateRecorded,
+				reason: row.reason,
+				isJustified: row.isJustified === 1,
+				justificationStatus: row.justificationStatus,
+				hasJustification: row.hasJustification === 1,
+				absenceDate: row.absenceDate,
+				absenceEndDate: row.absenceEndDate,
+				courseName: row.type === 'Absence' ? firstCourse?.courseName : row.courseName,
+				courseCode: row.type === 'Absence' ? firstCourse?.courseCode : row.courseCode,
+				courses,
+				hasEvaluationImpact: courses.some((c) => c.isEvaluation === true)
 			};
 		}) as AbsenceRecord[];
 
