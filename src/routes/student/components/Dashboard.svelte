@@ -130,8 +130,10 @@
 	): string => {
 		const typedRow = row as DashboardAbsenceRow;
 		if (column.key === 'absenceDate') {
+			const endDate = typedRow.absenceEndDate || typedRow.absenceDate;
 			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
 				<p><span class="text-slate-500">Du</span> <span class="ml-2">${formatHistoryDate(typedRow.absenceDate)}</span></p>
+				<p><span class="text-slate-500">Au</span> <span class="ml-2">${formatHistoryDate(endDate)}</span></p>
 			</div>`;
 		}
 		if (column.key === 'type') {
@@ -140,7 +142,20 @@
 			</span>`;
 		}
 		if (column.key === 'courseName') {
-			return `<p class="text-sm font-semibold text-slate-900">${typedRow.courseName || '—'}</p>`;
+			const courses = typedRow.courses || [];
+			if (courses.length === 0 && !typedRow.courseName) {
+				return '<p class="text-slate-400 text-sm">Pas de cours</p>';
+			}
+			const visible = courses.length > 0 ? courses.slice(0, 2) : [{ courseName: typedRow.courseName }];
+			const extraCount = courses.length > visible.length ? courses.length - visible.length : 0;
+			const courseItems = visible
+				.map((course) => `<p class="text-sm font-semibold text-slate-900">${course.courseName || 'Cours'}</p>`)
+				.join('');
+			const extras = extraCount > 0 ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${extraCount}</span>` : '';
+			const evaluationBadge = typedRow.hasEvaluationImpact
+				? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>Eval</span>'
+				: '';
+			return `<div class="flex flex-wrap items-center gap-2">${courseItems}${extras}${evaluationBadge}</div>`;
 		}
 		if (column.key === 'justificationStatus') {
 			const statusClass = statusPills[typedRow.justificationStatus] || 'bg-slate-50 text-slate-600';
@@ -148,7 +163,7 @@
 				${typedRow.justificationStatus}
 			</span>`;
 		}
-		return `<span>${value ?? '—'}</span>`;
+		return `<span>${value ?? '-'}</span>`;
 	};
 </script>
 

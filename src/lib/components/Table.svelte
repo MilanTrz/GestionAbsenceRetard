@@ -99,10 +99,10 @@
 									{@html cellRenderer(row, column, cellValue, index)}
 								{:else if hasCellSlot}
 									<slot name="cell" {row} {column} {index} value={cellValue}>
-										<span>{cellValue ?? '—'}</span>
+										<span>{cellValue ?? '-'}</span>
 									</slot>
 								{:else}
-									<span>{cellValue ?? '—'}</span>
+									<span>{cellValue ?? '-'}</span>
 								{/if}
 							</td>
 						{/each}
