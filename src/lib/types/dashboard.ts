@@ -1,4 +1,4 @@
-import type { AbsenceType, ImpactedCourse, JustificationStatus } from './absences';
+import type { AbsenceStatus, AbsenceType, ImpactedCourse } from './absences';
 
 export type AlertBanner = {
 	type: 'warning' | 'info';
@@ -13,7 +13,7 @@ export type DashboardAbsenceRow = {
 	absenceEndDate?: string;
 	dateRecorded: string;
 	type: AbsenceType;
-	justificationStatus: JustificationStatus;
+	justificationStatus: AbsenceStatus;
 	courseName?: string;
 	courseCode?: string;
 	courses?: ImpactedCourse[];
