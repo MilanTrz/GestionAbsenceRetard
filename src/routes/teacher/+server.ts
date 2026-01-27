@@ -1,55 +1,63 @@
-// +page.server.ts
-import type { PageServerLoad } from './$types';
-import { pool } from '$lib/server/db';
+import pool from '$lib/server/db';
+import type { RequestHandler } from './$types';
 
-function semesterRange(now = new Date()) {
-	// Semestre 2: Jan -> Jun ; Semestre 1: Sep -> Dec (modèle classique)
-	const y = now.getFullYear();
-	const m = now.getMonth(); // 0=Jan
-	if (m <= 5) {
-		return { start: new Date(y, 0, 1), end: new Date(y, 5, 30, 23, 59, 59) };
-	}
-	return { start: new Date(y, 8, 1), end: new Date(y, 11, 31, 23, 59, 59) };
-}
+export const POST: RequestHandler = async ({ request }) => {
+	try {
+		const { classId } = await request.json();
 
-function monthRange(now = new Date()) {
-	const y = now.getFullYear();
-	const m = now.getMonth();
-	return {
-		start: new Date(y, m, 1),
-		end: new Date(y, m + 1, 0, 23, 59, 59)
-	};
-}
+		// 1) Récupérer les classes
+		const [rowsClasses] = await pool.query(`
+			SELECT ID, NOM, NUMERO_ANNEE, ANNEE_UNIVERSITAIRE
+			FROM GROUPE
+			ORDER BY ANNEE_UNIVERSITAIRE DESC, NUMERO_ANNEE ASC, NOM ASC
+		`);
 
-export const load: PageServerLoad = async () => {
-	const now = new Date();
-	const sem = semesterRange(now);
-	const mon = monthRange(now);
+		const classes = (rowsClasses as any[]).map((r) => ({
+			id: String(r.ID),
+			label: [r.NOM, r.NUMERO_ANNEE != null ? `A${r.NUMERO_ANNEE}` : '', r.ANNEE_UNIVERSITAIRE]
+				.filter(Boolean)
+				.join(' - ')
+		}));
 
-	const [[absRow]] = await pool.query<any[]>(
-		`
-		SELECT COUNT(*) AS totalAbsences
-		FROM ABSENCE a
-		JOIN SEANCE s ON s.ID = a.ID_SEANCE
-		WHERE s.DATE_SEANCE BETWEEN ? AND ?
-		`,
-		[sem.start, sem.end]
-	);
+		const effectiveClassId = classId || classes[0]?.id || '';
 
-	const [[lateRow]] = await pool.query<any[]>(
-		`
-		SELECT COUNT(*) AS totalRetards
-		FROM RETARD r
-		JOIN SEANCE s ON s.ID = r.ID_SEANCE
-		WHERE s.DATE_SEANCE BETWEEN ? AND ?
-		`,
-		[mon.start, mon.end]
-	);
+		// 2) Récupérer les absences pour la classe sélectionnée
+		let absentsStudents: any[] = [];
+		if (effectiveClassId) {
+			const [rowsAbsences] = await pool.query(
+				`
+				SELECT
+                CONCAT(u.PRENOM, ' ', u.NOM) AS name,
+                IF(a.JUSTIFIEE = b'1', 'Justifiee', 'Non justifiee') AS type,
+                DATE_FORMAT(a.DEBUT_ABSENCE, '%Y-%m-%d %H:%i') AS debut,
+                DATE_FORMAT(a.FIN_ABSENCE, '%Y-%m-%d %H:%i') AS fin,
+                a.MOTIF AS justification
+                FROM ABSENCE a
+                JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+                JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+                WHERE e.ID_GROUPE = ?
+                ORDER BY a.DEBUT_ABSENCE DESC;
 
-	return {
-		stats: {
-			totalAbsences: Number(absRow?.totalAbsences ?? 0),
-			totalRetards: Number(lateRow?.totalRetards ?? 0)
+				`,
+				[effectiveClassId]
+			);
+			absentsStudents = rowsAbsences as any[];
 		}
-	};
+
+		return new Response(
+			JSON.stringify({
+				classes,
+				selectedClassId: effectiveClassId,
+				stats: { totalAbsences: 0, totalLate: 0 },
+				absentsStudents,
+				individualStudent: null,
+				retakeDS: []
+			}),
+			{ status: 200 }
+		);
+	} catch (error) {
+		return new Response(JSON.stringify({ message: 'Erreur serveur', error: String(error) }), {
+			status: 500
+		});
+	}
 };
