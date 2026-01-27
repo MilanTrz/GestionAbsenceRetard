@@ -4,34 +4,10 @@
 
 	// Top cards data (mock values to match the design)
 	const topStats = [
-		{
-			label: 'Taux de présence',
-			value: '87%',
-			iconClass: 'fa-solid fa-check',
-			iconBg: 'bg-emerald-50 text-emerald-600',
-			iconRing: 'ring-emerald-100'
-		},
-		{
-			label: 'Absences totales',
-			value: '8',
-			iconClass: 'fa-solid fa-xmark',
-			iconBg: 'bg-rose-50 text-rose-600',
-			iconRing: 'ring-rose-100'
-		},
-		{
-			label: 'Retards ce mois',
-			value: '5',
-			iconClass: 'fa-solid fa-clock',
-			iconBg: 'bg-amber-50 text-amber-600',
-			iconRing: 'ring-amber-100'
-		},
-		{
-			label: 'Cours suivis',
-			value: '45',
-			iconClass: 'fa-solid fa-book',
-			iconBg: 'bg-indigo-50 text-indigo-600',
-			iconRing: 'ring-indigo-100'
-		}
+		{ label: 'Taux de présence', value: '87%', iconClass: 'fa-solid fa-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
+		{ label: 'Absences totales', value: '8', iconClass: 'fa-solid fa-xmark', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
+		{ label: 'Retards ce mois', value: '5', iconClass: 'fa-solid fa-clock', iconBg: 'bg-amber-50 text-amber-600', iconRing: 'ring-amber-100' },
+		{ label: 'Cours suivis', value: '45', iconClass: 'fa-solid fa-book', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' }
 	];
 
 	// Recent absences list
@@ -74,18 +50,8 @@
 	// Per-subject stats
 	type SubjectStat = { subject: string; percent: number; summary: string; iconBg: string };
 	const subjectStats: SubjectStat[] = [
-		{
-			subject: 'Mathématiques',
-			percent: 85,
-			summary: '3 absences',
-			iconBg: 'bg-blue-100 text-blue-600'
-		},
-		{
-			subject: 'Communication',
-			percent: 92,
-			summary: '1 absence',
-			iconBg: 'bg-purple-100 text-purple-600'
-		},
+		{ subject: 'Mathématiques', percent: 85, summary: '3 absences', iconBg: 'bg-blue-100 text-blue-600' },
+		{ subject: 'Communication', percent: 92, summary: '1 absence', iconBg: 'bg-purple-100 text-purple-600' },
 		{ subject: 'Anglais', percent: 88, summary: '2 retards', iconBg: 'bg-green-100 text-green-600' }
 	];
 </script>
@@ -101,13 +67,7 @@
 	<!-- Top cards -->
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		{#each topStats as stat}
-			<Card
-				label={stat.label}
-				value={stat.value}
-				iconClass={stat.iconClass}
-				iconBg={stat.iconBg}
-				iconRing={stat.iconRing}
-			/>
+			<Card label={stat.label} value={stat.value} iconClass={stat.iconClass} iconBg={stat.iconBg} iconRing={stat.iconRing} />
 		{/each}
 	</div>
 
@@ -120,9 +80,7 @@
 				<span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">2025</span>
 			</div>
 			<div class="px-6 py-6">
-				<div
-					class="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 text-slate-500"
-				>
+				<div class="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 text-slate-500">
 					<div class="text-center">
 						<i class="fa-solid fa-chart-area text-xl"></i>
 						<p class="mt-2 text-sm">Graphique des présences par mois</p>
@@ -138,9 +96,7 @@
 				<h2 class="text-sm font-semibold text-slate-700">Répartition par matière</h2>
 			</div>
 			<div class="px-6 py-6">
-				<div
-					class="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 text-slate-500"
-				>
+				<div class="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 text-slate-500">
 					<div class="text-center">
 						<i class="fa-solid fa-chart-pie text-xl"></i>
 						<p class="mt-2 text-sm">Graphique circulaire des absences</p>
@@ -161,9 +117,7 @@
 			<div class="px-6 py-4">
 				<div class="space-y-3">
 					{#each recentAbsences as r}
-						<div
-							class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4"
-						>
+						<div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
 							<div class="flex items-center gap-3">
 								<span class={`h-2 w-2 rounded-full ${r.dotClass}`}></span>
 								<div>
@@ -171,9 +125,7 @@
 									<p class="text-xs text-slate-500">{formatDateTime(r.start)}</p>
 								</div>
 							</div>
-							<span class={`rounded-full px-2 py-1 text-xs font-semibold ${r.infoClass}`}
-								>{r.info}</span
-							>
+							<span class={`rounded-full px-2 py-1 text-xs font-semibold ${r.infoClass}`}>{r.info}</span>
 						</div>
 					{/each}
 				</div>
@@ -211,3 +163,4 @@
 		</div>
 	</div>
 </section>
+
