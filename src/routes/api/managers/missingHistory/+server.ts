@@ -22,7 +22,7 @@ export async function POST({ request }: RequestEvent) {
             INNER JOIN GROUPE g ON g.ID = s.ID_GROUPE
             INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
             INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
-            LEFT JOIN ABSENCE a ON a.ID_SEANCE = s.ID AND a.ID_ETUDIANT = e.ID
+            LEFT JOIN ABSENCE a ON  a.ID_ETUDIANT = e.ID
         WHERE 
             af.NOM = ?  
         GROUP BY 
