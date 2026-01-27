@@ -55,6 +55,8 @@
 	},
 	"dependencies": {
 		"bcryptjs": "^3.0.3",
+		"chart.js": "^4.5.1",
+		"chartjs": "^0.3.24",
 		"env": "^0.0.2"
 	}
 }
