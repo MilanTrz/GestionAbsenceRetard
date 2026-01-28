@@ -11,7 +11,7 @@
 
 <div class="flex h-screen flex-col">
 	<Header />
-	<main class="flex-1 overflow-hidden">
+	<main class="flex-1">
 		<slot />
 	</main>
 </div>
