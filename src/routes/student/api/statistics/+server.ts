@@ -9,19 +9,39 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID, ID_GROUPE
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+
+		const actualStudentId = student.ID;
+		const studentGroupId = student.ID_GROUPE as number | null;
+
 		// Fetch presence/absence statistics
 		const statsQuery = `
 			SELECT 
 				COUNT(DISTINCT s.id) as totalSessions,
-				COUNT(DISTINCT a.id) as totalAbsences,
-				COUNT(DISTINCT s.id) - COUNT(DISTINCT a.id) as presentSessions,
-				ROUND(((COUNT(DISTINCT s.id) - COUNT(DISTINCT a.id)) / COUNT(DISTINCT s.id) * 100), 2) as attendanceRate
+				COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as totalAbsences,
+				COUNT(DISTINCT s.id) - COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as presentSessions,
+				ROUND(((COUNT(DISTINCT s.id) - COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END)) / NULLIF(COUNT(DISTINCT s.id), 0) * 100), 2) as attendanceRate
 			FROM SEANCE s
-			LEFT JOIN ABSENCE a ON s.id = a.ID_SEANCE AND a.ID_ETUDIANT = ?
-			WHERE s.DATE_SEANCE <= NOW()
+			INNER JOIN ETUDIANT e ON e.ID = ?
+			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= a.DEBUT_ABSENCE
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE)
+			WHERE s.DATE_SEANCE <= NOW() AND s.ID_GROUPE = e.ID_GROUPE
 		`;
 
-		const [statsResult] = await pool.query(statsQuery, [validation.value]);
+		const [statsResult] = await pool.query(statsQuery, [actualStudentId]);
 		const statsRow = (statsResult as unknown[])[0] as Record<string, unknown>;
 
 		const stats = {
@@ -35,28 +55,65 @@ export const GET: RequestHandler = async ({ url }) => {
 		const absencesQuery = `
 			SELECT 
 				a.id,
-				a.TYPE_ABSENCE as type,
-				s.DATE_SEANCE as absenceDate,
-				c.INTITULE as courseName,
-				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as status
+				'Absence' as type,
+				a.DEBUT_ABSENCE as absenceDate,
+				a.FIN_ABSENCE as absenceEndDate,
+				CASE 
+					WHEN a.JUSTIFIEE = 1 THEN 'Justifiée'
+					WHEN j.STATUT_VALIDATION = 'En attente' THEN 'En attente'
+					ELSE 'Injustifiée'
+				END as status
 			FROM ABSENCE a
-			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
-			INNER JOIN COURS c ON s.ID_COURS = c.id
 			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 			WHERE a.ID_ETUDIANT = ?
-			ORDER BY s.DATE_SEANCE DESC
+			ORDER BY a.DEBUT_ABSENCE DESC
 			LIMIT 3
 		`;
 
-		const [absenceRows] = await pool.query(absencesQuery, [validation.value]);
-		const recentAbsences = (absenceRows as unknown[]).map((row: unknown) => {
-			const r = row as Record<string, unknown>;
+		const [absenceRows] = await pool.query(absencesQuery, [actualStudentId]);
+		const absenceRecords = absenceRows as Record<string, unknown>[];
+
+		let courseByAbsence = new Map<number, Array<{ courseName?: string; courseCode?: string }>>();
+		if (absenceRecords.length > 0 && studentGroupId) {
+			const courseQuery = `
+				SELECT 
+					a.id as absenceId,
+					c.INTITULE as courseName,
+					c.CODE_COURS as courseCode
+				FROM ABSENCE a
+				INNER JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+				INNER JOIN SEANCE s ON s.ID_GROUPE = e.ID_GROUPE
+				INNER JOIN COURS c ON c.id = s.ID_COURS
+				WHERE a.id IN (?)
+					AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= a.DEBUT_ABSENCE
+					AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE)
+			`;
+			const [courseRows] = await pool.query(courseQuery, [
+				absenceRecords.map((r) => r.id as number)
+			]);
+			const courses = courseRows as Record<string, unknown>[];
+			courseByAbsence = courses.reduce((acc, row) => {
+				const absenceId = row.absenceId as number;
+				const current = acc.get(absenceId) || [];
+				current.push({
+					courseName: row.courseName as string | undefined,
+					courseCode: row.courseCode as string | undefined
+				});
+				acc.set(absenceId, current);
+				return acc;
+			}, new Map<number, Array<{ courseName?: string; courseCode?: string }>>());
+		}
+
+		const recentAbsences = absenceRecords.map((r) => {
+			const courses = courseByAbsence.get(r.id as number) || [];
+			const firstCourse = courses[0];
 			return {
 				id: r.id,
 				type: r.type,
 				absenceDate: r.absenceDate,
-				courseName: r.courseName,
-				status: r.status
+				status: r.status,
+				courseName: firstCourse?.courseName,
+				courseCode: firstCourse?.courseCode
 			};
 		});
 
@@ -65,17 +122,21 @@ export const GET: RequestHandler = async ({ url }) => {
 			SELECT 
 				c.INTITULE as courseName,
 				COUNT(DISTINCT s.id) as totalSessions,
-				COUNT(DISTINCT a.id) as absences,
-				ROUND((COUNT(DISTINCT s.id) - COUNT(DISTINCT a.id)) / COUNT(DISTINCT s.id) * 100, 2) as attendancePercent
+				COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as absences,
+				ROUND((COUNT(DISTINCT s.id) - COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END)) / NULLIF(COUNT(DISTINCT s.id), 0) * 100, 2) as attendancePercent
 			FROM SEANCE s
 			INNER JOIN COURS c ON s.ID_COURS = c.id
-			LEFT JOIN ABSENCE a ON s.id = a.ID_SEANCE AND a.ID_ETUDIANT = ?
+			INNER JOIN ETUDIANT e ON e.ID = ?
+			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= a.DEBUT_ABSENCE
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE)
+			WHERE s.ID_GROUPE = e.ID_GROUPE
 			GROUP BY c.id, c.INTITULE
 			ORDER BY c.INTITULE ASC
 			LIMIT 3
 		`;
 
-		const [subjectRows] = await pool.query(subjectStatsQuery, [validation.value]);
+		const [subjectRows] = await pool.query(subjectStatsQuery, [actualStudentId]);
 		const subjectStats = (subjectRows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			return {

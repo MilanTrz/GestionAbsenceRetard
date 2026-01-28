@@ -1,12 +1,10 @@
 <script lang="ts">
-	import DropDown from '../dropDown.svelte';
 	import { onMount } from 'svelte';
 	let groupList: string[] = [];
 	let selectedGroup: string = '';
 	let file: File | null = null;
 	let fileInputEl: HTMLInputElement | null = null;
-	let selectedSection: 'users' | 'absences' = 'users';
-	let exportFormat: 'pdf' | 'csv' = 'csv';
+	let selectedSection: 'users' | 'absences' | 'retards' = 'users';
 	let startDate: string = '';
 	let endDate: string = '';
 
@@ -21,8 +19,16 @@
 					file
 				})
 			});
-		} else {
+		} else if (selectedSection == 'absences') {
 			await fetch('/api/import/importAbsent', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					file
+				})
+			});
+		} else if (selectedSection == 'retards') {
+			await fetch('/api/import/importRetard', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -34,6 +40,21 @@
 
 	function openFileDialog() {
 		fileInputEl?.click();
+	}
+
+	async function downloadTemplate() {
+		const response = await fetch(`/api/export/template?type=${selectedSection}`);
+		if (response.ok) {
+			const blob = await response.blob();
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = `template_${selectedSection}.csv`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			window.URL.revokeObjectURL(url);
+		}
 	}
 
 	async function getAllGroup() {
@@ -53,18 +74,44 @@
 		getAllGroup();
 	});
 
-	function handleExport() {
+	async function handleExport() {
 		const group = selectedGroup || 'all';
-		const format = exportFormat || 'csv';
-		console.log(`Export ${format.toUpperCase()}: ${startDate} to ${endDate}, group: ${group}`);
+		await fetch('/api/export/exportUser', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				group,
+				startDate,
+				endDate
+			})
+		});
+	}
+
+	async function handleExportGlobal() {
+		await fetch('/api/export/exportGlobal', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				startDate,
+				endDate
+			})
+		});
+	}
+
+	async function handleExportFormation() {
+		await fetch('/api/export/exportFormation', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				startDate,
+				endDate
+			})
+		});
 	}
 </script>
 
 <section class="p-6">
-	<h3 class="mb-6 flex items-center gap-2 text-xl font-semibold">
-		<span class="text-gray-600">☰</span>
-		Import / Export des Données
-	</h3>
+	<h3 class="mb-6 flex items-center gap-2 text-xl font-semibold">Import / Export des Données</h3>
 	<section class="grid grid-cols-2 gap-6">
 		<div class="flex w-full flex-col rounded-lg border-2 border-gray-300 p-6">
 			<div class="mb-6 flex gap-3">
@@ -77,8 +124,7 @@
 					disabled={selectedSection === 'users'}
 					class="flex flex-1 items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700 disabled:bg-gray-700"
 				>
-					<span>👤</span>
-					<span class="text-sm">Import de données</span>
+					<span class="text-sm">Import utilisateurs</span>
 				</button>
 				<button
 					type="button"
@@ -89,16 +135,26 @@
 					disabled={selectedSection === 'absences'}
 					class="flex-1 rounded bg-gray-500 px-4 py-3 text-sm text-white hover:bg-gray-600 disabled:bg-gray-600"
 				>
-					Choisir le formation
+					Import absences
+				</button>
+				<button
+					type="button"
+					on:click={() => {
+						selectedSection = 'retards';
+						file = null;
+					}}
+					disabled={selectedSection === 'retards'}
+					class="flex-1 rounded bg-gray-500 px-4 py-3 text-sm text-white hover:bg-gray-600 disabled:bg-gray-600"
+				>
+					Import retards
 				</button>
 			</div>
 
 			{#if selectedSection === 'users'}
 				<div
-					class="mb-6 flex flex-grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-16 text-center"
+					class="mb-6 flex grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-16 text-center"
 				>
 					<div class="flex flex-col items-center gap-3">
-						<div class="mb-2 text-5xl text-gray-400">☁</div>
 						<p class="mb-3 text-sm text-gray-600">Glissez vos fichiers<br />ici ou</p>
 						<input
 							type="file"
@@ -113,15 +169,21 @@
 							class="rounded bg-gray-600 px-8 py-2 text-white hover:bg-gray-700"
 						>
 							Parcourir
+						</button>
+						<button
+							type="button"
+							on:click={downloadTemplate}
+							class="rounded bg-blue-600 px-8 py-2 text-white hover:bg-blue-700"
+						>
+							Télécharger modèle CSV
 						</button>
 					</div>
 				</div>
 			{:else}
 				<div
-					class="mb-6 flex flex-grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-16 text-center"
+					class="mb-6 flex grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-16 text-center"
 				>
 					<div class="flex flex-col items-center gap-3">
-						<div class="mb-2 text-5xl text-gray-400">☁</div>
 						<p class="mb-3 text-sm text-gray-600">Glissez vos fichiers<br />ici ou</p>
 						<input
 							type="file"
@@ -137,32 +199,21 @@
 						>
 							Parcourir
 						</button>
+						<button
+							type="button"
+							on:click={downloadTemplate}
+							class="rounded bg-blue-600 px-8 py-2 text-white hover:bg-blue-700"
+						>
+							Télécharger modèle CSV
+						</button>
 					</div>
 				</div>
 			{/if}
-
-			<div class="mt-auto grid grid-cols-1 gap-3">
-				<button
-					type="button"
-					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-2 text-sm text-white hover:bg-gray-700"
-				>
-					<span>👥</span>
-					<span>Utilisateurs</span>
-				</button>
-				<button
-					type="button"
-					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-2 text-sm text-white hover:bg-gray-700"
-				>
-					<span>📋</span>
-					<span>Absences</span>
-				</button>
-			</div>
 		</div>
 
 		<div class="flex w-full flex-col rounded-lg border-2 border-gray-300 p-6">
 			<div class="mb-6">
 				<p class="mb-4 flex items-center gap-2 font-medium text-gray-700">
-					<span>📤</span>
 					<span>Export de données</span>
 				</p>
 				<p class="mb-2 text-sm text-gray-600">Période d'export</p>
@@ -189,28 +240,27 @@
 				</div>
 			</div>
 
-			<div class="flex flex-grow flex-col space-y-3">
+			<div class="flex grow flex-col space-y-3">
 				<button
 					type="button"
+					on:click={handleExportGlobal}
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
 				>
-					<span>📄</span>
-					<span>Excel</span>
+					<span>Rapport Global</span>
 				</button>
 				<button
 					type="button"
+					on:click={handleExportFormation}
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
 				>
-					<span class="text-red-500">📕</span>
-					<span>PDF</span>
+					<span>Rapport par Formation</span>
 				</button>
 				<button
 					type="button"
 					on:click={handleExport}
 					class="flex w-full items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700"
 				>
-					<span>⬇</span>
-					<span>Exporter tout</span>
+					<span>Rapport Étudiants</span>
 				</button>
 			</div>
 		</div>

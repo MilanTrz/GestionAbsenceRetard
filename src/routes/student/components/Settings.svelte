@@ -437,7 +437,7 @@
 							</div>
 							<div class="space-y-2">
 								<p class="text-sm font-semibold text-slate-700">Relation</p>
-								<p class="text-sm text-slate-900">{currentContact.relation || '—'}</p>
+								<p class="text-sm text-slate-900">{currentContact.relation}</p>
 							</div>
 							<div class="space-y-2">
 								<p class="text-sm font-semibold text-slate-700">Téléphone</p>
@@ -445,7 +445,7 @@
 							</div>
 							<div class="space-y-2">
 								<p class="text-sm font-semibold text-slate-700">Email</p>
-								<p class="text-sm text-slate-900">{currentContact.email || '—'}</p>
+								<p class="text-sm text-slate-900">{currentContact.email}</p>
 							</div>
 
 							<!-- Navigation and actions -->

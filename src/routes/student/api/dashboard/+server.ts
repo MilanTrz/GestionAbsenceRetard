@@ -10,19 +10,36 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID, ID_GROUPE
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+
+		const actualStudentId = student.ID;
+		const studentGroupId = student.ID_GROUPE as number | null;
+
 		// Fetch statistics: total absences, justified, unjustified
 		const statsQuery = `
 			SELECT 
-				COUNT(DISTINCT a.id) as totalAbsences,
-				COALESCE(SUM(CASE WHEN j.id IS NULL THEN 1 ELSE 0 END), 0) as unjustified,
-				COALESCE(SUM(CASE WHEN j.STATUT_VALIDATION = 'Approuvée' THEN 1 ELSE 0 END), 0) as justified,
+				COUNT(*) as totalAbsences,
+				COALESCE(SUM(CASE WHEN a.JUSTIFIEE = 0 THEN 1 ELSE 0 END), 0) as unjustified,
+				COALESCE(SUM(CASE WHEN a.JUSTIFIEE = 1 THEN 1 ELSE 0 END), 0) as justified,
 				COALESCE(SUM(CASE WHEN j.STATUT_VALIDATION = 'En attente' THEN 1 ELSE 0 END), 0) as pending
 			FROM ABSENCE a
 			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 			WHERE a.ID_ETUDIANT = ?
 		`;
 
-		const [statsResult] = await pool.query(statsQuery, [validation.value]);
+		const [statsResult] = await pool.query(statsQuery, [actualStudentId]);
 		const statsRows = statsResult as {
 			totalAbsences: number;
 			unjustified: number;
@@ -35,66 +52,123 @@ export const GET: RequestHandler = async ({ url }) => {
 		const historyQuery = `
 			SELECT 
 				a.id,
-				a.TYPE_ABSENCE as type,
+				'Absence' as type,
 				a.DATE_SAISIE as dateRecorded,
-				COALESCE(j.STATUT_VALIDATION, 'Sans justification') as justificationStatus,
-				s.DATE_SEANCE as absenceDate,
-				s.HEURE_DEBUT as heureDebut,
-				s.HEURE_FIN as heureFin,
-				c.INTITULE as courseName,
-				c.CODE_COURS as courseCode
+				CASE 
+					WHEN a.JUSTIFIEE = 1 THEN 'Justifiée'
+					WHEN j.STATUT_VALIDATION = 'En attente' THEN 'En attente'
+					ELSE 'Injustifiée'
+				END as justificationStatus,
+				a.DEBUT_ABSENCE as absenceDate,
+				a.FIN_ABSENCE as absenceEndDate
 			FROM ABSENCE a
-			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
-			INNER JOIN COURS c ON s.ID_COURS = c.id
 			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 			WHERE a.ID_ETUDIANT = ?
-			ORDER BY s.DATE_SEANCE DESC
+			ORDER BY a.DEBUT_ABSENCE DESC
 			LIMIT 5
 		`;
 
-		const [historyRows] = await pool.query(historyQuery, [validation.value]);
+		const [historyRows] = await pool.query(historyQuery, [actualStudentId]);
 
 		// Fetch alerts: unjustified absences
 		const alertsQuery = `
 			SELECT 
 				a.id,
-				a.TYPE_ABSENCE as type,
-				s.DATE_SEANCE as absenceDate,
-				s.HEURE_DEBUT as heureDebut,
-				s.HEURE_FIN as heureFin,
-				c.INTITULE as courseName,
+				'Absence' as type,
+				a.DEBUT_ABSENCE as absenceDate,
+				a.FIN_ABSENCE as absenceEndDate,
 				a.MOTIF as reason
 			FROM ABSENCE a
-			INNER JOIN SEANCE s ON a.ID_SEANCE = s.id
-			INNER JOIN COURS c ON s.ID_COURS = c.id
-			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
-			WHERE a.ID_ETUDIANT = ? AND j.id IS NULL
-			ORDER BY s.DATE_SEANCE DESC
+			WHERE a.ID_ETUDIANT = ? AND a.JUSTIFIEE = 0
+			ORDER BY a.DEBUT_ABSENCE DESC
 			LIMIT 3
 		`;
 
-		const [alertRows] = await pool.query(alertsQuery, [validation.value]);
+		const [alertRows] = await pool.query(alertsQuery, [actualStudentId]);
+
+		const historyRecords = historyRows as Record<string, unknown>[];
+		const alertRecords = alertRows as Record<string, unknown>[];
+		const allAbsenceIds = [
+			...historyRecords.map((r) => r.id as number),
+			...alertRecords.map((r) => r.id as number)
+		];
+
+		let courseByAbsence = new Map<
+			number,
+			Array<{
+				seanceId?: number;
+				courseName?: string;
+				courseCode?: string;
+				isEvaluation?: boolean;
+				startDateTime?: string;
+				endDateTime?: string;
+			}>
+		>();
+
+		if (allAbsenceIds.length > 0 && studentGroupId) {
+			const courseQuery = `
+				SELECT 
+					a.id as absenceId,
+					s.id as seanceId,
+					c.INTITULE as courseName,
+					s.EST_EVALUATION as isEvaluation,
+					CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) as startDateTime,
+					CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) as endDateTime
+				FROM ABSENCE a
+				INNER JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+				INNER JOIN SEANCE s ON s.ID_GROUPE = e.ID_GROUPE
+				INNER JOIN COURS c ON c.id = s.ID_COURS
+				WHERE a.id IN (?)
+					AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) > a.DEBUT_ABSENCE
+					AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) < a.FIN_ABSENCE
+			`;
+			const [courseRows] = await pool.query(courseQuery, [allAbsenceIds]);
+			const courses = courseRows as Record<string, unknown>[];
+			courseByAbsence = courses.reduce((acc, row) => {
+				const absenceId = row.absenceId as number;
+				const current = acc.get(absenceId) || [];
+				current.push({
+					seanceId: row.seanceId as number,
+					courseName: row.courseName as string | undefined,
+					isEvaluation: Boolean(row.isEvaluation),
+					startDateTime: row.startDateTime as string | undefined,
+					endDateTime: row.endDateTime as string | undefined
+				});
+				acc.set(absenceId, current);
+				return acc;
+			}, new Map<number, Array<{ seanceId?: number; courseName?: string; isEvaluation?: boolean; startDateTime?: string; endDateTime?: string }>>());
+		}
 
 		// Format response
-		const absenceHistory = (historyRows as unknown[]).map((row: unknown) => {
-			const r = row as Record<string, unknown>;
+		const absenceHistory = historyRecords.map((row) => {
+			const courses = courseByAbsence.get(row.id as number) || [];
+			const firstCourse = courses[0];
 			return {
-				id: r.id,
-				type: r.type,
-				dateRecorded: r.dateRecorded,
-				justificationStatus: r.justificationStatus,
-				absenceDate: r.absenceDate,
-				courseName: r.courseName,
-				courseCode: r.courseCode
+				id: row.id,
+				type: row.type,
+				dateRecorded: row.dateRecorded,
+				justificationStatus: row.justificationStatus,
+				absenceDate: row.absenceDate,
+				absenceEndDate: row.absenceEndDate,
+				courseName: firstCourse?.courseName,
+				courseCode: firstCourse?.courseCode,
+				courses,
+				hasEvaluationImpact: courses.some((c) => c.isEvaluation === true)
 			};
 		}) as DashboardAbsenceRow[];
 
-		const alerts = (alertRows as unknown[]).map((row: unknown) => {
-			const r = row as Record<string, unknown>;
+		const alerts = alertRecords.map((row) => {
+			const courses = courseByAbsence.get(row.id as number) || [];
+			const firstCourse = courses[0];
+			const courseLabel =
+				firstCourse?.courseName || (courses.length > 1 ? `${courses.length} cours` : 'Cours');
+			const formattedDate = row.absenceDate
+				? new Date(row.absenceDate as string).toLocaleDateString('fr-FR')
+				: '';
 			return {
-				id: r.id,
-				type: r.type,
-				message: `${r.type} - ${r.courseName} du ${new Date(r.absenceDate as string).toLocaleDateString('fr-FR')}`
+				id: row.id,
+				type: row.type,
+				message: `${row.type} - ${courseLabel} du ${formattedDate}`
 			};
 		});
 

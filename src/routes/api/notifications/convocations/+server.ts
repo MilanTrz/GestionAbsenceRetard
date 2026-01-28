@@ -9,7 +9,7 @@ export async function POST({ request }: RequestEvent) {
 			`SELECT ID FROM ETUDIANT WHERE ID_UTILISATEUR = ?`,
 			[userId]
 		);
-		
+
 		if (!studentRows || studentRows.length === 0) {
 			return new Response(JSON.stringify({ message: 'Étudiant non trouvé' }), { status: 404 });
 		}

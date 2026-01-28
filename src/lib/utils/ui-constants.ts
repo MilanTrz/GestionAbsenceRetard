@@ -3,11 +3,11 @@
  */
 export const statusPills: Record<string, string> = {
 	'En attente': 'bg-amber-50 text-amber-700',
-	'Justifiée': 'bg-emerald-50 text-emerald-600',
-	'Injustifiée': 'bg-rose-50 text-rose-600',
+	Justifiée: 'bg-emerald-50 text-emerald-600',
+	Injustifiée: 'bg-rose-50 text-rose-600',
 	'Sans justification': 'bg-rose-50 text-rose-600',
-	'Approuvée': 'bg-emerald-50 text-emerald-600',
-	'Rejetée': 'bg-rose-100 text-rose-700'
+	Approuvée: 'bg-emerald-50 text-emerald-600',
+	Rejetée: 'bg-rose-100 text-rose-700'
 };
 
 /**
@@ -15,7 +15,7 @@ export const statusPills: Record<string, string> = {
  */
 export const typePills: Record<string, string> = {
 	Absence: 'bg-rose-50 text-rose-600',
-	Retard: 'bg-sky-50 text-sky-700'
+	Retard: 'bg-amber-50 text-amber-700'
 };
 
 /**

@@ -9,8 +9,9 @@
 	<title>Gestion Absences / Retards</title>
 </svelte:head>
 
-<Header />
-
-<main>
-	<slot />
-</main>
+<div class="flex h-screen flex-col">
+	<Header />
+	<main class="flex-1 overflow-hidden">
+		<slot />
+	</main>
+</div>

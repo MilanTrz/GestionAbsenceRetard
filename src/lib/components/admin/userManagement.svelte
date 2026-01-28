@@ -9,6 +9,7 @@
 	let totalManager = 0;
 	let isModal = false;
 	let isModalAffectUser = false;
+	let isModalUpdateUser = false;
 
 	let userName = '';
 	let userLastName = '';
@@ -19,10 +20,20 @@
 
 	let tabUser: User[];
 	let tabFormations: Formation[] = [];
+	let currentPage: number = 1;
+	const itemsPerPage: number = 3;
+
+	$: totalPages = Math.ceil((tabUser?.length ?? 0) / itemsPerPage);
+	$: paginatedUsers = (tabUser ?? []).slice(
+		(currentPage - 1) * itemsPerPage,
+		currentPage * itemsPerPage
+	);
+	let userUpdate: User;
 
 	function handleClose() {
 		isModal = false;
 		isModalAffectUser = false;
+		isModalUpdateUser = false;
 	}
 
 	function addUser() {
@@ -46,13 +57,17 @@
 			univEmail: userEmail,
 			role: userRole
 		};
-		await fetch('/api/users', {
+		const response = await fetch('/api/users', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				data: user
 			})
 		});
+		if (response.ok) {
+			await getAllUser();
+			await getStatsUserCount();
+		}
 	}
 	async function getAllUser() {
 		const response = await fetch('/api/users', {
@@ -61,7 +76,6 @@
 		});
 		const result = await response.json();
 		tabUser = result.userTab;
-		console.log(tabUser);
 	}
 	async function getStatsUserCount() {
 		const response = await fetch('/api/statistics/users', {
@@ -81,6 +95,50 @@
 		});
 		const result = await response.json();
 		tabFormations = result.formations;
+	}
+	async function handleDeleteUser(userId: number) {
+		const url = `/api/users?userId=${encodeURIComponent(userId)}`;
+		const response = await fetch(url, {
+			method: 'DELETE',
+			headers: { 'Content-Type': 'application/json' }
+		});
+		if (response.ok) {
+			await getAllUser();
+			await getStatsUserCount();
+		}
+	}
+	async function handleUpdateUser(
+		userId: number,
+		name: string,
+		lastName: string,
+		phone: string,
+		univEmail: string,
+		role: string
+	) {
+		userUpdate = {
+			id: userId,
+			name: name,
+			lastName: lastName,
+			phone: phone,
+			univEmail: univEmail,
+			password: '',
+			role: role
+		};
+		isModalUpdateUser = true;
+	}
+	async function handleSaveUpdateUser() {
+		const response = await fetch('/api/users', {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				data: userUpdate
+			})
+		});
+		if (response.ok) {
+			await getAllUser();
+			await getStatsUserCount();
+		}
+		isModalUpdateUser = false;
 	}
 	onMount(() => {
 		getAllUser();
@@ -111,7 +169,7 @@
 	</div>
 
 	<div class="mb-5 space-y-3">
-		{#each tabUser as user}
+		{#each paginatedUsers as user}
 			<div class="flex items-center justify-between py-2">
 				<div class="flex items-center gap-3">
 					<div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200">
@@ -128,9 +186,66 @@
 						<p class="text-xs text-gray-500">{user.role}</p>
 					</div>
 				</div>
+				<div class="flex gap-2">
+					<button
+						on:click={() =>
+							handleUpdateUser(
+								user.id,
+								user.name,
+								user.lastName,
+								user.phone,
+								user.univEmail,
+								user.role
+							)}
+						class="text-green-500 hover:text-green-700"
+						aria-label="Modifier l'utilisateur"
+					>
+						<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+							/>
+						</svg>
+					</button>
+					<button
+						on:click={() => handleDeleteUser(user.id)}
+						class="text-red-500 hover:text-red-700"
+						aria-label="Supprimer l'utilisateur"
+					>
+						<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M6 18L18 6M6 6l12 12"
+							/>
+						</svg>
+					</button>
+				</div>
 			</div>
 		{/each}
 	</div>
+	{#if totalPages > 1}
+		<div class="mt-3 flex items-center justify-center gap-2">
+			<button
+				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
+				disabled={currentPage === 1}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				← Précédent
+			</button>
+			<span class="text-sm text-gray-600">Page {currentPage} sur {totalPages}</span>
+			<button
+				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+				disabled={currentPage === totalPages}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				Suivant →
+			</button>
+		</div>
+	{/if}
 	<div class="grid grid-cols-3 gap-4 border-t border-gray-100 pt-4">
 		<div class="text-center">
 			<p class="text-2xl font-bold text-gray-900">{totalUser}</p>
@@ -213,6 +328,51 @@
 					type="text"
 					bind:value={userRole}
 					placeholder="etudiant"
+					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+				/>
+			</div>
+		</div>
+	</Modal>
+	<Modal
+		openModal={isModalUpdateUser}
+		onClose={handleClose}
+		onSave={handleSaveUpdateUser}
+		title="Mettre à jour un utilisateur"
+	>
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-1.5">
+				<label for="name" class="text-sm font-medium text-gray-700">Prénom de l'utilisateur</label>
+				<input
+					id="name"
+					type="text"
+					bind:value={userUpdate.name}
+					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+				/>
+			</div>
+			<div class="flex flex-col gap-1.5">
+				<label for="lastName" class="text-sm font-medium text-gray-700">Nom de l'utilisateur</label>
+				<input
+					id="lastName"
+					type="text"
+					bind:value={userUpdate.lastName}
+					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+				/>
+			</div>
+			<div class="flex flex-col gap-1.5">
+				<label for="email" class="text-sm font-medium text-gray-700">Email de l'utilisateur</label>
+				<input
+					id="email"
+					type="email"
+					bind:value={userUpdate.univEmail}
+					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+				/>
+			</div>
+			<div class="flex flex-col gap-1.5">
+				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
+				<input
+					id="role"
+					type="text"
+					bind:value={userUpdate.role}
 					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 				/>
 			</div>

@@ -38,7 +38,7 @@ export async function POST({ request }: RequestEvent) {
 		CROSS JOIN SEANCE s
 		INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID AND s.ID_GROUPE = g.ID
 		INNER JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
-		LEFT JOIN ABSENCE abs ON abs.ID_ETUDIANT = e.ID AND abs.ID_SEANCE = s.ID
+		LEFT JOIN ABSENCE abs ON abs.ID_ETUDIANT = e.ID 
 		WHERE af.NOM = ?
             `,
 			[promotionName]

@@ -2,19 +2,50 @@
 	import type { Formation } from '$lib/models/Formation';
 	import { onMount } from 'svelte';
 	import Modal from '../modal.svelte';
-	let userId: number;
+	import type { User } from '$lib/models/User';
+	import DropDown from '../dropDown.svelte';
+	import type { Group } from '$lib/models/Group';
 	let userIdGroup: number;
 	let isApprentice: boolean = false;
 	let isModalAffectUser = false;
 	let tabFormations: Formation[] = [];
+	let currentPage: number = 1;
+	const itemsPerPage: number = 1;
+	let tabStudent: User[] = [];
+	let selectedStuddent: string = '';
+	let groupes: Group[] = [];
+	let userGroup: string = '';
+
+	$: totalPages = Math.ceil(tabFormations.length / itemsPerPage);
+	$: paginatedFormations = tabFormations.slice(
+		(currentPage - 1) * itemsPerPage,
+		currentPage * itemsPerPage
+	);
 	function affectStudent() {
 		isModalAffectUser = true;
 	}
 	function handleClose() {
 		isModalAffectUser = false;
 	}
+
+	function getStudentIdFromSelection(selection: string): number | null {
+		if (!selection) return null;
+		const id = selection.split(' - ')[0];
+		return parseInt(id);
+	}
+	function getGroupIdFromSelection(selection: string): number | null {
+		if (!selection) return null;
+		const id = selection.split(' - ')[0];
+		return parseInt(id);
+	}
 	async function handleSaveAffectStudent() {
 		const isApprenticeShip = isApprentice ? 1 : 0;
+		const userId: number | null = getStudentIdFromSelection(selectedStuddent);
+		const userIdGroup: number | null = getGroupIdFromSelection(userGroup);
+		if (!userId) {
+			console.error('Aucun étudiant sélectionné');
+			return;
+		}
 		await fetch('/api/students/affect', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -32,11 +63,28 @@
 			headers: { 'Content-Type': 'application/json' }
 		});
 		const result = await response.json();
-		console.log(result);
 		tabFormations = result.formations;
 	}
+	async function getAllUser() {
+		const response = await fetch('/api/users', {
+			method: 'GET',
+			headers: { 'Content-Type': 'application/json', 'X-Action': 'getAllStudents' }
+		});
+		const result = await response.json();
+		tabStudent = result.userTab;
+	}
+	async function getAllGroups() {
+		const response = await fetch('/api/groups', {
+			method: 'GET',
+			headers: { 'Content-Type': 'application/json', 'X-Action': 'getAllGroups' }
+		});
+		const result = await response.json();
+		groupes = result.groups;
+	}
 	onMount(() => {
+		getAllUser();
 		getStudentFormation();
+		getAllGroups();
 	});
 </script>
 
@@ -53,7 +101,7 @@
 		>
 	</div>
 	<div>
-		{#each tabFormations as formation}
+		{#each paginatedFormations as formation}
 			<div class="mb-4 rounded-lg border border-gray-200 bg-white p-4">
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-base font-semibold text-gray-900">{formation.nom}</h3>
@@ -75,6 +123,28 @@
 			</div>
 		{/each}
 	</div>
+
+	{#if totalPages > 1}
+		<div class="mt-6 flex items-center justify-center gap-2">
+			<button
+				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
+				disabled={currentPage === 1}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				← Précédent
+			</button>
+			<span class="text-sm text-gray-600">
+				Page {currentPage} sur {totalPages}
+			</span>
+			<button
+				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+				disabled={currentPage === totalPages}
+				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+			>
+				Suivant →
+			</button>
+		</div>
+	{/if}
 	<Modal
 		openModal={isModalAffectUser}
 		onClose={handleClose}
@@ -86,14 +156,18 @@
 				<label for="iduser" class="text-sm font-medium text-gray-700"
 					>Identifiant de l'étudiant</label
 				>
-				<input
-					id="iduser"
-					type="text"
-					bind:value={userId}
-					placeholder="1******"
-					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+
+				<DropDown
+					options={tabStudent.map(
+						(student) => `${student.id} - ${student.name} ${student.lastName}`
+					)}
+					placeholder="Choisir un étudiant"
+					bind:selectedOption={selectedStuddent}
 				/>
 			</div>
+		</div>
+		<!---
+		
 			<div class="flex flex-col gap-1.5">
 				<label for="idgroup" class="text-sm font-medium text-gray-700">Identifiant du groupe</label>
 				<input
@@ -104,16 +178,20 @@
 					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 				/>
 			</div>
-			<div class="flex flex-col gap-1.5">
-				<label for="isApprenticeShip" class="text-sm font-medium text-gray-700">Apprentissage</label
-				>
-				<input
-					id="isApprenticeShip"
-					type="checkbox"
-					bind:checked={isApprentice}
-					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
-				/>
-			</div>
+			-->
+		<DropDown
+			options={groupes.map((group) => `${group.id} - ${group.nom}`)}
+			placeholder="Choisir un groupe"
+			bind:selectedOption={userGroup}
+		/>
+		<div class="flex flex-col gap-1.5">
+			<label for="isApprenticeShip" class="text-sm font-medium text-gray-700">Apprentissage</label>
+			<input
+				id="isApprenticeShip"
+				type="checkbox"
+				bind:checked={isApprentice}
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
 		</div>
 	</Modal>
 </section>

@@ -1,0 +1,25 @@
+ID,Prenom,Nom,Groupe,Formation,NbConvocation,NbAbsence,NbRetard,TauxAssiduite
+12537184,Killian,Duboucher,M2A,Master Informatique,0,2,3,98.00
+124598389,Marc,four,L1A,Licence Informatique,0,3,3,99.50
+124598394,Lucas,Petit,L1A,Licence Informatique,0,2,3,99.67
+124598395,Emma,Roux,L1B,Licence Informatique,0,2,3,99.67
+124598396,Hugo,Moreau,L1B,Licence Informatique,0,2,3,99.67
+124598397,Léa,Simon,L2A,Licence Informatique,0,1,3,99.83
+124598398,Thomas,Laurent,L2A,Licence Informatique,0,1,3,99.83
+124598399,Chloé,Lefebvre,L2B,Licence Informatique,0,1,3,99.83
+124598400,Antoine,Lefevre,L2B,Licence Informatique,0,1,3,99.83
+124598401,Camille,Morel,L3A,Licence Informatique,0,1,3,99.83
+124598402,Maxime,Petit,L3A,Licence Informatique,0,1,3,99.83
+124598403,Clara,Dupuis,L3B,Licence Informatique,0,1,0,99.83
+124598404,Julien,Martin,L3B,Licence Informatique,0,1,0,99.83
+124598405,Alice,Laurent,M1A,Master Informatique,0,2,3,99.00
+124598406,Nicolas,Simon,M1A,Master Informatique,1,2,3,99.00
+124598407,Laura,Roux,M1B,Master Informatique,0,2,3,99.00
+124598408,Damien,Dubois,M1B,Master Informatique,0,2,3,99.00
+124598409,Pauline,Bernard,M2A,Master Informatique,1,2,3,98.00
+124598422,Elodie,Faure,M2B,Master Informatique,0,2,3,98.00
+124598423,Benjamin,Carre,M2B,Master Informatique,0,2,3,98.00
+124598424,Marine,Blanc,M1A,Master Informatique,0,1,3,99.50
+124598425,Julien,Renaud,M1A,Master Informatique,1,1,3,99.50
+124598426,Cecile,Noel,M1B,Master Informatique,0,1,3,99.50
+124598427,Marc,Lemoine,M1B,Master Informatique,0,1,3,99.50

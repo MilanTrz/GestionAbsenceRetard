@@ -109,20 +109,6 @@
 		await Promise.all([fetchSemesters(), fetchDashboardData()]);
 	});
 
-	const typePills: Record<DashboardAbsenceRow['type'], string> = {
-		Absence: 'bg-rose-50 text-rose-600',
-		Retard: 'bg-amber-50 text-amber-700'
-	};
-
-	const statusPills: Record<string, string> = {
-		'En attente': 'bg-amber-50 text-amber-700',
-		Justifiée: 'bg-emerald-50 text-emerald-600',
-		Injustifiée: 'bg-rose-50 text-rose-600',
-		Approuvée: 'bg-emerald-50 text-emerald-600',
-		Rejetée: 'bg-rose-100 text-rose-700',
-		'Sans justification': 'bg-rose-50 text-rose-600'
-	};
-
 	const absencesColumns = [
 		{ key: 'absenceDate', label: 'Période' },
 		{ key: 'type', label: 'Type', align: 'left' },
@@ -139,8 +125,10 @@
 	): string => {
 		const typedRow = row as DashboardAbsenceRow;
 		if (column.key === 'absenceDate') {
+			const endDate = typedRow.absenceEndDate || typedRow.absenceDate;
 			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
 				<p><span class="text-slate-500">Du</span> <span class="ml-2">${formatHistoryDate(typedRow.absenceDate)}</span></p>
+				<p><span class="text-slate-500">Au</span> <span class="ml-2">${formatHistoryDate(endDate)}</span></p>
 			</div>`;
 		}
 		if (column.key === 'type') {
@@ -149,7 +137,20 @@
 			</span>`;
 		}
 		if (column.key === 'courseName') {
-			return `<p class="text-sm font-semibold text-slate-900">${typedRow.courseName || '—'}</p>`;
+			const courses = typedRow.courses || [];
+			if (courses.length === 0 && !typedRow.courseName) {
+				return '<p class="text-slate-400 text-sm">Pas de cours</p>';
+			}
+			const visible = courses.length > 0 ? courses.slice(0, 2) : [{ courseName: typedRow.courseName }];
+			const extraCount = courses.length > visible.length ? courses.length - visible.length : 0;
+			const courseItems = visible
+				.map((course) => `<p class="text-sm font-semibold text-slate-900">${course.courseName || 'Cours'}</p>`)
+				.join('');
+			const extras = extraCount > 0 ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${extraCount}</span>` : '';
+			const evaluationBadge = typedRow.hasEvaluationImpact
+				? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>Eval</span>'
+				: '';
+			return `<div class="flex flex-wrap items-center gap-2">${courseItems}${extras}${evaluationBadge}</div>`;
 		}
 		if (column.key === 'justificationStatus') {
 			const statusClass = statusPills[typedRow.justificationStatus] || 'bg-slate-50 text-slate-600';
@@ -157,7 +158,7 @@
 				${typedRow.justificationStatus}
 			</span>`;
 		}
-		return `<span>${value ?? '—'}</span>`;
+		return `<span>${value ?? '-'}</span>`;
 	};
 </script>
 
@@ -273,76 +274,40 @@
 					<h2 class="text-lg font-semibold text-slate-900">Historique des absences</h2>
 					<p class="text-sm text-slate-500">Suivez vos absences, retards et justificatifs.</p>
 				</div>
-				<div class="relative">
-					<button
-						type="button"
-						class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
-						aria-haspopup="listbox"
-						aria-expanded={isSemesterMenuOpen}
-						on:click|stopPropagation={() => (isSemesterMenuOpen = !isSemesterMenuOpen)}
-					>
-						{selectedSemester}
-						<svg
-							class={`h-4 w-4 transition-transform ${isSemesterMenuOpen ? 'rotate-180' : ''}`}
-							viewBox="0 0 20 20"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					{#if isSemesterMenuOpen}
-						<div
-							class="absolute right-0 z-10 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg"
-						>
-							{#each semesterOptions as option}
-								<button
-									type="button"
-									class={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-medium ${
-										option === selectedSemester
-											? 'bg-slate-100 text-slate-900'
-											: 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-									}`}
-									on:click|stopPropagation={() => {
-										selectedSemester = option;
-										isSemesterMenuOpen = false;
-									}}
-								>
-									{option}
-									{#if option === selectedSemester}
-										<svg
-											viewBox="0 0 20 20"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											class="h-4 w-4 text-slate-900"
-										>
-											<path d="m6 10 2 2 6-6" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
-									{/if}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+				{#if !noFormationMessage}
+					<SelectButton
+						options={semesterOptions}
+						selected={selectedSemester}
+						placeholder="Sélectionner un semestre"
+						onSelect={(option) => {
+							selectedSemester = semesterOptions.find(s => s.id === option.id) || null;
+						}}
+					/>
+				{/if}
 			</div>
-			{#if isLoading}
-				<div class="px-6 py-12 text-center">
-					<p class="text-slate-500">Chargement...</p>
+			{#if noFormationMessage}
+				<div class="px-6 py-4">
+					<div class="rounded-full border border-amber-200 bg-amber-50 px-5 py-2 text-sm font-medium text-amber-700">
+						{noFormationMessage}
+					</div>
 				</div>
-			{:else if error}
-				<div class="px-6 py-12 text-center">
-					<p class="text-red-600">Erreur : {error}</p>
-				</div>
-			{:else}
-				<Table
-					columns={absencesColumns}
-					rows={absencesHistory}
-					caption="Historique des absences"
-					{cellRenderer}
-				/>
 			{/if}
+			{#if isLoading}
+			<div class="px-6 py-12 text-center">
+				<p class="text-slate-500">Chargement...</p>
+			</div>
+		{:else if error}
+			<div class="px-6 py-12 text-center">
+				<p class="text-red-600">Erreur : {error}</p>
+			</div>
+		{:else}
+			<Table 
+				columns={absencesColumns} 
+				rows={absencesHistory} 
+				caption="Historique des absences"
+				cellRenderer={cellRenderer}
+			/>
+		{/if}
 		</div>
 	</div>
 

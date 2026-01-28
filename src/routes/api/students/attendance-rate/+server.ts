@@ -9,25 +9,45 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
-		// Récupérer le groupe
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+
+		if (!student?.ID) {
+			return json({
+				attendanceRate: 0,
+				attendanceRateFormatted: '0%',
+				totalSessions: 0,
+				totalAbsences: 0,
+				presentSessions: 0
+			});
+		}
+
+		const actualStudentId = student.ID as number;
+
+		// Récupérer le groupe et calculer les statistiques en fonction des nouvelles périodes d'absence
 		const statsQuery = `
 			SELECT 
-				g.ID as groupId,
-				(SELECT COUNT(DISTINCT s.id) 
-				 FROM SEANCE s 
-				 WHERE s.ID_GROUPE = g.ID) as totalSessions,
-				(SELECT COUNT(DISTINCT a.ID_SEANCE) 
-				 FROM ABSENCE a 
-				 WHERE a.ID_ETUDIANT = e.ID AND a.TYPE_ABSENCE = 'Absence') as totalAbsences
-			FROM ETUDIANT e
-			INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID
-			WHERE e.ID = ?
+				COUNT(DISTINCT s.id) as totalSessions,
+				COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as missedSessions
+			FROM SEANCE s
+			INNER JOIN ETUDIANT e ON e.ID = ?
+			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= a.DEBUT_ABSENCE
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE)
+			WHERE s.ID_GROUPE = e.ID_GROUPE
 		`;
 
-		const [result] = await pool.query(statsQuery, [validation.value]);
-		const rows = result as Array<{groupId: number; totalSessions: number; totalAbsences: number}>;
-		
-		if (!rows || rows.length === 0 || !rows[0].groupId) {
+		const [result] = await pool.query(statsQuery, [actualStudentId]);
+		const rows = result as Array<{ totalSessions: number; missedSessions: number }>;
+
+		if (!rows || rows.length === 0) {
 			return json({
 				attendanceRate: 0,
 				attendanceRateFormatted: '0%',
@@ -38,7 +58,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		}
 
 		const totalSessions = rows[0].totalSessions || 0;
-		const totalAbsences = rows[0].totalAbsences || 0;
+		const totalAbsences = rows[0].missedSessions || 0;
 
 		// Calculer le taux de présence
 		let attendanceRate = 0;

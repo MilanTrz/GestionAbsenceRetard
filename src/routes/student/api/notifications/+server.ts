@@ -9,6 +9,22 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
+		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
+		const studentQuery = `
+			SELECT ID
+			FROM ETUDIANT
+			WHERE ID_UTILISATEUR = ?
+			LIMIT 1
+		`;
+		const [studentRows] = await pool.query(studentQuery, [validation.value]);
+		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
+		
+		if (!student?.ID) {
+			return json({ error: 'Student record not found' }, { status: 404 });
+		}
+		
+		const actualStudentId = student.ID;
+
 		// Fetch recent notifications for the student (last 10)
 		const notificationsQuery = `
 			SELECT 
@@ -26,7 +42,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 10
 		`;
 
-		const [rows] = await pool.execute(notificationsQuery, [validation.value]);
+		const [rows] = await pool.execute(notificationsQuery, [actualStudentId]);
 
 		// Format response
 		const notifications = (rows as unknown[]).map((row: unknown) => {
