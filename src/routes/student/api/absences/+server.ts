@@ -224,8 +224,8 @@ export const GET: RequestHandler = async ({ url }) => {
 				INNER JOIN SEANCE s ON s.ID_GROUPE = e.ID_GROUPE
 				INNER JOIN COURS c ON c.id = s.ID_COURS
 				WHERE a.id IN (?)
-					AND STR_TO_DATE(CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN), '%Y-%m-%d %H:%i') > a.DEBUT_ABSENCE
-					AND STR_TO_DATE(CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT), '%Y-%m-%d %H:%i') < a.FIN_ABSENCE
+					AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) > a.DEBUT_ABSENCE
+					AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) < a.FIN_ABSENCE
 			`;
 
 			const [courseRows] = await pool.query(courseQuery, [absenceIds]);
