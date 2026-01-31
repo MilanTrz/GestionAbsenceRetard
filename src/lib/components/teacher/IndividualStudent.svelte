@@ -10,7 +10,6 @@
     absences: []
   };
 
-  // Contexte pour filtrer la recherche dans le bon groupe/cours/seance
   export let selectedClass: string = '';
   export let selectedCourse: string = '';
   export let selectedSeance: string = '';
@@ -69,9 +68,7 @@
 
 <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
   <div class="relative rounded-md border border-slate-200 bg-white p-3 shadow-sm">
-    <label class="mb-1 block text-xs font-medium text-slate-600">
-      Rechercher un étudiant
-    </label>
+    <label class="mb-1 block text-xs font-medium text-slate-600">Rechercher un étudiant</label>
 
     <input
       type="text"
@@ -84,7 +81,9 @@
     />
 
     {#if searchOpen && searchResults.length > 0}
-      <div class="absolute left-3 right-3 top-[72px] z-10 max-h-60 overflow-auto rounded-md border border-slate-200 bg-white shadow-sm">
+      <div
+        class="absolute left-3 right-3 top-[72px] z-10 max-h-60 overflow-auto rounded-md border border-slate-200 bg-white shadow-sm"
+      >
         {#each searchResults as r (`${r.idEtudiant}-${r.idUtilisateur}`)}
           <button
             type="button"
@@ -92,9 +91,7 @@
             on:click={() => selectFromSearch(r)}
           >
             <div class="font-medium text-slate-900">{r.name}</div>
-            <div class="text-xs text-slate-500">
-              idUtilisateur: {r.idUtilisateur}
-            </div>
+            <div class="text-xs text-slate-500">idUtilisateur: {r.idUtilisateur}</div>
           </button>
         {/each}
       </div>
@@ -109,17 +106,13 @@
     {/if}
   </div>
 
-  <h2 class="text-lg font-semibold">
-    {student.name || 'Aucun étudiant sélectionné'}
-  </h2>
+  <h2 class="text-lg font-semibold">{student.name || 'Aucun étudiant sélectionné'}</h2>
 
   <p class="text-sm text-slate-600">
-ID utilisateur : {student.userId || '-'} — Classe : {student.classe || '-'}
+    ID utilisateur : {student.userId || '-'} — Classe : {student.classe || '-'}
   </p>
 
-  <p class="text-sm text-slate-600">
-    Email: {student.email || '-'}
-  </p>
+  <p class="text-sm text-slate-600">Email: {student.email || '-'}</p>
 
   <ul class="mt-2 flex gap-6 text-sm">
     <li>Absences totales: {student.stats?.totalAbsences ?? 0}</li>
@@ -139,8 +132,10 @@ ID utilisateur : {student.userId || '-'} — Classe : {student.classe || '-'}
           <th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Statut</th>
           <th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Justification</th>
           <th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Action</th>
+          <th class="px-4 py-2 text-left text-sm font-medium text-slate-500">DS</th>
         </tr>
       </thead>
+
       <tbody class="divide-y divide-slate-200 bg-white">
         {#each student.absences as a}
           <tr>
@@ -150,6 +145,9 @@ ID utilisateur : {student.userId || '-'} — Classe : {student.classe || '-'}
             <td class="px-4 py-2 text-sm">{a.statut}</td>
             <td class="px-4 py-2 text-sm">{a.justification}</td>
             <td class="px-4 py-2 text-sm">{a.action}</td>
+            <td class="px-4 py-2 text-sm">
+              <input type="checkbox" checked={Number(a.ds) === 1} disabled />
+            </td>
           </tr>
         {/each}
       </tbody>

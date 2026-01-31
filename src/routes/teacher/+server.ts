@@ -38,7 +38,7 @@ export const POST: RequestHandler = async ({ request }) => {
     const requestedCourseId = body?.courseId ? String(body.courseId) : '';
     const requestedSeanceId = body?.seanceId ? String(body.seanceId) : '';
 
-	const search = body?.search ? String(body.search).trim() : '';
+    const search = body?.search ? String(body.search).trim() : '';
 
     // Classes
     const [rowsClasses] = await pool.query(`
@@ -145,7 +145,7 @@ export const POST: RequestHandler = async ({ request }) => {
           COALESCE(a.MOTIF, '') AS justification
         FROM ABSENCE a
         JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
-        JOIN UTILISATEUR u ON u.ID = e.ID_UTILISATEUR
+        JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
         ${joinSeance}
         WHERE e.ID_GROUPE = ?
         ${whereExtra}
@@ -163,25 +163,24 @@ export const POST: RequestHandler = async ({ request }) => {
 
     if (studentId) {
       const [profile] = await pool.query(
-  `
-  SELECT
-    e.ID AS id,
-    e.ID_UTILISATEUR AS userId,
-    CONCAT(u.PRENOM, ' ', u.NOM) AS name,
-    u.EMAIL_UNIVERSITAIRE AS email,
-    g.NOM AS classe,
-    COUNT(a.ID) AS totalAbsences,
-    SUM(a.JUSTIFIEE = b'0') AS unjustifiedAbsences
-  FROM ETUDIANT e
-  JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
-  JOIN GROUPE g ON g.ID = e.ID_GROUPE
-  LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
-  WHERE e.ID = ?
-  GROUP BY e.ID, e.ID_UTILISATEUR, u.PRENOM, u.NOM, u.EMAIL_UNIVERSITAIRE, g.NOM
-  `,
-  [studentId]
-);
-
+        `
+        SELECT
+          e.ID AS id,
+          e.ID_UTILISATEUR AS userId,
+          CONCAT(u.PRENOM, ' ', u.NOM) AS name,
+          u.EMAIL_UNIVERSITAIRE AS email,
+          g.NOM AS classe,
+          COUNT(a.ID) AS totalAbsences,
+          SUM(a.JUSTIFIEE = b'0') AS unjustifiedAbsences
+        FROM ETUDIANT e
+        JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+        JOIN GROUPE g ON g.ID = e.ID_GROUPE
+        LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
+        WHERE e.ID = ?
+        GROUP BY e.ID, e.ID_UTILISATEUR, u.PRENOM, u.NOM, u.EMAIL_UNIVERSITAIRE, g.NOM
+        `,
+        [studentId]
+      );
 
       const p = (profile as any[])?.[0];
 
@@ -189,24 +188,36 @@ export const POST: RequestHandler = async ({ request }) => {
         const [history] = await pool.query(
           `
           SELECT
-    DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
-    COALESCE(GROUP_CONCAT(DISTINCT c.INTITULE ORDER BY c.INTITULE SEPARATOR ', '), '-') AS cours,
-    'ABSENCE' AS type,
-    IF(a.JUSTIFIEE = b'1', 'Justifiee', 'Non justifiee') AS statut,
-    COALESCE(a.MOTIF, '') AS justification,
-    '' AS action
-  FROM ABSENCE a
-  JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
-  LEFT JOIN SEANCE s
-    ON s.ID_GROUPE = e.ID_GROUPE
-    AND COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) < TIMESTAMP(s.DATE_SEANCE, s.HEURE_FIN)
-    AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)
-  LEFT JOIN COURS c ON c.ID = s.ID_COURS
-  WHERE a.ID_ETUDIANT = ?
-  GROUP BY a.ID
-  ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
+            DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
+            COALESCE(
+              GROUP_CONCAT(DISTINCT c.INTITULE ORDER BY c.INTITULE SEPARATOR ', '),
+              '-'
+            ) AS cours,
+            'ABSENCE' AS type,
+            IF(a.JUSTIFIEE = b'1', 'Justifiee', 'Non justifiee') AS statut,
+            COALESCE(a.MOTIF, '') AS justification,
+            CASE
+              WHEN SUM(CASE WHEN s.EST_EVALUATION = 1 THEN 1 ELSE 0 END) > 0 THEN 1
+              ELSE 0
+            END AS ds
+          FROM ABSENCE a
+          JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+          LEFT JOIN SEANCE s
+            ON s.ID_GROUPE = e.ID_GROUPE
+            AND COALESCE(a.DEBUT_ABSENCE, a.FIN_ABSENCE) IS NOT NULL
+            AND COALESCE(a.DEBUT_ABSENCE, a.FIN_ABSENCE) < TIMESTAMP(s.DATE_SEANCE, s.HEURE_FIN)
+            AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)
+          LEFT JOIN COURS c ON c.ID = s.ID_COURS
+          WHERE a.ID_ETUDIANT = ?
+          GROUP BY a.ID
+          ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
           `,
           [studentId]
+        );
+
+        const dsToCatchUp = (history as any[]).reduce(
+          (acc, row) => acc + (Number(row.ds) === 1 ? 1 : 0),
+          0
         );
 
         individualStudent = {
@@ -218,7 +229,7 @@ export const POST: RequestHandler = async ({ request }) => {
           stats: {
             totalAbsences: Number(p.totalAbsences),
             unjustifiedAbsences: Number(p.unjustifiedAbsences),
-            dsToCatchUp: 0
+            dsToCatchUp
           },
           absences: history
         };
@@ -228,6 +239,10 @@ export const POST: RequestHandler = async ({ request }) => {
     // Next seance + next absents
     let nextSeance: any = null;
     let nextAbsentsStudents: any[] = [];
+
+    // DS lists
+    let dsAbsentsStudents: any[] = [];
+    let dsNextAbsentsStudents: any[] = [];
 
     if (effectiveClassId && requestedSeanceId) {
       const [rowsSelected] = await pool.query(
@@ -283,43 +298,90 @@ export const POST: RequestHandler = async ({ request }) => {
       }
     }
 
-let studentSearchResults: any[] = [];
+    // DS sur la séance sélectionnée (si evaluation)
+    if (requestedSeanceId) {
+      const [rowsSeanceEval] = await pool.query(
+        `SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
+        [requestedSeanceId]
+      );
 
-if (search.length >= 1) {
-  const like = `%${search}%`;
+      const isEval = (rowsSeanceEval as any[])?.[0]?.EST_EVALUATION === 1;
+      dsAbsentsStudents = isEval ? absentsStudents : [];
+    }
 
-  const [rows] = await pool.query(
-    `
-    SELECT
-      e.ID AS idEtudiant,
-      e.ID_UTILISATEUR AS idUtilisateur,
-      CONCAT(u.PRENOM, ' ', u.NOM) AS name,
-      g.NOM AS groupe
-    FROM ETUDIANT e
-    JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
-    LEFT JOIN GROUPE g ON g.ID = e.ID_GROUPE
-    WHERE
-      u.PRENOM LIKE ?
-      OR u.NOM LIKE ?
-      OR CONCAT(u.PRENOM, ' ', u.NOM) LIKE ?
-      OR CAST(e.ID AS CHAR) LIKE ?
-      OR CAST(u.ID AS CHAR) LIKE ?
-      OR CAST(e.ID_UTILISATEUR AS CHAR) LIKE ?
-    ORDER BY u.NOM ASC, u.PRENOM ASC
-    LIMIT 10
-    `,
-    [like, like, like, like, like, like]
-  );
+    // DS sur la prochaine séance (si evaluation)
+    if (nextSeance?.id) {
+      const [rowsNextEval] = await pool.query(
+        `SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
+        [String(nextSeance.id)]
+      );
 
-  studentSearchResults = (rows as any[]).map((r) => ({
-    idEtudiant: String(r.idEtudiant),
-    idUtilisateur: String(r.idUtilisateur),
-    name: r.name,
-    groupe: r.groupe ?? ''
-  }));
-}
+      const isNextEval = (rowsNextEval as any[])?.[0]?.EST_EVALUATION === 1;
+      dsNextAbsentsStudents = isNextEval ? nextAbsentsStudents : [];
+    }
 
-  
+    // Search (sur toute la base)
+    let studentSearchResults: any[] = [];
+
+    if (search.length >= 1) {
+      const like = `%${search}%`;
+
+      const [rows] = await pool.query(
+        `
+        SELECT
+          e.ID AS idEtudiant,
+          e.ID_UTILISATEUR AS idUtilisateur,
+          CONCAT(u.PRENOM, ' ', u.NOM) AS name,
+          g.NOM AS groupe
+        FROM ETUDIANT e
+        JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+        LEFT JOIN GROUPE g ON g.ID = e.ID_GROUPE
+        WHERE
+          u.PRENOM LIKE ?
+          OR u.NOM LIKE ?
+          OR CONCAT(u.PRENOM, ' ', u.NOM) LIKE ?
+          OR CAST(e.ID AS CHAR) LIKE ?
+          OR CAST(u.ID AS CHAR) LIKE ?
+          OR CAST(e.ID_UTILISATEUR AS CHAR) LIKE ?
+        ORDER BY u.NOM ASC, u.PRENOM ASC
+        LIMIT 10
+        `,
+        [like, like, like, like, like, like]
+      );
+
+      studentSearchResults = (rows as any[]).map((r) => ({
+        idEtudiant: String(r.idEtudiant),
+        idUtilisateur: String(r.idUtilisateur),
+        name: r.name,
+        groupe: r.groupe ?? ''
+      }));
+    }
+	// 🔥 DS GLOBAL — tous les étudiants absents à un DS (toutes classes)
+let dsGlobalAbsentsStudents: any[] = [];
+
+const [rowsDsGlobal] = await pool.query(
+  `
+  SELECT DISTINCT
+    a.ID AS idAbsence,
+    e.ID AS idEtudiant,
+    e.ID_UTILISATEUR AS userId,
+    CONCAT(u.PRENOM, ' ', u.NOM) AS name,
+    DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
+    IF(a.JUSTIFIEE = b'1', 'Justifiee', 'Non justifiee') AS type,
+    COALESCE(a.MOTIF, '') AS justification
+  FROM ABSENCE a
+  JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+  JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+  JOIN SEANCE s
+    ON s.ID_GROUPE = e.ID_GROUPE
+    AND s.EST_EVALUATION = 1
+    AND COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) < TIMESTAMP(s.DATE_SEANCE, s.HEURE_FIN)
+    AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)
+  ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
+  `
+);
+
+dsGlobalAbsentsStudents = rowsDsGlobal as any[];
 
 
     return new Response(
@@ -334,11 +396,16 @@ if (search.length >= 1) {
         selectedSeanceId: requestedSeanceId ? String(requestedSeanceId) : '',
 
         absentsStudents,
-        individualStudent,
-
         nextSeance,
         nextAbsentsStudents,
-		studentSearchResults,
+
+        dsAbsentsStudents,
+        dsNextAbsentsStudents,
+
+        individualStudent,
+
+        studentSearchResults,
+		dsGlobalAbsentsStudents,
 
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }

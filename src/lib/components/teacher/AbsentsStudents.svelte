@@ -4,60 +4,37 @@
   export let absentsStudent: any[] = [];
   export let selectedStudentId: string = '';
 
-  const dispatch = createEventDispatcher<{ selectStudent: any }>();
+  const dispatch = createEventDispatcher();
 
-  function selectStudent(row: any) {
-    dispatch('selectStudent', row);
-  }
-
-  function rowKey(s: any) {
-    const id = s?.idEtudiant ?? s?.id ?? '';
-    const date = s?.date ?? '';
-    return `${id}-${date}`;
-  }
-
-  function studentIdOf(s: any) {
-    return String(s?.idEtudiant ?? s?.id ?? '');
+  function pick(s: any) {
+    dispatch('selectStudent', s);
   }
 </script>
 
-<table class="w-full border-collapse text-sm">
-  <thead>
-    <tr class="border-b bg-slate-50 text-left text-slate-700">
-      <th class="px-2 py-1 font-medium">Nom</th>
-      <th class="px-2 py-1 font-medium">Date</th>
-      <th class="px-2 py-1 font-medium">Justification</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    {#if !absentsStudent || absentsStudent.length === 0}
+{#if !absentsStudent || absentsStudent.length === 0}
+  <div class="text-sm text-slate-500">Aucun absent.</div>
+{:else}
+  <table class="min-w-full divide-y divide-slate-200">
+    <thead class="bg-slate-50">
       <tr>
-        <td colspan="3" class="px-2 py-3 text-center text-slate-500">
-          Aucune absence pour cette classe
-        </td>
+        <th class="px-3 py-2 text-left text-sm">Nom</th>
+        <th class="px-3 py-2 text-left text-sm">Date</th>
+        <th class="px-3 py-2 text-left text-sm">Justification</th>
       </tr>
-    {:else}
-      {#each absentsStudent as s (rowKey(s))}
+    </thead>
+
+    <tbody class="divide-y bg-white">
+      {#each absentsStudent as s (s.idAbsence ?? `${s.idEtudiant}-${s.date}`)}
         <tr
-          class:selected={studentIdOf(s) === String(selectedStudentId)}
-          class="cursor-pointer border-b hover:bg-slate-50"
-          on:click={() => selectStudent(s)}
+          class="cursor-pointer hover:bg-slate-50"
+          class:bg-slate-100={String(s.idEtudiant) === String(selectedStudentId)}
+          on:click={() => pick(s)}
         >
-          <td class="px-2 py-1">{s.name}</td>
-          <td class="px-2 py-1 whitespace-nowrap">{s.date}</td>
-          <td class="px-2 py-1 truncate">
-            {s.justification && String(s.justification).trim() ? s.justification : '-'}
-          </td>
+          <td class="px-3 py-2 text-sm">{s.name}</td>
+          <td class="px-3 py-2 text-sm">{s.date}</td>
+          <td class="px-3 py-2 text-sm">{s.justification || '-'}</td>
         </tr>
       {/each}
-    {/if}
-  </tbody>
-</table>
-
-<style>
-  .selected {
-    background-color: #eef2ff;
-    font-weight: 600;
-  }
-</style>
+    </tbody>
+  </table>
+{/if}
