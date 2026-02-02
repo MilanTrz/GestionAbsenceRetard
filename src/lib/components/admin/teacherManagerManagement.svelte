@@ -4,7 +4,9 @@
 	import Modal from '../modal.svelte';
 	let teachers: Teacher[];
 	let isModalAffectManager: boolean = false;
+	let isModalAffectTeacher: boolean = false;
 	let teacherId: number;
+	let teacherDomain: string = '';
 	let nameClass: string = '';
 	let formationId: number;
 	let yearLevel: number;
@@ -20,8 +22,12 @@
 	function designTeachManager() {
 		isModalAffectManager = true;
 	}
+	function designTeacher() {
+		isModalAffectTeacher = true;
+	}
 	function handleClose() {
 		isModalAffectManager = false;
+		isModalAffectTeacher = false;
 	}
 	async function handleSaveAffectManger() {
 		await fetch('/api/managers/affect-formation', {
@@ -35,6 +41,17 @@
 			})
 		});
 		isModalAffectManager = false;
+	}
+	async function handleSaveAffectTeacher() {
+		await fetch('/api/teachers/affect', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				teacherId: teacherId,
+				domain: teacherDomain
+			})
+		});
+		isModalAffectTeacher = false;
 	}
 
 	async function getAllTeacher() {
@@ -63,7 +80,12 @@
 		<button
 			on:click={designTeachManager}
 			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
-			>+ Désigner</button
+			>+ DésignerResponsable</button
+		>
+		<button
+			on:click={designTeacher}
+			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+			>+ DésignerEnseignant</button
 		>
 	</div>
 	<div class="divide-y divide-gray-100">
@@ -155,6 +177,39 @@
 				type="number"
 				bind:value={formationId}
 				placeholder="*"
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
+		</div>
+	</div>
+</Modal>
+<Modal
+	openModal={isModalAffectTeacher}
+	onClose={handleClose}
+	onSave={handleSaveAffectTeacher}
+	title="Affecter un enseignant"
+>
+	<div class="flex flex-col gap-4">
+		<div class="flex flex-col gap-1.5">
+			<label for="iduser" class="text-sm font-medium text-gray-700"
+				>Identifiant de l'enseignant</label
+			>
+			<input
+				id="iduser"
+				type="text"
+				bind:value={teacherId}
+				placeholder="1******"
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<label for="iduser" class="text-sm font-medium text-gray-700"
+				>Domaine de l'enseignant</label
+			>
+			<input
+				id="iduser"
+				type="text"
+				bind:value={teacherDomain}
+				placeholder="******"
 				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
