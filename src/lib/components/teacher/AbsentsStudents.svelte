@@ -1,32 +1,40 @@
 <script lang="ts">
-	import { dashboardMock } from '$lib/mocks/dashboardMock';
-	import type { AbsentStudent } from '$lib/mocks/dashboardMock';
+  import { createEventDispatcher } from 'svelte';
 
-	export let students: AbsentStudent[] = dashboardMock.absentsStudents;
+  export let absentsStudent: any[] = [];
+  export let selectedStudentId: string = '';
+
+  const dispatch = createEventDispatcher();
+
+  function pick(s: any) {
+    dispatch('selectStudent', s);
+  }
 </script>
 
-<section class="space-y-4">
-	<h2 class="text-lg font-semibold">Étudiants absents</h2>
-	<table class="min-w-full divide-y divide-slate-200">
-		<thead class="bg-slate-50">
-			<tr>
-				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Nom</th>
-				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Cours</th>
-				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Type</th>
-				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Date</th>
-				<th class="px-4 py-2 text-left text-sm font-medium text-slate-500">Justification</th>
-			</tr>
-		</thead>
-		<tbody class="divide-y divide-slate-200 bg-white">
-			{#each students as s}
-				<tr>
-					<td class="px-4 py-2 text-sm text-slate-900">{s.name}</td>
-					<td class="px-4 py-2 text-sm text-slate-900">{s.cours}</td>
-					<td class="px-4 py-2 text-sm text-slate-900">{s.type}</td>
-					<td class="px-4 py-2 text-sm text-slate-900">{s.date}</td>
-					<td class="px-4 py-2 text-sm text-slate-900">{s.justification}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</table>
-</section>
+{#if !absentsStudent || absentsStudent.length === 0}
+  <div class="text-sm text-slate-500">Aucun absent.</div>
+{:else}
+  <table class="min-w-full divide-y divide-slate-200">
+    <thead class="bg-slate-50">
+      <tr>
+        <th class="px-3 py-2 text-left text-sm">Nom</th>
+        <th class="px-3 py-2 text-left text-sm">Date</th>
+        <th class="px-3 py-2 text-left text-sm">Justification</th>
+      </tr>
+    </thead>
+
+    <tbody class="divide-y bg-white">
+      {#each absentsStudent as s (s.idAbsence ?? `${s.idEtudiant}-${s.date}`)}
+        <tr
+          class="cursor-pointer hover:bg-slate-50"
+          class:bg-slate-100={String(s.idEtudiant) === String(selectedStudentId)}
+          on:click={() => pick(s)}
+        >
+          <td class="px-3 py-2 text-sm">{s.name}</td>
+          <td class="px-3 py-2 text-sm">{s.date}</td>
+          <td class="px-3 py-2 text-sm">{s.justification || '-'}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/if}
