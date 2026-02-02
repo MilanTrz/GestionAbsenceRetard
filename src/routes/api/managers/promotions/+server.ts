@@ -1,7 +1,7 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
-import type { ResponsiblePromotionRow } from '$lib/models/responsilbePromotionRow';
+import type { ResponsiblePromotionRow } from '$lib/models/responsiblePromotionRow';
 
 export async function POST({ request }: RequestEvent) {
 	const { managerId } = await request.json();

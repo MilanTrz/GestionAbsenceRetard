@@ -1,16 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Card from '$lib/components/Card.svelte';
+	import { page } from '$app/stores';
 	import { sessionStore } from '$lib/store/sessionStore';
 	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
-
-	type DeclarationType = 'Absence' | 'Retard';
 
 	const session = sessionStore.get();
 	const studentId = session?.userId || 1;
 
 	// Form state
-	let declarationType: DeclarationType = 'Absence';
 	let startDate = '';
 	let startTime = '';
 	let endDate = '';
@@ -34,7 +31,7 @@
 	// Recent declarations (mock until API is wired)
 	type RecentDecl = {
 		id: string;
-		type: DeclarationType;
+		type: 'Absence';
 		course?: string;
 		start: string;
 		end?: string;
@@ -45,6 +42,18 @@
 	let recent: RecentDecl[] = [];
 
 	onMount(() => {
+		// Read URL parameters for préremplissage
+		const params = $page.url.searchParams;
+		const urlStartDate = params.get('startDate');
+		const urlStartTime = params.get('startTime');
+		
+		if (urlStartDate) {
+			startDate = urlStartDate;
+		}
+		if (urlStartTime) {
+			startTime = urlStartTime;
+		}
+
 		// Mock recent list
 		recent = [
 			{
@@ -55,14 +64,6 @@
 				end: '2025-01-15T12:00:00Z',
 				motif: 'Maladie',
 				status: 'En attente'
-			},
-			{
-				id: 'r2',
-				type: 'Retard',
-				course: 'Économie',
-				start: '2025-01-12T08:00:00Z',
-				motif: 'Transport',
-				status: 'Approuvée'
 			}
 		];
 	});
@@ -95,7 +96,6 @@
 	// Validation
 	const isValid = () => {
 		if (!startDate || !startTime) return false;
-		if (declarationType === 'Absence' && (!endDate || !endTime)) return false; // require end for absence periods
 		if (!motif) return false;
 		return true;
 	};
@@ -119,9 +119,8 @@
 		try {
 			const payload: Record<string, unknown> = {
 				studentId,
-				type: declarationType,
 				startAt: composeISO(startDate, startTime),
-				endAt: declarationType === 'Absence' && endDate && endTime ? composeISO(endDate, endTime) : null,
+				endAt: endDate && endTime ? composeISO(endDate, endTime) : null,
 				motif,
 				description
 			};
@@ -132,24 +131,24 @@
 			});
 			if (file) formData.append('attachment', file);
 
-			const res = await fetch('/api/students/declarations', {
+			const res = await fetch('/student/api/declare', {
 				method: 'POST',
 				body: formData
 			});
 
 			if (!res.ok) {
 				// Fallback to mock success if endpoint not available
-				console.warn('POST /api/students/declarations failed, using mock success');
+				console.warn('POST /student/api/declare failed, using mock success');
 			}
 
 			// Update recent list optimistically
 			recent = [
 				{
 					id: Math.random().toString(36).slice(2),
-					type: declarationType,
+					type: 'Absence',
 					course: undefined,
 					start: composeISO(startDate, startTime),
-					end: declarationType === 'Absence' && endDate && endTime ? composeISO(endDate, endTime) : undefined,
+					end: endDate && endTime ? composeISO(endDate, endTime) : undefined,
 					motif,
 					status: 'En attente'
 				},
@@ -159,10 +158,8 @@
 			// Reset form
 			description = '';
 			file = null;
-			if (declarationType === 'Absence') {
-				endDate = '';
-				endTime = '';
-			}
+			endDate = '';
+			endTime = '';
 			submitSuccess = true;
 		} catch (err) {
 			submitError = err instanceof Error ? err.message : 'Erreur inconnue';
@@ -178,29 +175,14 @@
 <section class="space-y-8">
 	<header class="space-y-2">
 		<div>
-			<h1 class="text-3xl font-semibold text-slate-900">Nouvelle déclaration</h1>
-			<p class="text-base text-slate-500">Remplissez le formulaire ci-dessous pour déclarer votre absence ou retard.</p>
+			<h1 class="text-3xl font-semibold text-slate-900">Déclarer une absence</h1>
+			<p class="text-base text-slate-500">Remplissez le formulaire ci-dessous pour déclarer votre absence.</p>
 		</div>
 	</header>
 
 	<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
 		<div class="px-6 py-5 border-b border-slate-100">
 			<div class="grid gap-6">
-				<!-- Type de déclaration -->
-				<div class="space-y-2">
-					<p class="text-sm font-semibold text-slate-700">Type de déclaration</p>
-					<div class="flex gap-6">
-						<label class="inline-flex items-center gap-2 cursor-pointer">
-							<input type="radio" name="decl-type" bind:group={declarationType} value="Absence" class="h-4 w-4 text-slate-900" />
-							<span class="text-sm">Absence</span>
-						</label>
-						<label class="inline-flex items-center gap-2 cursor-pointer">
-							<input type="radio" name="decl-type" bind:group={declarationType} value="Retard" class="h-4 w-4 text-slate-900" />
-							<span class="text-sm">Retard</span>
-						</label>
-					</div>
-				</div>
-
 				<!-- Dates / Horaires -->
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<div class="space-y-2">
@@ -208,16 +190,16 @@
 						<input id="start-date" type="date" bind:value={startDate} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
 					</div>
 					<div class="space-y-2">
-						<label for="end-date" class="text-sm font-semibold text-slate-700">Date de fin</label>
-						<input id="end-date" type="date" bind:value={endDate} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" disabled={declarationType === 'Retard'} />
+						<label for="end-date" class="text-sm font-semibold text-slate-700">Date de fin <span class="text-xs text-slate-500">(optionnel)</span></label>
+						<input id="end-date" type="date" bind:value={endDate} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
 					</div>
 					<div class="space-y-2">
 						<label for="start-time" class="text-sm font-semibold text-slate-700">Horaire de début</label>
 						<input id="start-time" type="time" bind:value={startTime} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
 					</div>
 					<div class="space-y-2">
-						<label for="end-time" class="text-sm font-semibold text-slate-700">Horaire de fin</label>
-						<input id="end-time" type="time" bind:value={endTime} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" disabled={declarationType === 'Retard'} />
+						<label for="end-time" class="text-sm font-semibold text-slate-700">Horaire de fin <span class="text-xs text-slate-500">(optionnel)</span></label>
+						<input id="end-time" type="time" bind:value={endTime} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
 					</div>
 				</div>
 
@@ -297,8 +279,8 @@
 									<div class="min-w-0 flex-1">
 										<p class="text-sm text-slate-600">
 											<span class={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${typeBadge(d.type)}`}>{d.type}</span>
-											{d.course ? `${d.course} • ` : ''}
-											{formatDateTime(d.start)}{d.end ? ` → ${formatDateTime(d.end)}` : ''} • {d.motif}
+											{d.course ? `${d.course}, ` : ''}
+											{formatDateTime(d.start)}{d.end ? ` → ${formatDateTime(d.end)}` : ''} , {d.motif}
 										</p>
 									</div>
 									<span class={`rounded-full px-3 py-1 text-xs font-semibold ${statusBadge(d.status)}`}>{d.status}</span>

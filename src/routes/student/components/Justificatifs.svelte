@@ -234,7 +234,7 @@
 			</div>`;
 		}
 		
-		return `<span>${value ?? '—'}</span>`;
+		return `<span>${value ?? '-'}</span>`;
 	};
 
 	// Gestionnaire de clics pour les boutons dans le tableau

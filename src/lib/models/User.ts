@@ -6,4 +6,5 @@ export interface User {
 	phone: string;
 	univEmail: string;
 	role: string;
+	groupe?: string;
 }

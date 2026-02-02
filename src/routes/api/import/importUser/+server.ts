@@ -1,6 +1,8 @@
 import type { User } from '$lib/models/User.ts';
 import pool from '$lib/server/db';
 import Papa from 'papaparse';
+import bcrypt from 'bcryptjs';
+
 export async function POST({ request }) {
 	try {
 		const { file } = await request.json();
@@ -33,6 +35,7 @@ export async function POST({ request }) {
 		const users: User[] = results.data;
 		let insertedCount = 0;
 		for (const user of users) {
+			const hashedPassword = user.password ? await bcrypt.hash(user.password, 10) : null;
 			await pool.query(
 				`INSERT INTO UTILISATEUR 
 					(ID, EMAIL_UNIVERSITAIRE, MOT_DE_PASSE, NOM, PRENOM, ROLES, TELEPHONE) 
@@ -40,20 +43,37 @@ export async function POST({ request }) {
 				[
 					user.id,
 					user.univEmail || null,
-					user.password || null,
+					hashedPassword,
 					user.lastName || null,
 					user.name || null,
 					user.role || null,
 					user.phone || null
 				]
 			);
+			if (user.role === 'ETUDIANT') {
+				const groupeResult = await pool.query('SELECT ID FROM GROUPE WHERE NOM = ?', [user.groupe]);
+				const groupeRows = Array.isArray(groupeResult)
+					? groupeResult
+					: (groupeResult as { rows: Array<{ ID: number }> }).rows || [];
+				const groupeId = (groupeRows[0] as { ID: number } | undefined)?.ID;
+				if (groupeId) {
+					await pool.query(`INSERT INTO ETUDIANT (ID_UTILISATEUR, ID_GROUPE) VALUES (?, ?)`, [
+						user.id,
+						groupeId
+					]);
+				}
+			}
 			insertedCount = insertedCount + 1;
 		}
-		return new Response(JSON.stringify({ message: 'Insertion avec succès' }), {
-			status: 200
-		});
+		return new Response(
+			JSON.stringify({ message: `${insertedCount} utilisateurs insérés avec succès` }),
+			{
+				status: 200
+			}
+		);
 	} catch (error) {
-		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
+		const errorMessage = error instanceof Error ? error.message : String(error);
+		return new Response(JSON.stringify({ message: 'Erreur serveur: ' + errorMessage }), {
 			status: 500
 		});
 	}

@@ -64,7 +64,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		const selectQuery = `
 			SELECT 
 				j.id,
-				a.TYPE_ABSENCE as type,
+				'Absence' as type,
 				j.STATUT_VALIDATION as status,
 				j.DATE_DEPOT as dateSubmitted,
 				j.COMMENTAIRE as rejectionReason,

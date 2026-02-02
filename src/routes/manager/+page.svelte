@@ -1,10 +1,12 @@
 <script lang="ts">
 	import DropDown from '$lib/components/dropDown.svelte';
-	import type { ResponsiblePromotionRow } from '$lib/models/responsilbePromotionRow';
+	import type { ResponsiblePromotionRow } from '$lib/models/responsiblePromotionRow';
 	import { sessionStore } from '$lib/store/sessionStore';
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
-	import Header from '$lib/components/header.svelte';
+	import type { studentList } from '$lib/models/studentList';
+	import {Chart,type ChartData } from 'chart.js/auto'
+	import type { datachartModel } from '$lib/models/datachartModel';
 	let session = sessionStore.get();
 
 	let managerId = session ? session.userId : null;
@@ -16,13 +18,14 @@
 	let activeAlerts: number = 0;
 	let convocations: number = 0;
 	let isModalConvocationOpen: boolean = false;
-	let userId: string = '';
 	let reasonConvocation: string = '';
+	let statDataChart:datachartModel;
+	let canvas: HTMLCanvasElement;
 
-	let absenceHistory: { date: string; cours: string; nbAbsence: number; totalStudent: number }[] = [];
+	let absenceHistory: { date: string; cours: string; nbAbsence: number; totalStudent: number }[] =
+		[];
 
-	let groupAttendanceData: { groupName: string; attendanceRate: number }[] = [
-	];
+	let groupAttendanceData: { groupName: string; attendanceRate: number }[] = [];
 	let dataAlert: {
 		name: string;
 		lastName: string;
@@ -31,6 +34,7 @@
 		typeAlert: string;
 	}[] = [];
 	let studentsList:studentList[]  = [];
+	let selectedStuddent: string = '';
 		
 		
 
@@ -70,14 +74,14 @@
 
 	let searchTerm = '';
 
-	$: filteredStudents = studentsList.filter(student => {
-	if (!searchTerm) return true;
-	const search = searchTerm.toLowerCase();
-	return (
-		student.name.toLowerCase().includes(search) ||
-		student.lastName.toLowerCase().includes(search) ||
-		student.groupName.toLowerCase().includes(search)
-	);
+	$: filteredStudents = studentsList.filter((student) => {
+		if (!searchTerm) return true;
+		const search = searchTerm.toLowerCase();
+		return (
+			student.name.toLowerCase().includes(search) ||
+			student.lastName.toLowerCase().includes(search) ||
+			student.groupName.toLowerCase().includes(search)
+		);
 	});
 
 	async function getPromotionWithManagerId() {
@@ -200,7 +204,8 @@
 			getAlertsByGroup(),
 			getStudentListByPromotion(),
 			getMissingHistory(),
-			getConvocationManagement()
+			getConvocationManagement(),
+			//loadDataforChart()
 		]);
 	}
 
@@ -211,17 +216,56 @@
 	function handleClose() {
 		isModalConvocationOpen = false;
 	}
+	function getStudentIdFromSelection(selection: string): number | null {
+		if (!selection) return null;
+		const id = selection.split(' - ')[0];
+		return parseInt(id);
+	}
+
 	async function handleSaveConvocation() {
-		await fetch('/api/notifications/convocations', {
+		const userId: number | null = getStudentIdFromSelection(selectedStuddent);
+		const response = await fetch('/api/notifications/convocations', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json'
 			},
 			body: JSON.stringify({ userId, reasonConvocation, createdBy: managerName })
 		});
-
+		if (response.ok){
+			getConvocationManagement();
+		}
 		isModalConvocationOpen = false;
 	}
+	async function loadDataforChart(){
+		const response = await fetch('api/absent/datachart',{
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify({ promotionName: selectedPromotion, yearStart: '2024', yearEnd:'2025' })
+		})
+		const data = await response.json()
+		statDataChart = data.stats;
+		const pieData: ChartData<'pie', number[], string> = {
+		labels: ['Absences justifiées', 'Absences non justifiées', 'Retards'],
+		datasets: [
+			{
+			data: [
+			statDataChart.absences_justifiees ?? 0,
+				statDataChart.absences_non_justifiees ?? 0,
+				statDataChart.total_retards ?? 0,
+			],
+			backgroundColor: ['#36A2EB', '#FF6384', '#FFCE56'],
+			},
+		],
+		};
+
+		const ctx = document.getElementById('myChart') as HTMLCanvasElement;
+		new Chart(ctx, {
+		type: 'pie',
+		data: pieData,
+		});
+			}
 
 	onMount(() => {
 		getPromotionWithManagerId();
@@ -298,6 +342,7 @@
 			<div class="text-xs font-semibold text-green-700">
 				Tendance annuelle <span class="ml-1">+2.3% vs année précédente</span>
 			</div>
+			<!--<canvas id="myChart" width="300" height="300" class="w-full h-64"></canvas>--->
 		</div>
 	</section>
 
@@ -306,19 +351,24 @@
 		<div class="space-y-3">
 			{#each paginatedAlerts as alert, i}
 				<div
-					class="flex items-center justify-between rounded-lg border p-4 {alert.typeAlert === "CONVOCATION"
+					class="flex items-center justify-between rounded-lg border p-4 {alert.typeAlert ===
+					'CONVOCATION'
 						? 'border-red-200 bg-red-50'
 						: 'border-yellow-200 bg-yellow-50'}"
 				>
 					<div>
-						<p class="font-semibold {alert.typeAlert === "CONVOCATION" ? 'text-red-700' : 'text-yellow-700'}">
+						<p
+							class="font-semibold {alert.typeAlert === 'CONVOCATION'
+								? 'text-red-700'
+								: 'text-yellow-700'}"
+						>
 							{alert.name}
 							{alert.lastName} - {alert.groupName}
 						</p>
 						<p class="text-xs text-gray-600">Motif: {alert.motif}</p>
 					</div>
 					<button
-						class="rounded px-4 py-2 font-bold text-white {alert.typeAlert === "CONVOCATION"
+						class="rounded px-4 py-2 font-bold text-white {alert.typeAlert === 'CONVOCATION'
 							? 'bg-red-500 hover:bg-red-600'
 							: 'bg-yellow-500 hover:bg-yellow-600'}"
 					>
@@ -338,9 +388,7 @@
 				>
 					Précédent
 				</button>
-				<span class="text-sm font-medium"
-					>Page {alertsPage} / {totalAlertsPages}</span
-				>
+				<span class="text-sm font-medium">Page {alertsPage} / {totalAlertsPages}</span>
 				<button
 					on:click={() => (alertsPage = Math.min(totalAlertsPages, alertsPage + 1))}
 					disabled={alertsPage === totalAlertsPages}
@@ -470,7 +518,8 @@
 						>Page {absenceHistoryPage} / {totalAbsenceHistoryPages}</span
 					>
 					<button
-						on:click={() => (absenceHistoryPage = Math.min(totalAbsenceHistoryPages, absenceHistoryPage + 1))}
+						on:click={() =>
+							(absenceHistoryPage = Math.min(totalAbsenceHistoryPages, absenceHistoryPage + 1))}
 						disabled={absenceHistoryPage === totalAbsenceHistoryPages}
 						class="rounded px-3 py-1 text-sm {absenceHistoryPage === totalAbsenceHistoryPages
 							? 'cursor-not-allowed bg-gray-200 text-gray-500'
@@ -518,11 +567,11 @@
 					>
 						Précédent
 					</button>
-					<span class="text-sm font-medium"
-						>Page {convocationsPage} / {totalConvocationsPages}</span
+					<span class="text-sm font-medium">Page {convocationsPage} / {totalConvocationsPages}</span
 					>
 					<button
-						on:click={() => (convocationsPage = Math.min(totalConvocationsPages, convocationsPage + 1))}
+						on:click={() =>
+							(convocationsPage = Math.min(totalConvocationsPages, convocationsPage + 1))}
 						disabled={convocationsPage === totalConvocationsPages}
 						class="rounded px-3 py-1 text-sm {convocationsPage === totalConvocationsPages
 							? 'cursor-not-allowed bg-gray-200 text-gray-500'
@@ -549,17 +598,18 @@
 	title="Créer une nouvelle convocation"
 >
 	<div class="flex flex-col gap-4">
-		<div class="flex flex-col gap-1.5">
+	
+		
 			<label for="iduser" class="text-sm font-medium text-gray-700">Identifiant de l'étudiant</label
 			>
-			<input
-				id="iduser"
-				type="text"
-				bind:value={userId}
-				placeholder="1******"
-				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
-			/>
-		</div>
+		<DropDown
+					options={studentsList.map(
+						(student) => `${student.id} - ${student.name} ${student.lastName}`
+					)}
+					placeholder="Choisir un étudiant"
+					bind:selectedOption={selectedStuddent}
+				/>
+
 		<div class="flex flex-col gap-1.5">
 			<label for="reason" class="text-sm font-medium text-gray-700">Raison de la convocation</label>
 			<input

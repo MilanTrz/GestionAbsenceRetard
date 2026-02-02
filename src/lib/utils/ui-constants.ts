@@ -15,7 +15,7 @@ export const statusPills: Record<string, string> = {
  */
 export const typePills: Record<string, string> = {
 	Absence: 'bg-rose-50 text-rose-600',
-	Retard: 'bg-sky-50 text-sky-700'
+	Retard: 'bg-amber-50 text-amber-700'
 };
 
 /**

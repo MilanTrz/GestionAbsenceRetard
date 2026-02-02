@@ -1,68 +1,86 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
-import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
+import { type ResultSetHeader, type RowDataPacket } from 'mysql2';
 
-export const POST: RequestHandler = async ({ request, url }) => {
+export const POST: RequestHandler = async ({ request }) => {
 	try {
-		const studentId = url.searchParams.get('studentId');
-		const validation = validateRequired(studentId, 'studentId');
-		if (!validation.valid) return validation.response;
+		// Get form data
+		const formData = await request.formData();
+		const studentIdParam = formData.get('studentId') as string;
+
+		if (!studentIdParam) {
+			return json({ error: 'studentId is required' }, { status: 400 });
+		}
 
 		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
-		const studentQuery = `
-			SELECT ID
-			FROM ETUDIANT
-			WHERE ID_UTILISATEUR = ?
-			LIMIT 1
-		`;
-		const [studentRows] = await pool.query(studentQuery, [validation.value]);
-		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
-		
-		if (!student?.ID) {
+		const [studentRows] = await pool.query<RowDataPacket[]>(
+			'SELECT ID, ID_GROUPE FROM ETUDIANT WHERE ID_UTILISATEUR = ?',
+			[studentIdParam]
+		);
+
+		if (studentRows.length === 0) {
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
-		
-		const actualStudentId = student.ID;
 
-		const data = await request.json();
-		const { type, startDate, endDate, motif, description } = data;
+		const studentId = studentRows[0].ID;
 
-		if (!type || !startDate || !motif) {
-			return json({ error: 'Missing required fields: type, startDate, motif' }, { status: 400 });
+		// Parse form data
+		const startAt = formData.get('startAt') as string;
+		const endAt = (formData.get('endAt') as string) || startAt;
+		const motif = formData.get('motif') as string;
+		const description = formData.get('description') as string;
+		const attachment = formData.get('attachment') as File;
+
+		// Validate required fields
+		if (!startAt || !motif) {
+			return json({ error: 'startAt and motif are required' }, { status: 400 });
 		}
 
-		if (type === 'Absence' && !endDate) {
-			return json({ error: 'endDate is required for Absence type' }, { status: 400 });
+		const currentDate = new Date().toISOString().split('T')[0];
+
+		const justifiee = 0;
+
+		// Insert absence record
+		const [insertResult] = await pool.query<ResultSetHeader>(
+			`INSERT INTO ABSENCE (ID_ETUDIANT, DEBUT_ABSENCE, FIN_ABSENCE, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			[studentId, startAt, endAt, justifiee, currentDate, studentIdParam, motif]
+		);
+
+		const absenceId = insertResult.insertId;
+
+		// Handle file attachment if provided
+		if (attachment && attachment.size > 0) {
+			// Store a reference URL - in production, upload to cloud storage
+			const fileUrl = `/uploads/${absenceId}-${attachment.name}`;
+
+			await pool.query(
+				`INSERT INTO JUSTIFICATIF (ID_ABSENCE, FICHIER_URL, DATE_DEPOT, STATUT_VALIDATION, COMMENTAIRE)
+				 VALUES (?, ?, ?, ?, ?)`,
+				[absenceId, fileUrl, currentDate, 'En attente', description || null]
+			);
 		}
 
-		// Insert declaration into database
-		const insertQuery = `
-			INSERT INTO DECLARATION (ID_ETUDIANT, TYPE_DECLARATION, DATE_DEBUT, DATE_FIN, MOTIF, DESCRIPTION, DATE_SAISIE, STATUT)
-			VALUES (?, ?, ?, ?, ?, ?, NOW(), 'En attente')
-		`;
-
-		const [result] = await pool.query(insertQuery, [
-			actualStudentId,
-			type,
-			startDate,
-			type === 'Absence' ? endDate : startDate,
-			motif,
-			description || null
-		]);
-
-		const insertResult = result as { insertId: number };
-		return json({
-			id: insertResult.insertId,
-			type,
-			startDate,
-			endDate: type === 'Absence' ? endDate : startDate,
-			motif,
-			description,
-			status: 'En attente',
-			dateRecorded: new Date().toISOString()
-		});
+		return json(
+			{
+				success: true,
+				absenceId,
+				message: 'Absence declared successfully',
+				declared: {
+					id: absenceId,
+					type: 'Absence',
+					startDate: startAt,
+					endDate: endAt,
+					motif,
+					status: 'En attente'
+				}
+			},
+			{ status: 201 }
+		);
 	} catch (error) {
-		return createErrorResponse(error, 'Failed to create declaration');
+		const message = error instanceof Error ? error.message : String(error);
+		console.error('API Error in /student/api/declare:', message);
+		return json({ error: `Failed to declare absence. ${message}` }, { status: 500 });
 	}
 };

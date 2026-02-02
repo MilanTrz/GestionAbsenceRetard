@@ -3,16 +3,19 @@
 	export let selected: { id: string; label: string } | null = null;
 	export let placeholder: string = 'Sélectionner une option';
 	export let onSelect: (option: { id: string; label: string }) => void = () => {};
+	export let disabled: boolean = false;
 
 	let isOpen = false;
 
 	const handleSelect = (option: { id: string; label: string }) => {
+		if (disabled) return;
 		selected = option;
 		isOpen = false;
 		onSelect(option);
 	};
 
 	const handleButtonClick = (event: MouseEvent) => {
+		if (disabled) return;
 		event.stopPropagation();
 		isOpen = !isOpen;
 	};
@@ -28,9 +31,10 @@
 <div class="relative">
 	<button
 		type="button"
-		class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300"
+		class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-200"
 		aria-haspopup="listbox"
 		aria-expanded={isOpen}
+		{disabled}
 		on:click={handleButtonClick}
 	>
 		{selected?.label || placeholder}
