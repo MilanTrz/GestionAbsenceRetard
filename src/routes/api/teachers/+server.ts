@@ -10,7 +10,6 @@ export async function GET() {
 			LEFT JOIN ENSEIGNANT e ON e.ID_UTILISATEUR = u.ID 
 			WHERE u.ROLES IN ('ENSEIGNANT', 'RESPONSABLE')`
 		);
-		console.log(rowsTeacher);
 
 		/*const [rowsIsManager] = await pool.query<RowDataPacket[]>(`
             SELECT r.ID_UTILISATEUR, a.NOM AS NOM_FORMATION FROM RESPONSABLE_ANNEE r

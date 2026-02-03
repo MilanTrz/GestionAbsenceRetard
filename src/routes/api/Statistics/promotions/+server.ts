@@ -7,15 +7,14 @@ export async function POST({ request }) {
 		const [rowsAbandonment] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT 
-				
-			`,
-			[yearsChoose]
-		);
-
-		const [rowsSuccess] = await pool.query<RowDataPacket[]>(
-			`
-			SELECT 
-				
+				ROUND(
+					(COUNT(DISTINCT CASE WHEN E.ABANDON = 1 THEN E.ID END) * 100.0) / 
+					NULLIF(COUNT(DISTINCT E.ID), 0),
+					2
+				) as taux_abandon
+			FROM ETUDIANT E
+			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
+			WHERE G.ANNEE_UNIVERSITAIRE = ?
 			`,
 			[yearsChoose]
 		);
@@ -23,24 +22,40 @@ export async function POST({ request }) {
 		const [rowsAbsence] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT 
-				
+				ROUND(
+					(COUNT(DISTINCT CASE WHEN A.ID IS NOT NULL THEN E.ID END) * 100.0) / 
+					NULLIF(COUNT(DISTINCT E.ID), 0),
+					2
+				) as taux_absence
+			FROM ETUDIANT E
+			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
+			LEFT JOIN ABSENCE A ON A.ID_ETUDIANT = E.ID 
+				AND YEAR(A.DEBUT_ABSENCE) = ?
+			WHERE G.ANNEE_UNIVERSITAIRE = ?
 			`,
-			[yearsChoose]
+			[yearsChoose, yearsChoose]
 		);
 		const [rowsLatenesses] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT 
-				
+				ROUND(
+					(COUNT(DISTINCT CASE WHEN R.ID IS NOT NULL THEN E.ID END) * 100.0) / 
+					NULLIF(COUNT(DISTINCT E.ID), 0),
+					2
+				) as taux_retard
+			FROM ETUDIANT E
+			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
+			LEFT JOIN RETARD R ON R.ID_ETUDIANT = E.ID
+				AND YEAR(R.DATE_SAISIE) = ?
+			WHERE G.ANNEE_UNIVERSITAIRE = ?
 			`,
 			[yearsChoose, yearsChoose]
 		);
-		console.log(rowsLatenesses, rowsAbandonment, rowsAbsence, rowsAbsence);
 		return new Response(
 			JSON.stringify({
-				taux_abandon: rowsAbandonment,
-				taux_reussite: rowsSuccess,
-				taux_absence: rowsAbsence,
-				taux_retard: rowsLatenesses
+				tauxAbandon: rowsAbandonment[0]?.taux_abandon || 0,
+				tauxAbsence: rowsAbsence[0]?.taux_absence || 0,
+				tauxRetard: rowsLatenesses[0]?.taux_retard || 0
 			}),
 			{
 				status: 200,
