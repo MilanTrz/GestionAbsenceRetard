@@ -4,7 +4,7 @@
 	import Table from '$lib/components/Table.svelte';
 	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
-	import type { AbsenceRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
+	import type { LackRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
 	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
 	import { sessionStore } from '$lib/store/sessionStore';
 
@@ -17,7 +17,7 @@
 		return !isNaN(date.getTime());
 	};
 
-	let absenceRows: AbsenceRecord[] = [];
+	let absenceRows: LackRecord[] = [];
 	let isLoading = true;
 	let error: string | null = null;
 	const studentId = session?.userId || 1;
@@ -106,7 +106,7 @@
 		{ key: 'reason', label: 'Motif' },
 		{ key: 'justificationStatus', label: 'Justificatif' },
 		{ key: 'actions', label: '', align: 'right', headerClass: 'w-12' }
-	] satisfies TableColumn<AbsenceRecord>[];
+	] satisfies TableColumn<LackRecord>[];
 
 	// Render function for cells
 	const cellRenderer = (
@@ -115,13 +115,13 @@
 		value: unknown,
 		index: number
 	): string => {
-		const record = row as AbsenceRecord;
+		const record = row as LackRecord;
 		if (column.key === 'absenceDate') {
 			const end = (record as any).absenceEndDate as string | undefined;
-			if (!isValidDate(record.absenceDate)) {
+			if (!isValidDate(record.lackDate)) {
 				return '<p class="text-slate-400">Pas de date fournie</p>';
 			}
-			const startTime = formatDateTime(record.absenceDate);
+			const startTime = formatDateTime(record.lackDate);
 			const endTime = isValidDate(end) ? formatDateTime(end) : startTime;
 			
 			if (record.type === 'Retard') {
@@ -245,7 +245,7 @@
 		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
 	];
 
-	const handleTableClick = (event: MouseEvent) => {
+	const handleTableClick = async (event: MouseEvent) => {
 		const target = event.target as HTMLElement;
 		const button = target.closest('button');
 		if (!button) return;
@@ -254,32 +254,19 @@
 		if (actionId) {
 			const record = absenceRows.find(r => r.id === actionId);
 			if (record) {
-				console.log('Clicked action:', actionType, 'for record:', record);
 				if (actionType === 'add') {
-					// Ouvrir Declare avec préremplissage
-					try {
-						const dateObj = new Date(record.absenceDate);
-						if (isNaN(dateObj.getTime())) {
-							console.error('Invalid absenceDate:', record.absenceDate);
-							alert('Erreur: date invalide');
-							return;
-						}
-						const dateStr = dateObj.toISOString().split('T')[0];
-						const params = new URLSearchParams({
-							cat: 'declare',
-							absenceId: record.id,
-							startDate: dateStr,
-							startTime: dateObj.toTimeString().slice(0, 5)
-						});
-						console.log('Navigating to:', `/student?${params.toString()}`);
-						window.location.href = `/student?${params.toString()}`;
-					} catch (err) {
-						console.error('Error in add action:', err);
-						alert('Erreur lors de l\'ouverture du formulaire');
-					}
+					const params = new URLSearchParams({
+						cat: 'justificatifs',
+						absenceId: record.id
+					});
+					window.location.href = `/student?${params.toString()}`;
 				} else if (actionType === 'view') {
-					// TODO: Afficher modal justificatif
-					console.log('Voir justificatif pour:', record);
+					const documentUrl = (record as any).documentUrl;
+					if (documentUrl) {
+						window.open(documentUrl, '_blank');
+					} else {
+						console.error('Aucun justificatif trouvé pour cette absence');
+					}
 				}
 			}
 		}
@@ -353,7 +340,7 @@
 					type="button"
 					class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800"
 					on:click={() => {
-						window.location.href = `/student?cat=declare`;
+						window.location.href = `/student?cat=justificatifs`;
 					}}
 				>
 					<i class="fa-solid fa-file-circle-plus"></i>

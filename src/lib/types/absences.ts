@@ -10,11 +10,14 @@ export type ImpactedCourse = {
 	endDateTime?: string;
 };
 
-export type AbsenceRecord = {
+/*
+* Représente le manquement d'un étudiant (absence ou retard).
+*/
+export type LackRecord = {
 	id: string;
 	type: AbsenceType;
-	absenceDate: string;
-	absenceEndDate?: string;
+	lackDate: string;
+	lackEndDate?: string;
 	dateRecorded: string;
 	reason?: string;
 	isJustified?: boolean;
@@ -45,12 +48,15 @@ export type JustificationStatusFilter = 'all' | 'En attente' | 'Approuvée' | 'R
 
 export type JustificationRecord = {
 	id: string;
-	title: string;
-	description: string;
+	absenceId: string;
 	dateSubmitted: string;
 	status: 'En attente' | 'Approuvée' | 'Rejetée';
 	absenceStartDate: string;
 	absenceEndDate?: string;
+	comment?: string;
+	courseName?: string;
 	documentUrl?: string;
 	rejectionReason?: string;
+	validatedBy?: string | null;
+	validationDate?: string | null;
 };

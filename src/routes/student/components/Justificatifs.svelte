@@ -1,18 +1,28 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import Card from '$lib/components/Card.svelte';
 	import Table from '$lib/components/Table.svelte';
 	import SelectButton from '$lib/components/SelectButton.svelte';
+	import SubmitJustificationModal from './SubmitJustificationModal.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
-	import type { JustificationRecord, JustificationStatusFilter } from '$lib/types/absences';
+	import type {
+		LackRecord,
+		JustificationRecord,
+		JustificationStatusFilter
+	} from '$lib/types/absences';
 	import { sessionStore } from '$lib/store/sessionStore';
 
 	const session = sessionStore.get();
+	const studentId = session?.userId || 1;
 
 	let justifications: JustificationRecord[] = [];
+	let absenceOptions: LackRecord[] = [];
 	let isLoading = true;
 	let error: string | null = null;
-	const studentId = session?.userId || 1;
+
+	let showSubmitModal = false;
+	let preselectedAbsenceId: string | null = null;
 
 	let selectedStatus: JustificationStatusFilter = 'all';
 	let selectedPeriod = 'month';
@@ -63,8 +73,32 @@
 		}
 	};
 
+	const fetchAbsenceOptions = async () => {
+		try {
+			const params = new URLSearchParams({
+				studentId: studentId.toString(),
+				type: 'Absence',
+				status: 'all',
+				page: '1',
+				limit: '100'
+			});
+			const response = await fetch(`/student/api/absences?${params.toString()}`);
+			if (!response.ok) throw new Error('Failed to fetch absences');
+			const data = await response.json();
+			absenceOptions = (data.data || []).filter((absence: LackRecord) => !absence.hasJustification);
+		} catch (err) {
+			console.error('Error fetching absences:', err);
+		}
+	};
+
 	onMount(async () => {
-		await fetchJustifications();
+		const params = $page.url.searchParams;
+		const absenceIdParam = params.get('absenceId');
+		await Promise.all([fetchJustifications(), fetchAbsenceOptions()]);
+		if (absenceIdParam) {
+			preselectedAbsenceId = absenceIdParam;
+			showSubmitModal = true;
+		}
 	});
 
 	$: totalJustifications = justifications.length;
@@ -141,11 +175,33 @@
 	};
 
 	const formatDateRange = (startDate: string, endDate?: string) => {
-		const start = formatDate(startDate);
-		if (!endDate) return start;
-		const end = formatDate(endDate);
-		return `du ${start} au ${end}`;
+		const startDateObj = new Date(startDate);
+		const endDateObj = endDate ? new Date(endDate) : startDateObj;
+
+		const isSameDay =
+			startDateObj.getFullYear() === endDateObj.getFullYear() &&
+			startDateObj.getMonth() === endDateObj.getMonth() &&
+			startDateObj.getDate() === endDateObj.getDate();
+
+		const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric'
+		});
+
+		const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
+			hour: '2-digit',
+			minute: '2-digit'
+		});
+
+		if (isSameDay) {
+			return `le ${dateFormatter.format(startDateObj)} de ${timeFormatter.format(startDateObj)} à ${timeFormatter.format(endDateObj)}`;
+		} else {
+			return `du ${dateFormatter.format(startDateObj)} à ${timeFormatter.format(startDateObj)} au ${dateFormatter.format(endDateObj)} à ${timeFormatter.format(endDateObj)}`;
+		}
 	};
+
+
 
 	const getStatusBadgeClass = (status: string) => {
 		switch (status) {
@@ -160,7 +216,7 @@
 		}
 	};
 
-	const getStatusLabel2 = (status: string) => {
+	const getStatusLabel = (status: string) => {
 		switch (status) {
 			case 'Approuvée':
 				return 'Approuvé';
@@ -169,113 +225,70 @@
 		}
 	};
 
-	let showRejectionModal = false;
-	let selectedRejection: JustificationRecord | null = null;
 
-	const showRejectionReason = (justification: JustificationRecord) => {
-		selectedRejection = justification;
-		showRejectionModal = true;
-	};
 
-	// Colonnes du tableau
+
+
 	const justificationColumns = [
-		{ key: 'icon', label: '', headerClass: 'w-16' },
-		{ key: 'details', label: 'Justificatif' },
-		{ key: 'status', label: 'Statut', align: 'center' as const, headerClass: 'w-40' },
-		{ key: 'actions', label: '', align: 'right' as const, headerClass: 'w-32' }
+		{ key: 'absence', label: 'Période d\'absence' },
+		{ key: 'dateSubmitted', label: 'Déposé le', align: 'center' as const, headerClass: 'w-40' },
+		{ key: 'status', label: 'Statut', align: 'center' as const, headerClass: 'w-32' },
+		{ key: 'comment', label: 'Commentaire' },
+		{ key: 'actions', label: '', align: 'right' as const, headerClass: 'w-24' }
 	] satisfies TableColumn<JustificationRecord>[];
 
-	// Renderer pour les cellules du tableau
-	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown, index: number): string => {
+	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown): string => {
 		const justification = row as JustificationRecord;
-		
-		if (column.key === 'icon') {
-			return `<div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-				<i class="fa-solid fa-file text-lg"></i>
-			</div>`;
-		}
-		
-		if (column.key === 'details') {
+		if (column.key === 'absence') {
 			const dateRange = formatDateRange(justification.absenceStartDate, justification.absenceEndDate);
-			const submitDate = formatDate(justification.dateSubmitted);
-			const rejectionButton = justification.status === 'Rejetée' && justification.rejectionReason 
-				? `<button type="button" class="mt-2 text-xs text-rose-600 hover:text-rose-700 underline" data-rejection-id="${justification.id}">
-					Voir la raison du rejet
-				</button>` 
-				: '';
-			
-			return `<div class="space-y-1">
-				<h3 class="text-base font-semibold text-slate-900">${justification.title}</h3>
-				<p class="text-sm text-slate-600">${justification.description} - ${dateRange}</p>
-				<p class="text-xs text-slate-500">Soumis le ${submitDate}</p>
-				${rejectionButton}
-			</div>`;
+			return `<p class="text-sm font-semibold text-slate-900">${dateRange}</p>`;
 		}
-		
+		if (column.key === 'dateSubmitted') {
+			return `<p class="text-sm text-slate-600">${formatDate(justification.dateSubmitted)}</p>`;
+		}
 		if (column.key === 'status') {
 			const statusClass = getStatusBadgeClass(justification.status);
-			const statusLabel = getStatusLabel2(justification.status);
+			const statusLabel = getStatusLabel(justification.status);
 			return `<span class="inline-flex whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold ${statusClass}">
 				${statusLabel}
 			</span>`;
 		}
-		
+		if (column.key === 'comment') {
+			return `<p class="text-sm text-slate-600">${justification.comment || 'Pas de commentaire'}</p>`;
+		}
 		if (column.key === 'actions') {
+			const hasFile = Boolean(justification.documentUrl);
 			return `<div class="flex items-center justify-end gap-1">
-				<button type="button" class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Voir" data-action="view" data-id="${justification.id}">
+				<button type="button" class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Voir" data-action="view" data-id="${justification.id}" ${hasFile ? '' : 'disabled'}>
 					<i class="fa-solid fa-eye"></i>
 				</button>
-				<button type="button" class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Télécharger" data-action="download" data-id="${justification.id}">
+				<button type="button" class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Télécharger" data-action="download" data-id="${justification.id}" ${hasFile ? '' : 'disabled'}>
 					<i class="fa-solid fa-download"></i>
-				</button>
-				<button type="button" class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Plus d'actions" data-action="more" data-id="${justification.id}">
-					<i class="fa-solid fa-ellipsis-vertical"></i>
 				</button>
 			</div>`;
 		}
-		
 		return `<span>${value ?? '-'}</span>`;
 	};
 
-	// Gestionnaire de clics pour les boutons dans le tableau
 	const handleTableClick = (event: MouseEvent) => {
 		const target = event.target as HTMLElement;
 		const button = target.closest('button');
-		
 		if (!button) return;
-		
-		// Gestion du bouton de rejet
-		const rejectionId = button.getAttribute('data-rejection-id');
-		if (rejectionId) {
-			const justification = justifications.find(j => j.id === rejectionId);
-			if (justification) {
-				showRejectionReason(justification);
-			}
-			return;
-		}
-		
-		// Gestion des autres actions
 		const action = button.getAttribute('data-action');
 		const id = button.getAttribute('data-id');
-		
-		if (action && id) {
-			const justification = justifications.find(j => j.id === id);
-			if (!justification) return;
-			
-			switch (action) {
-				case 'view':
-					console.log('Voir le justificatif:', justification);
-					// TODO: Implémenter la visualisation
-					break;
-				case 'download':
-					console.log('Télécharger le justificatif:', justification);
-					// TODO: Implémenter le téléchargement
-					break;
-				case 'more':
-					console.log('Plus d\'actions pour:', justification);
-					// TODO: Implémenter le menu d'actions
-					break;
-			}
+		if (!action || !id) return;
+		const justification = justifications.find((j) => j.id === id);
+		if (!justification) return;
+		if (!justification.documentUrl) return;
+		if (action === 'view') {
+			window.open(justification.documentUrl, '_blank');
+		}
+		if (action === 'download') {
+			// Télécharger le fichier
+			const link = document.createElement('a');
+			link.href = justification.documentUrl;
+			link.download = justification.documentUrl.split('/').pop() || 'justificatif.pdf';
+			link.click();
 		}
 	};
 </script>
@@ -285,7 +298,7 @@
 		<div>
 			<h1 class="text-3xl font-semibold text-slate-900">Justificatifs d'absence</h1>
 			<p class="text-base text-slate-500">
-				Gérez vos justificatifs d'absence et suivez leur statut.
+				Déposez un justificatif pour une absence et suivez son traitement.
 			</p>
 		</div>
 	</header>
@@ -306,13 +319,7 @@
 		<div
 			class="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 lg:flex-row lg:items-center lg:justify-between"
 		>
-			<div class="relative">
-				<input
-					type="text"
-					placeholder="Rechercher..."
-					class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm text-slate-700 placeholder-slate-400 shadow-sm focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-100"
-				/>
-			</div>
+			<div class="text-sm text-slate-500">Historique des justificatifs</div>
 			<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
 				<SelectButton
 					options={statusOptions}
@@ -329,6 +336,10 @@
 				<button
 					type="button"
 					class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800"
+					on:click={() => {
+						preselectedAbsenceId = null;
+						showSubmitModal = true;
+					}}
 				>
 					<i class="fa-solid fa-plus"></i>
 					Nouveau justificatif
@@ -407,57 +418,16 @@
 	</div>
 </section>
 
-{#if showRejectionModal && selectedRejection}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-		on:click={() => {
-			showRejectionModal = false;
-			selectedRejection = null;
-		}}
-	>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div
-			class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
-			on:click|stopPropagation
-		>
-			<div class="mb-4 flex items-center justify-between">
-				<h2 class="text-xl font-semibold text-slate-900">Raison du rejet</h2>
-				<button
-					type="button"
-					class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
-					aria-label="Fermer"
-					on:click={() => {
-						showRejectionModal = false;
-						selectedRejection = null;
-					}}
-				>
-					<i class="fa-solid fa-xmark"></i>
-				</button>
-			</div>
-			<p class="text-sm text-slate-700">
-				{selectedRejection.rejectionReason}
-			</p>
-			<div class="mt-6 flex justify-end gap-3">
-				<button
-					type="button"
-					class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-					on:click={() => {
-						showRejectionModal = false;
-						selectedRejection = null;
-					}}
-				>
-					Fermer
-				</button>
-				<button
-					type="button"
-					class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-				>
-					Soumettre un nouveau justificatif
-				</button>
-			</div>
-		</div>
-	</div>
-{/if}
+<SubmitJustificationModal
+	isOpen={showSubmitModal}
+	{absenceOptions}
+	{preselectedAbsenceId}
+	onClose={() => {
+		showSubmitModal = false;
+		preselectedAbsenceId = null;
+	}}
+	onSuccess={() => {
+		fetchJustifications();
+		fetchAbsenceOptions();
+	}}
+/>

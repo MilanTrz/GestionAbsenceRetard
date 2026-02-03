@@ -13,7 +13,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json({ error: 'studentId is required' }, { status: 400 });
 		}
 
-		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
 		const [studentRows] = await pool.query<RowDataPacket[]>(
 			'SELECT ID, ID_GROUPE FROM ETUDIANT WHERE ID_UTILISATEUR = ?',
 			[studentIdParam]
@@ -29,14 +28,20 @@ export const POST: RequestHandler = async ({ request }) => {
 		const startAt = formData.get('startAt') as string;
 		const endAt = (formData.get('endAt') as string) || startAt;
 		const motif = formData.get('motif') as string;
-		const description = formData.get('description') as string;
-		const attachment = formData.get('attachment') as File;
+		const fileUrl = (formData.get('fileUrl') as string) || null;
 
 		// Validate required fields
 		if (!startAt || !motif) {
 			return json({ error: 'startAt and motif are required' }, { status: 400 });
 		}
 
+		// Convert ISO datetime to MySQL datetime format (YYYY-MM-DD HH:MM:SS)
+		const toMySQLDatetime = (isoString: string) => {
+			return isoString.replace('T', ' ').replace(/\.\d{3}Z$/, '');
+		};
+
+		const startAtMySQL = toMySQLDatetime(startAt);
+		const endAtMySQL = toMySQLDatetime(endAt);
 		const currentDate = new Date().toISOString().split('T')[0];
 
 		const justifiee = 0;
@@ -45,20 +50,17 @@ export const POST: RequestHandler = async ({ request }) => {
 		const [insertResult] = await pool.query<ResultSetHeader>(
 			`INSERT INTO ABSENCE (ID_ETUDIANT, DEBUT_ABSENCE, FIN_ABSENCE, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF)
 			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			[studentId, startAt, endAt, justifiee, currentDate, studentIdParam, motif]
+			[studentId, startAtMySQL, endAtMySQL, justifiee, currentDate, studentIdParam, motif]
 		);
 
 		const absenceId = insertResult.insertId;
 
 		// Handle file attachment if provided
-		if (attachment && attachment.size > 0) {
-			// Store a reference URL - in production, upload to cloud storage
-			const fileUrl = `/uploads/${absenceId}-${attachment.name}`;
-
+		if (fileUrl) {
 			await pool.query(
 				`INSERT INTO JUSTIFICATIF (ID_ABSENCE, FICHIER_URL, DATE_DEPOT, STATUT_VALIDATION, COMMENTAIRE)
 				 VALUES (?, ?, ?, ?, ?)`,
-				[absenceId, fileUrl, currentDate, 'En attente', description || null]
+				[absenceId, fileUrl, currentDate, 0, null]
 			);
 		}
 

@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
-import type { AbsenceRecord } from '$lib/types/absences';
+import type { LackRecord } from '$lib/types/absences';
 import {
 	validateRequired,
 	toSqlDate,
@@ -16,7 +16,6 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
-		// Get the actual student ID & group from ETUDIANT table using ID_UTILISATEUR
 		const studentQuery = `
 			SELECT ID, ID_GROUPE
 			FROM ETUDIANT
@@ -109,7 +108,8 @@ export const GET: RequestHandler = async ({ url }) => {
 					END as justificationStatus,
 					IF(j.ID IS NOT NULL, 1, 0) as hasJustification,
 					a.DEBUT_ABSENCE as absenceDate,
-					a.FIN_ABSENCE as absenceEndDate
+					a.FIN_ABSENCE as absenceEndDate,
+					j.FICHIER_URL as documentUrl
 				FROM ABSENCE a
 				LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 				${absenceWhereClause}
@@ -164,7 +164,8 @@ export const GET: RequestHandler = async ({ url }) => {
 					a.DEBUT_ABSENCE as absenceDate,
 					a.FIN_ABSENCE as absenceEndDate,
 					null as courseName,
-					null as courseCode
+					null as courseCode,
+					j.FICHIER_URL as documentUrl
 				FROM ABSENCE a
 				LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 				${absenceWhereClause})
@@ -180,7 +181,8 @@ export const GET: RequestHandler = async ({ url }) => {
 				CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) as absenceDate,
 					null as absenceEndDate,
 					c.INTITULE as courseName,
-					c.CODE_COURS as courseCode
+					c.CODE_COURS as courseCode,
+					null as documentUrl
 				${retardFrom}
 				${retardWhereClause})
 				ORDER BY absenceDate DESC
@@ -248,7 +250,6 @@ export const GET: RequestHandler = async ({ url }) => {
 
 		const absences = mappedRows.map((row: Record<string, unknown>) => {
 			const courses = row.type === 'Absence' ? courseByAbsence.get(row.id as number) || [] : [];
-			const firstCourse = courses[0];
 			return {
 				id: String(row.id),
 				type: row.type,
@@ -257,14 +258,18 @@ export const GET: RequestHandler = async ({ url }) => {
 				isJustified: row.isJustified === 1,
 				justificationStatus: row.justificationStatus,
 				hasJustification: row.hasJustification === 1,
-				absenceDate: row.absenceDate,
-				absenceEndDate: row.absenceEndDate,
-				courseName: row.type === 'Absence' ? firstCourse?.courseName : row.courseName,
-				courseCode: row.type === 'Absence' ? firstCourse?.courseCode : row.courseCode,
-				courses,
-				hasEvaluationImpact: courses.some((c) => c.isEvaluation === true)
+				lackDate: row.absenceDate,
+				lackEndDate: row.absenceEndDate ? (row.absenceEndDate as string) : undefined,
+				courseName: row.type === 'Retard' ? row.courseName : undefined,
+				courseCode: row.type === 'Retard' ? row.courseCode : undefined,
+				courses: row.type === 'Absence' ? courses : undefined,
+				hasEvaluationImpact: courses.some((c) => c.isEvaluation === true),
+				documentUrl:
+					row.type === 'Absence' && row.hasJustification === 1 && row.documentUrl
+						? row.documentUrl
+						: undefined
 			};
-		}) as AbsenceRecord[];
+		}) as LackRecord[];
 
 		return createPaginatedResponse(absences, count, page, limit);
 	} catch (error) {

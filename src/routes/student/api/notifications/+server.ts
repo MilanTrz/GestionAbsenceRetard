@@ -9,7 +9,6 @@ export const GET: RequestHandler = async ({ url }) => {
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
-		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
 		const studentQuery = `
 			SELECT ID
 			FROM ETUDIANT

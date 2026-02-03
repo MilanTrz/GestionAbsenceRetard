@@ -13,7 +13,6 @@ export const GET: RequestHandler = async ({ url }) => {
 			return json({ error: 'studentId is required' }, { status: 400 });
 		}
 
-		// Get the actual student ID from ETUDIANT table using ID_UTILISATEUR
 		const studentQuery = `
 			SELECT ID
 			FROM ETUDIANT
