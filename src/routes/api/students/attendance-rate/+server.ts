@@ -18,7 +18,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		`;
 		const [studentRows] = await pool.query(studentQuery, [validation.value]);
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
-		
+
 		if (!student?.ID) {
 			return json({
 				attendanceRate: 0,
@@ -47,8 +47,8 @@ export const GET: RequestHandler = async ({ url }) => {
 		`;
 
 		const [result] = await pool.query(statsQuery, [actualStudentId, actualStudentId]);
-		const rows = result as Array<{groupId: number; totalSessions: number; totalAbsences: number}>;
-		
+		const rows = result as Array<{ groupId: number; totalSessions: number; totalAbsences: number }>;
+
 		if (!rows || rows.length === 0 || !rows[0].groupId) {
 			return json({
 				attendanceRate: 0,

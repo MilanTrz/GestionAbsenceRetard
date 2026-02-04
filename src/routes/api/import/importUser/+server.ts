@@ -64,16 +64,13 @@ export async function POST({ request }) {
 				}
 			} else if (user.role === 'ENSEIGNANT') {
 				// Insérer dans la table ENSEIGNANT avec le domaine
-				await pool.query(
-					`INSERT INTO ENSEIGNANT (ID_UTILISATEUR, DOMAINE) VALUES (?, ?)`,
-					[user.id, user.domaine || 'Non spécifié']
-				);
+				await pool.query(`INSERT INTO ENSEIGNANT (ID_UTILISATEUR, DOMAINE) VALUES (?, ?)`, [
+					user.id,
+					user.domaine || 'Non spécifié'
+				]);
 			} else if (user.role === 'RESPONSABLE') {
 				// Insérer dans la table RESPONSABLE_ANNEE
-				await pool.query(
-					`INSERT INTO RESPONSABLE_ANNEE (ID_UTILISATEUR) VALUES (?)`,
-					[user.id]
-				);
+				await pool.query(`INSERT INTO RESPONSABLE_ANNEE (ID_UTILISATEUR) VALUES (?)`, [user.id]);
 			}
 			insertedCount = insertedCount + 1;
 		}

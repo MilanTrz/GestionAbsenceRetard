@@ -270,34 +270,36 @@
 						selected={selectedSemester}
 						placeholder="Sélectionner un semestre"
 						onSelect={(option) => {
-							selectedSemester = semesterOptions.find(s => s.id === option.id) || null;
+							selectedSemester = semesterOptions.find((s) => s.id === option.id) || null;
 						}}
 					/>
 				{/if}
 			</div>
 			{#if noFormationMessage}
 				<div class="px-6 py-4">
-					<div class="rounded-full border border-amber-200 bg-amber-50 px-5 py-2 text-sm font-medium text-amber-700">
+					<div
+						class="rounded-full border border-amber-200 bg-amber-50 px-5 py-2 text-sm font-medium text-amber-700"
+					>
 						{noFormationMessage}
 					</div>
 				</div>
 			{/if}
 			{#if isLoading}
-			<div class="px-6 py-12 text-center">
-				<p class="text-slate-500">Chargement...</p>
-			</div>
-		{:else if error}
-			<div class="px-6 py-12 text-center">
-				<p class="text-red-600">Erreur : {error}</p>
-			</div>
-		{:else}
-			<Table 
-				columns={absencesColumns} 
-				rows={absencesHistory} 
-				caption="Historique des absences"
-				cellRenderer={cellRenderer}
-			/>
-		{/if}
+				<div class="px-6 py-12 text-center">
+					<p class="text-slate-500">Chargement...</p>
+				</div>
+			{:else if error}
+				<div class="px-6 py-12 text-center">
+					<p class="text-red-600">Erreur : {error}</p>
+				</div>
+			{:else}
+				<Table
+					columns={absencesColumns}
+					rows={absencesHistory}
+					caption="Historique des absences"
+					{cellRenderer}
+				/>
+			{/if}
 		</div>
 	</div>
 

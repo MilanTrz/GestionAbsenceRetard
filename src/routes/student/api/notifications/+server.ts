@@ -18,11 +18,11 @@ export const GET: RequestHandler = async ({ url }) => {
 		`;
 		const [studentRows] = await pool.query(studentQuery, [validation.value]);
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
-		
+
 		if (!student?.ID) {
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
-		
+
 		const actualStudentId = student.ID;
 
 		// Fetch recent notifications for the student (last 10)

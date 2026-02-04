@@ -202,9 +202,7 @@
 			/>
 		</div>
 		<div class="flex flex-col gap-1.5">
-			<label for="iduser" class="text-sm font-medium text-gray-700"
-				>Domaine de l'enseignant</label
-			>
+			<label for="iduser" class="text-sm font-medium text-gray-700">Domaine de l'enseignant</label>
 			<input
 				id="iduser"
 				type="text"

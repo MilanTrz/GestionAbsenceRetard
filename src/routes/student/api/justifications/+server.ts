@@ -1,6 +1,11 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
-import { validateRequired, parsePagination, createPaginatedResponse, createErrorResponse } from '$lib/server/api-helpers';
+import {
+	validateRequired,
+	parsePagination,
+	createPaginatedResponse,
+	createErrorResponse
+} from '$lib/server/api-helpers';
 import { json } from '@sveltejs/kit';
 
 export const GET: RequestHandler = async ({ url }) => {
@@ -18,11 +23,11 @@ export const GET: RequestHandler = async ({ url }) => {
 		`;
 		const [studentRows] = await pool.query(studentQuery, [validation.value]);
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
-		
+
 		if (!student?.ID) {
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
-		
+
 		const actualStudentId = student.ID as number;
 
 		const statusFilter = url.searchParams.get('status');

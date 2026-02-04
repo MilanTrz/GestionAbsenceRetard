@@ -150,11 +150,11 @@
 			if (record.type === 'Retard') {
 				return `<div class="flex justify-end"></div>`;
 			}
-			
+
 			// Pour les absences:
 			const hasJustif = record.hasJustification === true;
 			const isJustified = record.isJustified === true;
-			
+
 			if (hasJustif) {
 				// Il y a un justificatif → montrer l'œil
 				return `<div class="flex justify-end">
@@ -219,13 +219,39 @@
 	$: unjustifiedCount = absenceRows.filter(
 		(r) => r.type === 'Absence' && r.justificationStatus === 'Injustifiée'
 	).length;
-	$: justifiedCount = absenceRows.filter((r) => r.type === 'Absence' && r.justificationStatus === 'Justifiée').length;
+	$: justifiedCount = absenceRows.filter(
+		(r) => r.type === 'Absence' && r.justificationStatus === 'Justifiée'
+	).length;
 
 	$: absenceStats = [
-		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-minus', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' },
-		{ label: 'Injustifiées', value: String(unjustifiedCount), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-		{ label: 'Justifiées', value: String(justifiedCount), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
-		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
+		{
+			label: 'Absences',
+			value: String(totalAbsencesCount),
+			iconClass: 'fa-solid fa-user-minus',
+			iconBg: 'bg-indigo-50 text-indigo-600',
+			iconRing: 'ring-indigo-100'
+		},
+		{
+			label: 'Injustifiées',
+			value: String(unjustifiedCount),
+			iconClass: 'fa-solid fa-circle-exclamation',
+			iconBg: 'bg-rose-50 text-rose-600',
+			iconRing: 'ring-rose-100'
+		},
+		{
+			label: 'Justifiées',
+			value: String(justifiedCount),
+			iconClass: 'fa-solid fa-file-circle-check',
+			iconBg: 'bg-emerald-50 text-emerald-600',
+			iconRing: 'ring-emerald-100'
+		},
+		{
+			label: 'Taux de présence',
+			value: attendanceRate,
+			iconClass: 'fa-solid fa-user-check',
+			iconBg: 'bg-emerald-50 text-emerald-600',
+			iconRing: 'ring-emerald-100'
+		}
 	];
 
 	const handleTableClick = (event: MouseEvent) => {
@@ -235,7 +261,7 @@
 		const actionId = button.getAttribute('data-action-id');
 		const actionType = button.getAttribute('data-action-type');
 		if (actionId) {
-			const record = absenceRows.find(r => r.id === actionId);
+			const record = absenceRows.find((r) => r.id === actionId);
 			if (record) {
 				console.log('Clicked action:', actionType, 'for record:', record);
 				if (actionType === 'add') {
@@ -258,7 +284,7 @@
 						window.location.href = `/student?${params.toString()}`;
 					} catch (err) {
 						console.error('Error in add action:', err);
-						alert('Erreur lors de l\'ouverture du formulaire');
+						alert("Erreur lors de l'ouverture du formulaire");
 					}
 				} else if (actionType === 'view') {
 					// TODO: Afficher modal justificatif

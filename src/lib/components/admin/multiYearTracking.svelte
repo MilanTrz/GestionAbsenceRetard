@@ -110,7 +110,7 @@
 						},
 						tooltip: {
 							callbacks: {
-								label: function(context) {
+								label: function (context) {
 									return context.label + ': ' + context.parsed + '%';
 								}
 							}
@@ -166,7 +166,7 @@
 					{#each availableYears as year}
 						<button
 							on:click={() => selectYear(year)}
-							class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 transition-colors {year ===
+							class="block w-full px-4 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 {year ===
 							selectedYear
 								? 'bg-gray-50 font-semibold'
 								: ''}"
@@ -179,10 +179,12 @@
 		</div>
 	</div>
 
-	<div class="mb-5 rounded-lg bg-gradient-to-br from-blue-50 via-blue-25 to-indigo-50 border border-blue-200 p-6 shadow-md">
+	<div
+		class="via-blue-25 mb-5 rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 shadow-md"
+	>
 		<h5 class="mb-6 text-sm font-semibold text-gray-900">Statistiques détaillées</h5>
 		<div class="flex justify-center">
-			<div class="w-64 h-64">
+			<div class="h-64 w-64">
 				<canvas bind:this={chartCanvas}></canvas>
 			</div>
 		</div>

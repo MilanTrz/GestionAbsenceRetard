@@ -47,7 +47,7 @@
 		const params = $page.url.searchParams;
 		const urlStartDate = params.get('startDate');
 		const urlStartTime = params.get('startTime');
-		
+
 		if (urlStartDate) {
 			startDate = urlStartDate;
 		}

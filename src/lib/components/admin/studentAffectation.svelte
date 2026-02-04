@@ -24,11 +24,15 @@
 		currentPage * itemsPerPage
 	);
 	$: currentFormation = paginatedFormations[0];
-	$: totalGroupPages = currentFormation ? Math.ceil(currentFormation.groupes.length / groupsPerPage) : 0;
-	$: paginatedGroups = currentFormation ? currentFormation.groupes.slice(
-		(currentGroupPage - 1) * groupsPerPage,
-		currentGroupPage * groupsPerPage
-	) : [];
+	$: totalGroupPages = currentFormation
+		? Math.ceil(currentFormation.groupes.length / groupsPerPage)
+		: 0;
+	$: paginatedGroups = currentFormation
+		? currentFormation.groupes.slice(
+				(currentGroupPage - 1) * groupsPerPage,
+				currentGroupPage * groupsPerPage
+			)
+		: [];
 	$: if (currentFormation) currentGroupPage = 1;
 	function affectStudent() {
 		isModalAffectUser = true;

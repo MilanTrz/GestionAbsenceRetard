@@ -14,8 +14,8 @@ export async function GET({ url }) {
 			{ id: 'groupe', title: 'Groupe' },
 			{ id: 'formation', title: 'Formation' },
 			{ id: 'role', title: 'Role' },
-			{id: 'domaine', title: 'Domaine' },
-			{id:'en_alternance', title: 'En_Alternance'}
+			{ id: 'domaine', title: 'Domaine' },
+			{ id: 'en_alternance', title: 'En_Alternance' }
 		];
 	} else if (type === 'absences') {
 		headers = [

@@ -13,8 +13,8 @@ export async function POST({ request }: RequestEvent) {
             DATE_FORMAT(n.DATE_NOTIFICATION, '%Y-%m-%d') AS DATE_NOTIFICATION,
             n.MOTIF,
             CASE 
-                WHEN n.REALISEE = 1 THEN 'Envoyée'
-                WHEN n.REALISEE = 0 AND n.DATE_NOTIFICATION < CURDATE() THEN 'Réglée'
+                WHEN n.REALISEE = 1 THEN 'Réalisée'
+                WHEN n.REALISEE = 0 THEN 'En attente'
                 ELSE 'En attente'
             END AS STATUT,
             n.COMPTE_RENDU

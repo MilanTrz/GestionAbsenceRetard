@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost:3306
--- Généré le : mar. 03 fév. 2026 à 09:04
+-- Généré le : mer. 04 fév. 2026 à 08:02
 -- Version du serveur : 10.11.13-MariaDB-0ubuntu0.24.04.1
 -- Version de PHP : 8.3.29
 
@@ -83,7 +83,9 @@ INSERT INTO `ABSENCE` (`ID`, `ID_ETUDIANT`, `JUSTIFIEE`, `DATE_SAISIE`, `SAISIE_
 (160, 78, b'0', '2026-01-13 09:00:00', 'Jean Dujardin', 'Absence sans justification', '2026-02-02 07:00:00', '2026-02-02 09:00:00'),
 (161, 79, b'0', '2026-01-13 09:00:00', 'Jean Dujardin', 'Raison médicale', '2026-02-03 07:00:00', '2026-02-03 11:00:00'),
 (162, 80, b'0', '2026-01-13 09:30:00', 'Jean Dujardin', 'Maladie', '2026-02-02 12:00:00', '2026-02-02 14:00:00'),
-(163, 81, b'0', '2026-01-13 09:30:00', 'Jean Dujardin', 'Bus en retard', '2026-02-02 14:00:00', '2026-02-02 16:00:00');
+(163, 81, b'0', '2026-01-13 09:30:00', 'Jean Dujardin', 'Bus en retard', '2026-02-02 14:00:00', '2026-02-02 16:00:00'),
+(166, 79, b'0', '2026-02-02 23:00:00', '12537184', 'Maladie', '2026-02-04 10:00:00', '2026-02-04 16:00:00'),
+(167, 79, b'0', '2026-02-02 23:00:00', '12537184', 'Maladie', '2026-01-01 06:00:00', '2026-01-01 16:00:00');
 
 -- --------------------------------------------------------
 
@@ -197,7 +199,7 @@ CREATE TABLE `ETUDIANT` (
   `ID` int(11) NOT NULL,
   `ID_UTILISATEUR` varchar(68) NOT NULL,
   `ID_GROUPE` int(11) DEFAULT NULL,
-  `EN_ALTERNANCE` smallint(6) DEFAULT NULL,
+  `EN_ALTERNANCE` smallint(6) DEFAULT 0,
   `ABANDON` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -322,11 +324,18 @@ CREATE TABLE `JUSTIFICATIF` (
   `ID_SECRETAIRE` int(11) DEFAULT NULL,
   `FICHIER_URL` varchar(255) DEFAULT NULL,
   `DATE_DEPOT` timestamp NULL DEFAULT current_timestamp(),
-  `STATUT_VALIDATION` smallint(6) DEFAULT NULL,
+  `STATUT_VALIDATION` bit(2) NOT NULL DEFAULT b'0',
   `VALIDEE_PAR` varchar(50) DEFAULT NULL,
   `DATE_VALIDATION` timestamp NULL DEFAULT NULL,
   `COMMENTAIRE` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `JUSTIFICATIF`
+--
+
+INSERT INTO `JUSTIFICATIF` (`ID`, `ID_ABSENCE`, `ID_SECRETAIRE`, `FICHIER_URL`, `DATE_DEPOT`, `STATUT_VALIDATION`, `VALIDEE_PAR`, `DATE_VALIDATION`, `COMMENTAIRE`) VALUES
+(3, 167, NULL, '/uploads/declaration-1770121146331-cours-ansible.pdf', '2026-02-02 23:00:00', b'00', NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -827,7 +836,7 @@ ALTER TABLE `UTILISATEUR`
 -- AUTO_INCREMENT pour la table `ABSENCE`
 --
 ALTER TABLE `ABSENCE`
-  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=164;
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=168;
 
 --
 -- AUTO_INCREMENT pour la table `ANNEE_FORMATION`
@@ -875,7 +884,7 @@ ALTER TABLE `GROUPE`
 -- AUTO_INCREMENT pour la table `JUSTIFICATIF`
 --
 ALTER TABLE `JUSTIFICATIF`
-  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `NOTIFICATION`
