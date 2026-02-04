@@ -38,14 +38,22 @@ export const GET: RequestHandler = async ({ url }) => {
 			const semNum = Number.parseInt(semesterNum);
 
 			if (!Number.isNaN(year) && !Number.isNaN(semNum)) {
+				const currentDate = new Date();
+				const currentYear = currentDate.getFullYear();
+				const currentMonth = currentDate.getMonth() + 1;
+				const currentAcademicYear = currentMonth >= 9 ? currentYear : currentYear - 1;
+
 				const isOdd = semNum % 2 === 1;
 
 				if (isOdd) {
 					semesterWhereClause = `AND DATE(a.DEBUT_ABSENCE) >= ? AND DATE(a.DEBUT_ABSENCE) < ?`;
-					semesterParams.push(`${year}-09-01`, `${year + 1}-02-01`);
+					semesterParams.push(`${currentAcademicYear}-09-01`, `${currentAcademicYear + 1}-02-01`);
 				} else {
 					semesterWhereClause = `AND DATE(a.DEBUT_ABSENCE) >= ? AND DATE(a.DEBUT_ABSENCE) < ?`;
-					semesterParams.push(`${year + 1}-02-01`, `${year + 1}-09-01`);
+					semesterParams.push(
+						`${currentAcademicYear + 1}-02-01`,
+						`${currentAcademicYear + 1}-09-01`
+					);
 				}
 			}
 		}

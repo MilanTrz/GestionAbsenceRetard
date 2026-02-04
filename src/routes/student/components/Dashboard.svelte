@@ -141,7 +141,8 @@
 	};
 
 	onMount(async () => {
-		await Promise.all([fetchSemesters(), fetchDashboardData()]);
+		await fetchSemesters();
+		await fetchDashboardData();
 	});
 
 	const absencesColumns = [
