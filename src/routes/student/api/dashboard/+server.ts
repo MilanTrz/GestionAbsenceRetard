@@ -26,7 +26,30 @@ export const GET: RequestHandler = async ({ url }) => {
 		const actualStudentId = student.ID;
 		const studentGroupId = student.ID_GROUPE as number | null;
 
-		// Fetch statistics: total absences, justified, unjustified
+		let semesterWhereClause = '';
+		const semesterParams: (string | number)[] = [];
+
+		const semesterId = url.searchParams.get('semesterId');
+		const semesterYear = url.searchParams.get('semesterYear');
+		const semesterNum = url.searchParams.get('semesterNum');
+
+		if (semesterId && semesterYear && semesterNum) {
+			const year = Number.parseInt(semesterYear);
+			const semNum = Number.parseInt(semesterNum);
+
+			if (!Number.isNaN(year) && !Number.isNaN(semNum)) {
+				const isOdd = semNum % 2 === 1;
+
+				if (isOdd) {
+					semesterWhereClause = `AND DATE(a.DEBUT_ABSENCE) >= ? AND DATE(a.DEBUT_ABSENCE) < ?`;
+					semesterParams.push(`${year}-09-01`, `${year + 1}-02-01`);
+				} else {
+					semesterWhereClause = `AND DATE(a.DEBUT_ABSENCE) >= ? AND DATE(a.DEBUT_ABSENCE) < ?`;
+					semesterParams.push(`${year + 1}-02-01`, `${year + 1}-09-01`);
+				}
+			}
+		}
+
 		const statsQuery = `
 			SELECT 
 				COUNT(*) as totalAbsences,
@@ -36,9 +59,10 @@ export const GET: RequestHandler = async ({ url }) => {
 			FROM ABSENCE a
 			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 			WHERE a.ID_ETUDIANT = ?
+			${semesterWhereClause}
 		`;
 
-		const [statsResult] = await pool.query(statsQuery, [actualStudentId]);
+		const [statsResult] = await pool.query(statsQuery, [actualStudentId, ...semesterParams]);
 		const statsRows = statsResult as {
 			totalAbsences: number;
 			unjustified: number;
@@ -63,11 +87,12 @@ export const GET: RequestHandler = async ({ url }) => {
 			FROM ABSENCE a
 			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
 			WHERE a.ID_ETUDIANT = ?
+			${semesterWhereClause}
 			ORDER BY a.DEBUT_ABSENCE DESC
 			LIMIT 5
 		`;
 
-		const [historyRows] = await pool.query(historyQuery, [actualStudentId]);
+		const [historyRows] = await pool.query(historyQuery, [actualStudentId, ...semesterParams]);
 
 		// Fetch alerts: unjustified absences
 		const alertsQuery = `
@@ -79,11 +104,12 @@ export const GET: RequestHandler = async ({ url }) => {
 				a.MOTIF as reason
 			FROM ABSENCE a
 			WHERE a.ID_ETUDIANT = ? AND a.JUSTIFIEE = 0
+			${semesterWhereClause}
 			ORDER BY a.DEBUT_ABSENCE DESC
 			LIMIT 3
 		`;
 
-		const [alertRows] = await pool.query(alertsQuery, [actualStudentId]);
+		const [alertRows] = await pool.query(alertsQuery, [actualStudentId, ...semesterParams]);
 
 		const historyRecords = historyRows as Record<string, unknown>[];
 		const alertRecords = alertRows as Record<string, unknown>[];

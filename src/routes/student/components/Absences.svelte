@@ -78,9 +78,11 @@
 				limit: String(pageSize)
 			});
 			if (selectedPeriod !== 'all') {
+				const endDate = new Date();
 				const startDate = new Date();
 				startDate.setDate(startDate.getDate() - Number(selectedPeriod));
-				//params.set('startDate', startDate.toISOString());
+				params.set('startDate', startDate.toISOString());
+				params.set('endDate', endDate.toISOString());
 			}
 			const response = await fetch(`/student/api/absences?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch absences');

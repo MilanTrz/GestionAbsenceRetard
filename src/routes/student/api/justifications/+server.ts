@@ -38,8 +38,18 @@ export const GET: RequestHandler = async ({ url }) => {
 		const whereParams: (string | number)[] = [actualStudentId];
 
 		if (statusFilter && statusFilter !== 'all') {
+			let statusValue: number;
+			if (statusFilter === 'En attente') {
+				statusValue = 0;
+			} else if (statusFilter === 'Approuvée') {
+				statusValue = 1;
+			} else if (statusFilter === 'Rejetée') {
+				statusValue = 2;
+			} else {
+				statusValue = 0;
+			}
 			whereParts.push('j.STATUT_VALIDATION = ?');
-			whereParams.push(statusFilter);
+			whereParams.push(statusValue);
 		}
 
 		if (periodFilter && periodFilter !== 'all') {

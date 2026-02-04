@@ -22,6 +22,7 @@
 		id: string;
 		label: string;
 		year: number;
+		numero_annee?: number;
 		semester: number;
 	};
 
@@ -34,10 +35,36 @@
 			const response = await fetch(`/api/semesters?studentId=${studentId}`);
 			if (!response.ok) throw new Error('Failed to fetch semesters');
 			const data = await response.json();
-			semesterOptions = data.semesters || [];
+			const fetchedSemesters = data.semesters || [];
 			noFormationMessage = data.message || null;
-			if (semesterOptions.length > 0) {
-				selectedSemester = semesterOptions[0];
+			
+			// Ajouter l'option "Tous les semestres" au début
+			semesterOptions = [
+				{ id: 'all', label: 'Tous les semestres', year: 0, numero_annee: 0, semester: 0 },
+				...fetchedSemesters
+			];
+			
+			if (fetchedSemesters.length > 0) {
+				const topSemesters = fetchedSemesters.slice(-2);
+				
+				const currentMonth = new Date().getMonth() + 1; // 1-12
+				const isOddSemester = currentMonth < 2 || currentMonth >= 9; // septembre à janvier
+				
+				if (topSemesters.length === 2) {
+					const semester1 = topSemesters[0];
+					const semester2 = topSemesters[1];
+					
+					const sem1Num = semester1.semester;
+					const sem2Num = semester2.semester;
+					
+					if (isOddSemester) {
+						selectedSemester = (sem1Num % 2 === 1) ? semester1 : semester2;
+					} else {
+						selectedSemester = (sem2Num % 2 === 0) ? semester2 : semester1;
+					}
+				} else if (topSemesters.length === 1) {
+					selectedSemester = topSemesters[0];
+				}
 			}
 		} catch (err) {
 			console.error('Error fetching semesters:', err);
@@ -48,7 +75,15 @@
 		try {
 			isLoading = true;
 			error = null;
-			const response = await fetch(`/student/api/dashboard?studentId=${studentId}`);
+			const params = new URLSearchParams({ studentId: studentId.toString() });
+			
+			if (selectedSemester && selectedSemester.id && selectedSemester.id !== 'all') {
+				params.set('semesterId', selectedSemester.id);
+				params.set('semesterYear', selectedSemester.year.toString());
+				params.set('semesterNum', selectedSemester.semester.toString());
+			}
+			
+			const response = await fetch(`/student/api/dashboard?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch dashboard data');
 			const data = await response.json();
 			stats = data.stats;
@@ -281,6 +316,7 @@
 						placeholder="Sélectionner un semestre"
 						onSelect={(option) => {
 							selectedSemester = semesterOptions.find(s => s.id === option.id) || null;
+							fetchDashboardData();
 						}}
 					/>
 				{/if}
