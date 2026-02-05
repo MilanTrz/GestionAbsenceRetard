@@ -6,6 +6,19 @@ from datetime import datetime
 with open(r'z:\gestionabsencesretards\src\lib\server\nexus.sql', 'r', encoding='utf-8') as f:
     sql_content = f.read()
 
+# ==================== EXTRACTION DES SÉANCES ====================
+
+# Extraire les séances par groupe
+seances_par_groupe = defaultdict(set)
+seance_pattern = r"INSERT INTO `SEANCE` \(.*?\) VALUES\s*(.*?)(?:;|--)"
+match = re.search(seance_pattern, sql_content, re.DOTALL)
+if match:
+    values = match.group(1)
+    for line in re.findall(r'\((\d+),\s*\d+,\s*(\d+)', values):
+        seance_id = int(line[0])
+        groupe_id = int(line[1])
+        seances_par_groupe[groupe_id].add(seance_id)
+
 # ==================== EXTRACTION DES DONNÉES ====================
 
 # Extraire les données de FORMATION
@@ -132,11 +145,15 @@ absences_repetees = len([e for e, count in absences_par_etud.items() if count >=
 alertes_actives = len([n for n in notifications_m1 if n.get('realisee', 0) == 0])
 convocations = len([n for n in notifications_m1 if n['type'] == 'CONVOCATION'])
 
-# 7. Taux d'assiduité global (approximation)
-total_incidents = len(absences_m1) + len(retards_m1)
-nb_sessions_approx = 20  # approximation
-expected = nb_etudiants * nb_sessions_approx
-taux_assiduity = max(0, ((expected - total_incidents) / expected * 100)) if expected > 0 else 0
+# 7. Taux d'assiduité global - uniquement absences (avec vraies séances)
+total_presences_possibles = 0
+for etud_id, etud_data in etudiants_m1.items():
+    groupe_id = etud_data['groupe_id']
+    nb_seances = len(seances_par_groupe.get(groupe_id, set()))
+    total_presences_possibles += nb_seances
+
+total_incidents = len(absences_m1)
+taux_assiduity = max(0, ((total_presences_possibles - total_incidents) / total_presences_possibles * 100)) if total_presences_possibles > 0 else 0
 
 # 8. Ratio absences/étudiants
 ratio_abs = len(set(absences_m1)) / nb_etudiants if nb_etudiants > 0 else 0
@@ -159,12 +176,22 @@ for groupe_nom in sorted(groupes_m1.keys()):
     nb_etud_groupe = groupes_m1[groupe_nom]
     abs_groupe = absences_par_groupe[groupe_nom]
     ret_groupe = retards_par_groupe[groupe_nom]
-    incidents = abs_groupe + ret_groupe
-    expected_groupe = nb_etud_groupe * nb_sessions_approx
+    
+    # Trouver le groupe_id correspondant
+    groupe_id = None
+    for etud_data in etudiants_m1.values():
+        if etud_data['groupe_nom'] == groupe_nom:
+            groupe_id = etud_data['groupe_id']
+            break
+    
+    nb_seances_groupe = len(seances_par_groupe.get(groupe_id, set()))
+    expected_groupe = nb_etud_groupe * nb_seances_groupe
+    incidents = abs_groupe
     taux_groupe = max(0, ((expected_groupe - incidents) / expected_groupe * 100)) if expected_groupe > 0 else 0
     
     print(f"\n{groupe_nom}:")
     print(f"  • Étudiants: {nb_etud_groupe}")
+    print(f"  • Séances: {nb_seances_groupe}")
     print(f"  • Taux d'assiduité: {taux_groupe:.2f}%")
     print(f"  • Absences: {abs_groupe}")
     print(f"  • Retards: {ret_groupe}")
