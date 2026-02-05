@@ -39,34 +39,69 @@ export async function POST({ request }: RequestEvent) {
 			[promotionName]
 		);
 
-		const [rowsAssiduiteMoyenne] = await pool.query<RowDataPacket[]>(
+		const [rowsGroups] = await pool.query<RowDataPacket[]>(
 			`
-            SELECT 
-			ROUND(
-				(COUNT(CASE WHEN abs.ID IS NULL THEN 1 END) * 100.0) / 
-				NULLIF(COUNT(s.ID), 0), 2
-			) AS taux_assiduité
-		FROM ETUDIANT e
-		JOIN GROUPE g ON e.ID_GROUPE = g.ID
-		JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
-		CROSS JOIN SEANCE s ON s.ID_GROUPE = g.ID
-		LEFT JOIN ABSENCE abs ON abs.ID_ETUDIANT = e.ID 
-			AND s.DATE_SEANCE BETWEEN DATE(abs.DEBUT_ABSENCE) AND DATE(abs.FIN_ABSENCE)
-		WHERE af.NOM = ?
-            `,
+			SELECT 
+				g.ID AS idGroupe,
+				COUNT(DISTINCT e.ID) AS nbStudents
+			FROM GROUPE g
+			JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
+			LEFT JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
+			WHERE af.NOM = ?
+			GROUP BY g.ID
+			`,
+			[promotionName]
+		);
+
+		const [rowsAbsences] = await pool.query<RowDataPacket[]>(
+			`
+			SELECT COUNT(DISTINCT a.ID) AS nbAbsences
+			FROM ABSENCE a
+			JOIN ETUDIANT e ON a.ID_ETUDIANT = e.ID
+			JOIN GROUPE g ON e.ID_GROUPE = g.ID
+			JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
+			WHERE af.NOM = ?
+			`,
+			[promotionName]
+		);
+
+		const [rowsRetards] = await pool.query<RowDataPacket[]>(
+			`
+			SELECT COUNT(DISTINCT r.ID) AS nbRetards
+			FROM RETARD r
+			JOIN ETUDIANT e ON r.ID_ETUDIANT = e.ID
+			JOIN GROUPE g ON e.ID_GROUPE = g.ID
+			JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
+			WHERE af.NOM = ?
+			`,
 			[promotionName]
 		);
 		const totalStudents = rowsTotalStudent[0]?.nbStudent || 0;
 		const totalAlertes = rowsTotalAlerte[0]?.nbAlerte || 0;
 		const totalConvocations = rowsTotalConvocation[0]?.nbConvocation || 0;
-		const totalAbsences = rowsAssiduiteMoyenne[0]?.taux_assiduité || 0;
-
+		const totalAbsences = rowsAbsences[0]?.nbAbsences || 0;
+		const totalRetards = rowsRetards[0]?.nbRetards || 0;
+		const sessionsPerStudent = 20;
+		const expectedSessions = rowsGroups.reduce(
+			(sum, row) => sum + (row.nbStudents || 0) * sessionsPerStudent,
+			0
+		);
+		const attendanceRate = expectedSessions
+			? Number((((expectedSessions - (totalAbsences + totalRetards)) * 100) / expectedSessions).toFixed(2))
+			: 0;
 		return new Response(
 			JSON.stringify({
 				totalStudents,
 				totalAlertes,
 				totalConvocations,
-				totalAbsences
+				attendanceRate,
+				debug: {
+					expectedSessions,
+					sessionsPerStudent,
+					totalAbsences,
+					totalRetards,
+					groups: rowsGroups
+				}
 			}),
 			{ status: 200 }
 		);

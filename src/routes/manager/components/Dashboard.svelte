@@ -22,7 +22,7 @@
 			if (!response.ok) throw new Error('Failed to fetch overview data');
 			const data = await response.json();
 			totalStudents = data.totalStudents ?? 0;
-			attendanceRate = data.totalAbsences ?? 0;
+			attendanceRate = data.attendanceRate ?? 0;
 			activeAlerts = data.totalAlertes ?? 0;
 			convocations = data.totalConvocations ?? 0;
 		} catch (error) {
