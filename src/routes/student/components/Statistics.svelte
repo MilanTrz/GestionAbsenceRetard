@@ -71,7 +71,7 @@
 				}
 
 				const summary = summarizeCourses(absence.courses || [], {
-					fallbackName: 'Cours',
+					fallbackName: 'Pas de cours',
 					maxVisible: 2,
 					includeCounts: false
 				});
