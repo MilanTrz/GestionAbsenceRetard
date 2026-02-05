@@ -13,13 +13,13 @@ export const GET: RequestHandler = async ({ url }) => {
 		const query = `
 			SELECT DISTINCT
 				g.NUMERO_ANNEE as numero_annee,
-				g.ANNEE_UNIVERSITAIRE as annee_universitaire,
+				af.ANNEE_UNIVERSITAIRE as annee_universitaire,
 				af.NOM as nom_annee_formation
 			FROM ETUDIANT e
 			JOIN GROUPE g ON e.ID_GROUPE = g.ID
 			LEFT JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
 			WHERE e.ID_UTILISATEUR = ?
-			ORDER BY g.ANNEE_UNIVERSITAIRE ASC, g.NUMERO_ANNEE ASC
+			ORDER BY af.ANNEE_UNIVERSITAIRE ASC, g.NUMERO_ANNEE ASC
 		`;
 
 		const [rows] = await pool.query<RowDataPacket[]>(query, [validation.value]);
@@ -50,7 +50,6 @@ export const GET: RequestHandler = async ({ url }) => {
 				}
 			];
 		});
-
 		return json({ semesters });
 	} catch (error) {
 		return createErrorResponse(error, 'Error fetching semesters');

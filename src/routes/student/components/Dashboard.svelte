@@ -82,11 +82,6 @@
 				params.set('semesterId', selectedSemester.id);
 				params.set('semesterYear', selectedSemester.year.toString());
 				params.set('semesterNum', selectedSemester.semester.toString());
-				console.log('Semester filter:', {
-					semesterId: selectedSemester.id,
-					semesterYear: selectedSemester.year,
-					semesterNum: selectedSemester.semester
-				});
 			}
 			
 			const response = await fetch(`/student/api/dashboard?${params.toString()}`);
@@ -173,9 +168,7 @@
 	};
 
 	onMount(async () => {
-		// D'abord charger les semestres et sélectionner le bon
 		await fetchSemesters();
-		// Puis charger les données du dashboard avec le semestre sélectionné
 		await fetchDashboardData();
 	});
 
