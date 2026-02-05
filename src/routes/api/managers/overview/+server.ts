@@ -95,13 +95,6 @@ export async function POST({ request }: RequestEvent) {
 				totalAlertes,
 				totalConvocations,
 				attendanceRate,
-				debug: {
-					expectedSessions,
-					sessionsPerStudent,
-					totalAbsences,
-					totalRetards,
-					groups: rowsGroups
-				}
 			}),
 			{ status: 200 }
 		);

@@ -37,7 +37,6 @@
 			});
 			const data = await response.json();
 			dataAlert = data.alertsGroup ?? [];
-			console.log('Fetched alerts:', dataAlert);
 			alertsPage = 1;
 		} catch (error) {
 			console.error('Error fetching alerts by group:', error);
