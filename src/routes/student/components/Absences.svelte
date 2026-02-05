@@ -6,6 +6,7 @@
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { LackRecord, StatusFilterValue, TypeFilterValue } from '$lib/types/absences';
 	import { statusPills, typePills, formatDateTime } from '$lib/utils/ui-constants';
+	import { summarizeCourses } from '$lib/utils/course-format';
 	import { sessionStore } from '$lib/store/sessionStore';
 
 	const session = sessionStore.get();
@@ -21,12 +22,11 @@
 	let isLoading = true;
 	let error: string | null = null;
 	const studentId = session?.userId || 1;
-	let attendanceRate = '0%';
-	let attendanceStats = {
-		attendanceRate: 0,
-		totalSessions: 0,
+	let cardStats = {
+		attendanceRateFormatted: '0%',
 		totalAbsences: 0,
-		presentSessions: 0
+		unjustified: 0,
+		justified: 0
 	};
 
 	const typeFilters: { label: string; value: TypeFilterValue }[] = [
@@ -49,17 +49,34 @@
 		{ id: 'all', label: 'Toute la période' }
 	];
 
+	const getSelectedPeriodRange = () => {
+		if (selectedPeriod === 'all') return null;
+		const endDate = new Date();
+		const startDate = new Date();
+		startDate.setDate(endDate.getDate() - Number(selectedPeriod));
+		return { startDate, endDate };
+	};
+
 	const fetchAttendanceRate = async () => {
 		try {
-			const response = await fetch(`/api/students/attendance-rate?studentId=${studentId}`);
+			const params = new URLSearchParams({
+				studentId: studentId.toString(),
+				scope: 'academicYear'
+			});
+			const range = getSelectedPeriodRange();
+			if (range) {
+				params.set('scope', 'range');
+				params.set('startDate', range.startDate.toISOString());
+				params.set('endDate', range.endDate.toISOString());
+			}
+			const response = await fetch(`/api/students/attendance-rate?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch attendance rate');
 			const data = await response.json();
-			attendanceRate = data.attendanceRateFormatted;
-			attendanceStats = {
-				attendanceRate: data.attendanceRate,
-				totalSessions: data.totalSessions,
-				totalAbsences: data.totalAbsences,
-				presentSessions: data.presentSessions
+			cardStats = {
+				attendanceRateFormatted: data.attendanceRateFormatted || '0%',
+				totalAbsences: data.totalAbsences || 0,
+				unjustified: data.unjustified || 0,
+				justified: data.justified || 0
 			};
 		} catch (err) {
 			console.error('Error fetching attendance rate:', err);
@@ -77,12 +94,10 @@
 				page: String(currentPage),
 				limit: String(pageSize)
 			});
-			if (selectedPeriod !== 'all') {
-				const endDate = new Date();
-				const startDate = new Date();
-				startDate.setDate(startDate.getDate() - Number(selectedPeriod));
-				params.set('startDate', startDate.toISOString());
-				params.set('endDate', endDate.toISOString());
+			const range = getSelectedPeriodRange();
+			if (range) {
+				params.set('startDate', range.startDate.toISOString());
+				params.set('endDate', range.endDate.toISOString());
 			}
 			const response = await fetch(`/student/api/absences?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch absences');
@@ -145,14 +160,13 @@
 			if (courses.length === 0 && !record.courseName) {
 				return '<p class="text-slate-400">Pas de cours</p>';
 			}
-			const allCourses = courses.length > 0 ? courses : [{ courseName: record.courseName }];
-			const uniqueCourseNames = [...new Set(allCourses.map(c => c.courseName).filter(Boolean))];
-			
-			const courseItems = uniqueCourseNames
-				.map((courseName) => `<p class="text-sm font-semibold text-slate-900">${courseName || 'Cours'}</p>`)
-				.join('');
-			const evaluationBadge = record.hasEvaluationImpact
-				? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>Eval</span>'
+			const summary = summarizeCourses(courses, {
+				fallbackName: record.courseName || 'Cours',
+				includeCounts: true
+			});
+			const courseItems = `<p class="text-sm font-semibold text-slate-900">${summary.labels.join(', ')}</p>`;
+			const evaluationBadge = summary.evaluationCount > 0
+				? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>${summary.evaluationCount} eval${summary.evaluationCount > 1 ? 's' : ''}</span>`
 				: '';
 			return `<div class="flex flex-wrap items-center gap-2">${courseItems}${evaluationBadge}</div>`;
 		}
@@ -211,6 +225,7 @@
 		selectedStatus = option.id as StatusFilterValue;
 		currentPage = 1;
 		fetchAbsences();
+		fetchAttendanceRate();
 	};
 
 	const setPeriodFilter = (option: { id: string; label: string }) => {
@@ -218,6 +233,7 @@
 		selectedPeriod = option.id;
 		currentPage = 1;
 		fetchAbsences();
+		fetchAttendanceRate();
 	};
 
 	const goToPrevious = () => {
@@ -234,17 +250,11 @@
 		}
 	};
 
-	$: totalAbsencesCount = absenceRows.filter((r) => r.type === 'Absence').length;
-	$: unjustifiedCount = absenceRows.filter(
-		(r) => r.type === 'Absence' && r.justificationStatus === 'Injustifiée'
-	).length;
-	$: justifiedCount = absenceRows.filter((r) => r.type === 'Absence' && r.justificationStatus === 'Justifiée').length;
-
 	$: absenceStats = [
-		{ label: 'Absences', value: String(totalAbsencesCount), iconClass: 'fa-solid fa-user-minus', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' },
-		{ label: 'Injustifiées', value: String(unjustifiedCount), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-		{ label: 'Justifiées', value: String(justifiedCount), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
-		{ label: 'Taux de présence', value: attendanceRate, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
+		{ label: 'Absences', value: String(cardStats.totalAbsences), iconClass: 'fa-solid fa-user-minus', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' },
+		{ label: 'Injustifiées', value: String(cardStats.unjustified), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
+		{ label: 'Justifiées', value: String(cardStats.justified), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
+		{ label: 'Taux de présence', value: cardStats.attendanceRateFormatted, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
 	];
 
 	const handleTableClick = async (event: MouseEvent) => {
@@ -318,6 +328,7 @@
 								selectedStatusOption = statusOptions[0];
 							}
 							fetchAbsences();
+							fetchAttendanceRate();
 						}}
 					>
 						{filter.label}

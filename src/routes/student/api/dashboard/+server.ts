@@ -3,6 +3,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { DashboardAbsenceRow } from '$lib/types/dashboard';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
+import { getSemesterDateRange } from '$lib/server/attendance-helpers';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -38,46 +39,11 @@ export const GET: RequestHandler = async ({ url }) => {
 			const semNum = Number.parseInt(semesterNum);
 
 			if (!Number.isNaN(year) && !Number.isNaN(semNum)) {
-				const currentDate = new Date();
-				const currentYear = currentDate.getFullYear();
-				const currentMonth = currentDate.getMonth() + 1;
-				const currentAcademicYear = currentMonth >= 9 ? currentYear : currentYear - 1;
-
-				const isOdd = semNum % 2 === 1;
-
-				if (isOdd) {
-					semesterWhereClause = `AND DATE(a.DEBUT_ABSENCE) >= ? AND DATE(a.DEBUT_ABSENCE) < ?`;
-					semesterParams.push(`${currentAcademicYear}-09-01`, `${currentAcademicYear + 1}-02-01`);
-				} else {
-					semesterWhereClause = `AND DATE(a.DEBUT_ABSENCE) >= ? AND DATE(a.DEBUT_ABSENCE) < ?`;
-					semesterParams.push(
-						`${currentAcademicYear + 1}-02-01`,
-						`${currentAcademicYear + 1}-09-01`
-					);
-				}
+				const { start, end } = getSemesterDateRange(semNum, year);
+				semesterWhereClause = `AND DATE(a.DEBUT_ABSENCE) >= ? AND DATE(a.DEBUT_ABSENCE) < ?`;
+				semesterParams.push(start, end);
 			}
 		}
-
-		const statsQuery = `
-			SELECT 
-				COUNT(*) as totalAbsences,
-				COALESCE(SUM(CASE WHEN a.JUSTIFIEE = 0 THEN 1 ELSE 0 END), 0) as unjustified,
-				COALESCE(SUM(CASE WHEN a.JUSTIFIEE = 1 THEN 1 ELSE 0 END), 0) as justified,
-				COALESCE(SUM(CASE WHEN j.STATUT_VALIDATION = 'En attente' THEN 1 ELSE 0 END), 0) as pending
-			FROM ABSENCE a
-			LEFT JOIN JUSTIFICATIF j ON a.id = j.ID_ABSENCE
-			WHERE a.ID_ETUDIANT = ?
-			${semesterWhereClause}
-		`;
-
-		const [statsResult] = await pool.query(statsQuery, [actualStudentId, ...semesterParams]);
-		const statsRows = statsResult as {
-			totalAbsences: number;
-			unjustified: number;
-			justified: number;
-			pending: number;
-		}[];
-		const stats = statsRows[0] || { totalAbsences: 0, unjustified: 0, justified: 0, pending: 0 };
 
 		// Fetch recent absence history (last 5)
 		const historyQuery = `
@@ -206,7 +172,6 @@ export const GET: RequestHandler = async ({ url }) => {
 		});
 
 		return json({
-			stats,
 			absenceHistory,
 			alerts
 		});

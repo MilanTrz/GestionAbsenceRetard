@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
+import { getCurrentAcademicYear, calculateAttendancePercent } from '$lib/server/attendance-helpers';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -25,30 +26,8 @@ export const GET: RequestHandler = async ({ url }) => {
 		const actualStudentId = student.ID;
 		const studentGroupId = student.ID_GROUPE as number | null;
 
-		// Fetch presence/absence statistics
-		const statsQuery = `
-			SELECT 
-				COUNT(DISTINCT s.id) as totalSessions,
-				COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as totalAbsences,
-				COUNT(DISTINCT s.id) - COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as presentSessions,
-				ROUND(((COUNT(DISTINCT s.id) - COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END)) / NULLIF(COUNT(DISTINCT s.id), 0) * 100), 2) as attendanceRate
-			FROM SEANCE s
-			INNER JOIN ETUDIANT e ON e.ID = ?
-			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
-				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= a.DEBUT_ABSENCE
-				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE)
-			WHERE s.DATE_SEANCE <= NOW() AND s.ID_GROUPE = e.ID_GROUPE
-		`;
-
-		const [statsResult] = await pool.query(statsQuery, [actualStudentId]);
-		const statsRow = (statsResult as unknown[])[0] as Record<string, unknown>;
-
-		const stats = {
-			presenceRate: (statsRow.attendanceRate as number) || 0,
-			totalAbsences: (statsRow.totalAbsences as number) || 0,
-			totalRetards: 0, // Can be extended with RETARD table query if needed
-			totalCourses: (statsRow.totalSessions as number) || 0
-		};
+		// Get current academic year
+		const { year: currentAcademicYear, nextYear } = getCurrentAcademicYear();
 
 		// Fetch recent absences
 		const absencesQuery = `
@@ -105,14 +84,13 @@ export const GET: RequestHandler = async ({ url }) => {
 
 		const recentAbsences = absenceRecords.map((r) => {
 			const courses = courseByAbsence.get(r.id as number) || [];
-			const firstCourse = courses[0];
 			return {
 				id: r.id,
 				type: r.type,
 				absenceDate: r.absenceDate,
+				absenceEndDate: r.absenceEndDate,
 				status: r.status,
-				courseName: firstCourse?.courseName,
-				courseCode: firstCourse?.courseCode
+				courses: courses
 			};
 		});
 
@@ -121,34 +99,66 @@ export const GET: RequestHandler = async ({ url }) => {
 			SELECT 
 				c.INTITULE as courseName,
 				COUNT(DISTINCT s.id) as totalSessions,
-				COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as absences,
-				ROUND((COUNT(DISTINCT s.id) - COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END)) / NULLIF(COUNT(DISTINCT s.id), 0) * 100, 2) as attendancePercent
+				COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as missedSessions
 			FROM SEANCE s
 			INNER JOIN COURS c ON s.ID_COURS = c.id
 			INNER JOIN ETUDIANT e ON e.ID = ?
 			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
-				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= a.DEBUT_ABSENCE
-				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE)
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) > a.DEBUT_ABSENCE
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) < a.FIN_ABSENCE
 			WHERE s.ID_GROUPE = e.ID_GROUPE
+				AND YEAR(s.DATE_SEANCE) IN (?, ?)
 			GROUP BY c.id, c.INTITULE
 			ORDER BY c.INTITULE ASC
-			LIMIT 3
+			LIMIT 10
 		`;
 
-		const [subjectRows] = await pool.query(subjectStatsQuery, [actualStudentId]);
+		const [subjectRows] = await pool.query(subjectStatsQuery, [actualStudentId, currentAcademicYear, nextYear]);
 		const subjectStats = (subjectRows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
+			const totalSessions = (r.totalSessions as number) || 1;
+			const missedSessions = (r.missedSessions as number) || 0;
+			const percent = calculateAttendancePercent(totalSessions, missedSessions);
 			return {
 				courseName: r.courseName,
-				percent: (r.attendancePercent as number) || 0,
-				summary: `${r.absences} absences sur ${r.totalSessions}`
+				percent,
+				summary: `${missedSessions} absences sur ${totalSessions}`
+			};
+		});
+
+		// Fetch monthly evolution (current academic year)
+		const monthlyQuery = `
+			SELECT 
+				DATE_FORMAT(s.DATE_SEANCE, '%Y-%m') as month,
+				COUNT(DISTINCT s.id) as totalSessions,
+				COUNT(DISTINCT CASE WHEN a.id IS NOT NULL THEN s.id END) as missedSessions
+			FROM SEANCE s
+			INNER JOIN ETUDIANT e ON e.ID = ?
+			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) > a.DEBUT_ABSENCE
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) < a.FIN_ABSENCE
+			WHERE s.ID_GROUPE = e.ID_GROUPE
+				AND YEAR(s.DATE_SEANCE) IN (?, ?)
+			GROUP BY DATE_FORMAT(s.DATE_SEANCE, '%Y-%m')
+			ORDER BY month ASC
+		`;
+
+		const [monthlyRows] = await pool.query(monthlyQuery, [actualStudentId, currentAcademicYear, nextYear]);
+		const monthlyEvolution = (monthlyRows as unknown[]).map((row: unknown) => {
+			const r = row as Record<string, unknown>;
+			const totalSessions = (r.totalSessions as number) || 1;
+			const missedSessions = (r.missedSessions as number) || 0;
+			const attendancePercent = calculateAttendancePercent(totalSessions, missedSessions);
+			return {
+				month: r.month,
+				attendancePercent
 			};
 		});
 
 		return json({
-			stats,
 			recentAbsences,
-			subjectStats
+			subjectStats,
+			monthlyEvolution
 		});
 	} catch (error) {
 		return createErrorResponse(error, 'Failed to fetch statistics');

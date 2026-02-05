@@ -6,6 +6,7 @@
 	import type { TableColumn, TableRow } from '$lib/types/table';
 	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
 	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
+	import { summarizeCourses } from '$lib/utils/course-format';
 	import { sessionStore } from '$lib/store/sessionStore';
 
 	const session = sessionStore.get();
@@ -81,18 +82,24 @@
 				params.set('semesterId', selectedSemester.id);
 				params.set('semesterYear', selectedSemester.year.toString());
 				params.set('semesterNum', selectedSemester.semester.toString());
+				console.log('Semester filter:', {
+					semesterId: selectedSemester.id,
+					semesterYear: selectedSemester.year,
+					semesterNum: selectedSemester.semester
+				});
 			}
 			
 			const response = await fetch(`/student/api/dashboard?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch dashboard data');
 			const data = await response.json();
-			stats = data.stats;
 			absencesHistory = data.absenceHistory;
 			alerts = data.alerts.map((alert: any) => ({
 				type: 'info',
 				title: alert.type,
 				description: alert.message
 			}));
+
+			await fetchCardStats();
 
 			// Fetch notifications
 			const notifResponse = await fetch(`/student/api/notifications?studentId=${studentId}`);
@@ -104,6 +111,31 @@
 			error = err instanceof Error ? err.message : 'Unknown error';
 		} finally {
 			isLoading = false;
+		}
+	};
+
+	const fetchCardStats = async () => {
+		try {
+			const params = new URLSearchParams({
+				studentId: studentId.toString(),
+				scope: selectedSemester && selectedSemester.id !== 'all' ? 'semester' : 'academicYear'
+			});
+
+			if (selectedSemester && selectedSemester.id !== 'all') {
+				params.set('semesterNum', selectedSemester.semester.toString());
+			}
+
+			const response = await fetch(`/api/students/attendance-rate?${params.toString()}`);
+			if (!response.ok) throw new Error('Failed to fetch card stats');
+			const data = await response.json();
+			stats = {
+				totalAbsences: data.totalAbsences || 0,
+				justified: data.justified || 0,
+				unjustified: data.unjustified || 0,
+				pending: data.pending || 0
+			};
+		} catch (err) {
+			console.error('Error fetching card stats:', err);
 		}
 	};
 
@@ -141,7 +173,9 @@
 	};
 
 	onMount(async () => {
+		// D'abord charger les semestres et sélectionner le bon
 		await fetchSemesters();
+		// Puis charger les données du dashboard avec le semestre sélectionné
 		await fetchDashboardData();
 	});
 
@@ -177,12 +211,17 @@
 			if (courses.length === 0 && !typedRow.courseName) {
 				return '<p class="text-slate-400 text-sm">Pas de cours</p>';
 			}
-			const visible = courses.length > 0 ? courses.slice(0, 2) : [{ courseName: typedRow.courseName }];
-			const extraCount = courses.length > visible.length ? courses.length - visible.length : 0;
-			const courseItems = visible
-				.map((course) => `<p class="text-sm font-semibold text-slate-900">${course.courseName || 'Cours'}</p>`)
+			const summary = summarizeCourses(courses, {
+				fallbackName: typedRow.courseName || 'Cours',
+				maxVisible: 2,
+				includeCounts: true
+			});
+			const courseItems = summary.labels
+				.map((label) => `<p class="text-sm font-semibold text-slate-900">${label}</p>`)
 				.join('');
-			const extras = extraCount > 0 ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${extraCount}</span>` : '';
+			const extras = summary.extraTypeCount > 0
+				? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${summary.extraTypeCount} (${summary.extraCourseCount})</span>`
+				: '';
 			const evaluationBadge = typedRow.hasEvaluationImpact
 				? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>Eval</span>'
 				: '';
