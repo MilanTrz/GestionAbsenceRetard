@@ -18,57 +18,13 @@ build:
 
 deploy:
   stage: deploy
-  image: python:3.11-alpine
-  variables:
-    NO_PROXY: "tiakin.fr,.tiakin.fr"
-    no_proxy: "tiakin.fr,.tiakin.fr"
+  image: alpine:latest
   dependencies:
     - build
   before_script:
-    - apk add --no-cache zip curl
-    - pip install requests
+    - apk add --no-cache rsync sshpass openssh-client
   script:
-    - zip -r build.zip build/
-    - |
-      python3 - <<EOF
-      import os
-      import sys
-      import requests
-
-      api_url = os.environ["PTERO_API_URL"].rstrip("/")
-      server_id = os.environ["PTERO_SERVER_ID"]
-      api_key = os.environ["PTERO_API_KEY"]
-
-      headers = {
-          "Authorization": f"Bearer {api_key}",
-          "Accept": "application/json",
-      }
-
-      session = requests.Session()
-      session.trust_env = False
-      upload_info = session.get(
-          f"{api_url}/api/client/servers/{server_id}/files/upload?directory=/",
-          headers=headers,
-          timeout=30,
-      )
-      if upload_info.status_code >= 400:
-          print(upload_info.status_code, upload_info.text)
-          sys.exit(1)
-
-      upload_url = upload_info.json()["attributes"]["url"]
-      with open("build.zip", "rb") as f:
-          files = {"files": ("build.zip", f)}
-          r = session.post(upload_url, files=files, timeout=120)
-          print(r.status_code, r.text)
-          if r.status_code >= 400:
-              sys.exit(1)
-      EOF
-    - |
-      curl -X POST "$PTERO_API_URL/api/client/servers/$PTERO_SERVER_ID/command" \
-        -H "Authorization: Bearer $PTERO_API_KEY" \
-        -H "Accept: application/json" \
-        -H "Content-Type: application/json" \
-        -d '{"command":"unzip -o build.zip -d . && rm -f build.zip"}'
+    - sshpass -p "$PTERO_PASSWORD" rsync -avz --delete --exclude '.env' -e "ssh -p 22 -o StrictHostKeyChecking=no" build/ $PTERO_USER@tiakin.fr:/var/lib/pterodactyl/volumes/$PTERO_SERVER_ID/
     - |
       curl -X POST "$PTERO_API_URL/api/client/servers/$PTERO_SERVER_ID/power" \
         -H "Authorization: Bearer $PTERO_API_KEY" \
