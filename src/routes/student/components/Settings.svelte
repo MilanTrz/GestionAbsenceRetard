@@ -386,7 +386,7 @@
 					</div>
 					<div class="space-y-2">
 						<label for="newPhone" class="text-sm font-semibold text-slate-700">Téléphone</label>
-						<input id="newPhone" type="tel" bind:value={newContactForm.phone} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />Preferences
+						<input id="newPhone" type="tel" bind:value={newContactForm.phone} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
 					</div>
 					<div class="space-y-2">
 						<label for="newEmail" class="text-sm font-semibold text-slate-700">Email</label>

@@ -2,6 +2,8 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
+import bcrypt from 'bcrypt';
+import type { RowDataPacket } from 'mysql2';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -129,9 +131,38 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				return json({ error: 'Missing password fields' }, { status: 400 });
 			}
 
-			// Password change logic would go here
-			// For now, returning success placeholder
-			return json({ success: true, message: 'Password changed successfully' });
+			try {
+				// Fetch current password hash
+				const [userRows] = await pool.query<RowDataPacket[]>(
+					'SELECT MOT_DE_PASSE FROM UTILISATEUR WHERE ID = ?',
+					[actualStudentId]
+				);
+
+				if (userRows.length === 0) {
+					return json({ error: 'User not found' }, { status: 404 });
+				}
+
+				const currentPasswordHash = userRows[0].MOT_DE_PASSE;
+
+				// Verify old password
+				const isOldPasswordValid = await bcrypt.compare(oldPassword, currentPasswordHash);
+				if (!isOldPasswordValid) {
+					return json({ error: 'Ancien mot de passe incorrect' }, { status: 400 });
+				}
+
+				// Hash new password
+				const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
+				// Update password
+				await pool.query(
+					'UPDATE UTILISATEUR SET MOT_DE_PASSE = ? WHERE ID = ?',
+					[hashedNewPassword, actualStudentId]
+				);
+
+				return json({ success: true, message: 'Mot de passe modifié avec succès' });
+			} catch (err) {
+				return createErrorResponse(err, 'Failed to change password');
+			}
 		}
 
 		return json({ error: 'Invalid action' }, { status: 400 });

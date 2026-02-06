@@ -39,7 +39,13 @@ export async function POST({ request, cookies }: RequestEvent) {
 		];
 
 		const [rows_group_formation] = (await pool.query(
-			'SELECT g.NOM as NOMGROUPE, f.NOM as NOMFORMATION from GROUPE g join FORMATION f on f.ID = g.ID_ANNEE_FORMATION join ETUDIANT e on e.ID_GROUPE = g.ID WHERE e.ID_UTILISATEUR = ?',
+			`SELECT 
+				g.NOM as NOMGROUPE, 
+				af.NOM as NOMFORMATION 
+			FROM GROUPE g 
+			INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION 
+			INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID 
+			WHERE e.ID_UTILISATEUR = ?`,
 			[idUser]
 		)) as [Array<{ NOMGROUPE: string; NOMFORMATION: string }>, unknown];
 		const userId = rows_id[0].ID;
