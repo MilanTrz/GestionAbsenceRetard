@@ -44,9 +44,9 @@ deploy:
           "Accept": "application/json",
       }
 
-        session = requests.Session()
-        session.trust_env = False
-        upload_info = session.get(
+      session = requests.Session()
+      session.trust_env = False
+      upload_info = session.get(
           f"{api_url}/api/client/servers/{server_id}/files/upload?directory=/",
           headers=headers,
           timeout=30,
