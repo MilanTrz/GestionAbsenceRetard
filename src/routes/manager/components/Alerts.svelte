@@ -14,7 +14,7 @@
 	let alertsPage: number = 1;
 	let alertsPerPage: number = 3;
 
-	$: selectedPromotion = $promotionStore;
+	$: selectedPromotion = $promotionStore.promotionName;
 
 	$: paginatedAlerts = dataAlert.slice(
 		(alertsPage - 1) * alertsPerPage,
@@ -38,6 +38,8 @@
 			const data = await response.json();
 			dataAlert = data.alertsGroup ?? [];
 			alertsPage = 1;
+
+			promotionStore.setAlertsCount(dataAlert.length);
 		} catch (error) {
 			console.error('Error fetching alerts by group:', error);
 		}
@@ -62,7 +64,7 @@
 </script>
 
 <section class="mb-6">
-	<p class="mb-4 font-semibold text-gray-700">Alertes de décrochage</p>
+	<p class="mb-4 font-semibold text-gray-700">Alertes sur un étudiant</p>
 	<div class="space-y-3">
 		{#each paginatedAlerts as alert}
 			<div

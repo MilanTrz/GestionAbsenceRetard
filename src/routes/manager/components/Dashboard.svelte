@@ -7,7 +7,8 @@
 	let activeAlerts: number = 0;
 	let convocations: number = 0;
 
-	$: selectedPromotion = $promotionStore;
+	$: selectedPromotion = $promotionStore.promotionName;
+	$: activeAlerts = $promotionStore.alertsCount;
 
 	async function getOverviewDataForPromotion() {
 		if (!selectedPromotion) return;
@@ -23,7 +24,6 @@
 			const data = await response.json();
 			totalStudents = data.totalStudents ?? 0;
 			attendanceRate = data.attendanceRate ?? 0;
-			activeAlerts = data.totalAlertes ?? 0;
 			convocations = data.totalConvocations ?? 0;
 		} catch (error) {
 			console.error('Error fetching overview data:', error);

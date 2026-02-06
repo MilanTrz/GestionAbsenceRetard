@@ -32,7 +32,7 @@
 			<DropDown
 				options={promotionsManager.map((promo) => promo.nom)}
 				placeholder="Choisir une promotion"
-				bind:selectedOption={$promotionStore}
+				bind:selectedOption={$promotionStore.promotionName}
 			/>
 		</div>
 	</section>

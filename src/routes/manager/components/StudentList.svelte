@@ -8,7 +8,7 @@
 	let currentPage: number = 1;
 	let studentsPerPage: number = 10;
 
-	$: selectedPromotion = $promotionStore;
+	$: selectedPromotion = $promotionStore.promotionName;
 
 	$: filteredStudents = studentsList.filter((student) => {
 		if (!searchTerm) return true;

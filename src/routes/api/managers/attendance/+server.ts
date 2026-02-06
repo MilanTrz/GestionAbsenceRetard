@@ -5,7 +5,6 @@ import type { attendanceGroupRow } from '$lib/models/attendanceGroupRow';
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
-
 		const [groups] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT 
@@ -21,9 +20,8 @@ export async function POST({ request }: RequestEvent) {
 		const attendanceGroup: attendanceGroupRow[] = [];
 
 		for (const group of groups) {
-
-	const [attendanceData] = await pool.query<RowDataPacket[]>(
-		`
+			const [attendanceData] = await pool.query<RowDataPacket[]>(
+				`
 		SELECT 
 			COUNT(DISTINCT CONCAT(e.ID, '-', s.ID)) AS TOTAL_PRESENCES,
 			COUNT(DISTINCT CASE WHEN a.ID IS NOT NULL THEN CONCAT(e.ID, '-', s.ID) END) AS TOTAL_ABSENCES
@@ -35,20 +33,23 @@ export async function POST({ request }: RequestEvent) {
 	WHERE 
 		e.ID_GROUPE = ?
 	`,
-	[group.ID_GROUPE]
-);	const totalPresences = attendanceData[0]?.TOTAL_PRESENCES || 0;
-	const totalAbsences = attendanceData[0]?.TOTAL_ABSENCES || 0;
+				[group.ID_GROUPE]
+			);
+			const totalPresences = attendanceData[0]?.TOTAL_PRESENCES || 0;
+			const totalAbsences = attendanceData[0]?.TOTAL_ABSENCES || 0;
 
-	const tauxAssiduité = totalPresences > 0
-		? Number((((totalPresences - totalAbsences) * 100) / totalPresences).toFixed(2))
-		: 0;
+			const tauxAssiduité =
+				totalPresences > 0
+					? Number((((totalPresences - totalAbsences) * 100) / totalPresences).toFixed(2))
+					: 0;
 
-	attendanceGroup.push({
-		groupName: group.NOM_GROUPE,
-		attendanceRate: tauxAssiduité
-	});
-	}
-	attendanceGroup.sort((a, b) => b.attendanceRate - a.attendanceRate);		return new Response(JSON.stringify({ attendanceGroup }), {
+			attendanceGroup.push({
+				groupName: group.NOM_GROUPE,
+				attendanceRate: tauxAssiduité
+			});
+		}
+		attendanceGroup.sort((a, b) => b.attendanceRate - a.attendanceRate);
+		return new Response(JSON.stringify({ attendanceGroup }), {
 			status: 200
 		});
 	} catch (error) {

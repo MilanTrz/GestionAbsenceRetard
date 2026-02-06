@@ -24,7 +24,7 @@
 	let userId: string = '';
 	let reasonConvocation: string = '';
 
-	$: selectedPromotion = $promotionStore;
+	$: selectedPromotion = $promotionStore.promotionName;
 
 	$: paginatedConvocations = manageConvocation.slice(
 		(convocationsPage - 1) * convocationsPerPage,

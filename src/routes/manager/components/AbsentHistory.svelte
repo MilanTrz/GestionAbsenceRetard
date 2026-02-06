@@ -4,29 +4,25 @@
 	let selectedPromotion: string = '';
 	let absenceHistory: { date: string; cours: string; nbAbsence: number; totalStudent: number }[] =
 		[];
-	let absenceFilter: string = 'global';
+	let selectedYear: number | null = null;
+	let selectedSemester: number | null = null;
 
 	let absenceHistoryPage: number = 1;
 	let absenceHistoryPerPage: number = 3;
 
-	$: selectedPromotion = $promotionStore;
+	$: selectedPromotion = $promotionStore.promotionName;
 
 	$: academicBounds = getAcademicBounds(absenceHistory);
 	$: filteredAbsenceHistory = absenceHistory.filter((item) => {
-		if (absenceFilter === 'global') {
-			return true;
-		}
 		const info = getAcademicInfo(item.date, academicBounds.minStartYear);
 		if (!info) {
 			return false;
 		}
-		if (absenceFilter.startsWith('year-')) {
-			const yearIndex = Number(absenceFilter.replace('year-', ''));
-			return info.yearIndex === yearIndex;
+		if (selectedYear !== null && info.yearIndex !== selectedYear) {
+			return false;
 		}
-		if (absenceFilter.startsWith('semester-')) {
-			const semesterIndex = Number(absenceFilter.replace('semester-', ''));
-			return info.semesterIndex === semesterIndex;
+		if (selectedSemester !== null && info.semesterIndex !== selectedSemester) {
+			return false;
 		}
 		return true;
 	});
@@ -71,6 +67,18 @@
 			return new Date(first, second - 1, third);
 		}
 		return new Date(third, second - 1, first);
+	}
+
+	function formatDisplayDate(dateString: string): string {
+		const parsed = parseDate(dateString);
+		if (!parsed) {
+			return dateString;
+		}
+		return new Intl.DateTimeFormat('fr-FR', {
+			day: '2-digit',
+			month: '2-digit',
+			year: 'numeric'
+		}).format(parsed);
 	}
 
 	function getAcademicStartYear(date: Date): number {
@@ -143,22 +151,62 @@
 
 <section class="rounded-lg bg-white p-6 shadow-sm">
 	<h4 class="mb-4 text-lg font-semibold">Historique des absences</h4>
-	<div class="mb-4 flex flex-wrap items-center gap-3">
-		<label class="text-sm font-medium text-gray-700" for="absence-filter"> Filtrer </label>
-		<select
-			id="absence-filter"
-			class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-			bind:value={absenceFilter}
-			on:change={() => (absenceHistoryPage = 1)}
-		>
-			<option value="global">Global</option>
+	<div class="mb-4 flex flex-col gap-3">
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="text-sm font-medium text-gray-700">Année</span>
+			<button
+				class="rounded-md border px-3 py-1 text-sm transition {selectedYear === null
+					? 'border-blue-500 bg-blue-50 text-blue-700'
+					: 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}"
+				on:click={() => {
+					selectedYear = null;
+					absenceHistoryPage = 1;
+				}}
+			>
+				Toutes
+			</button>
 			{#each Array.from({ length: academicBounds.totalYears }, (_, index) => index + 1) as year}
-				<option value={`year-${year}`}>Année {year}</option>
+				{@const yearStart = academicBounds.minStartYear + year - 1}
+				<button
+					class="rounded-md border px-3 py-1 text-sm transition {selectedYear === year
+						? 'border-blue-500 bg-blue-50 text-blue-700'
+						: 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}"
+					on:click={() => {
+						selectedYear = year;
+						absenceHistoryPage = 1;
+					}}
+				>
+					{yearStart}-{yearStart + 1}
+				</button>
 			{/each}
+		</div>
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="text-sm font-medium text-gray-700">Semestre</span>
+			<button
+				class="rounded-md border px-3 py-1 text-sm transition {selectedSemester === null
+					? 'border-blue-500 bg-blue-50 text-blue-700'
+					: 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}"
+				on:click={() => {
+					selectedSemester = null;
+					absenceHistoryPage = 1;
+				}}
+			>
+				Tous
+			</button>
 			{#each Array.from({ length: academicBounds.totalSemesters }, (_, index) => index + 1) as semester}
-				<option value={`semester-${semester}`}>Semestre {semester}</option>
+				<button
+					class="rounded-md border px-3 py-1 text-sm transition {selectedSemester === semester
+						? 'border-blue-500 bg-blue-50 text-blue-700'
+						: 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}"
+					on:click={() => {
+						selectedSemester = semester;
+						absenceHistoryPage = 1;
+					}}
+				>
+					Semestre {semester}
+				</button>
 			{/each}
-		</select>
+		</div>
 	</div>
 	<div class="space-y-3">
 		{#each paginatedAbsenceHistory as data}
@@ -166,7 +214,9 @@
 				class="flex items-center justify-between rounded-lg border border-orange-100 bg-orange-50 p-4"
 			>
 				<div class="flex-1">
-					<p class="font-medium text-gray-900">{data.date} - {data.cours}</p>
+					<p class="font-medium text-gray-900">
+						{formatDisplayDate(data.date)} - {data.cours}
+					</p>
 					<p class="text-sm text-gray-600">
 						{data.nbAbsence} absents sur {data.totalStudent} étudiants
 					</p>

@@ -14,7 +14,7 @@
 		attendanceRate: 0
 	};
 
-	$: selectedPromotion = $promotionStore;
+	$: selectedPromotion = $promotionStore.promotionName;
 
 	$: if (selectedPromotion) {
 		getAllGlobalStatistics();
@@ -53,30 +53,20 @@
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 
-		const attendancePercentage = globalStatistics.attendanceRate ?? 0;
-		const absencePercentage = 100 - attendancePercentage;
 		const totalAbsences = globalStatistics.totalAbsences ?? 0;
 		const totalLatenesses = globalStatistics.totalLatenesses ?? 0;
-
-		let absenceOnlyPercentage = absencePercentage;
-		let latenessPercentage = 0;
-
-		if (totalAbsences > 0 || totalLatenesses > 0) {
-			const total = totalAbsences + totalLatenesses;
-			absenceOnlyPercentage = (totalAbsences / total) * absencePercentage;
-			latenessPercentage = (totalLatenesses / total) * absencePercentage;
-		}
+		const total = totalAbsences + totalLatenesses || 1;
 
 		chartInstance = new Chart(ctx, {
 			type: 'doughnut',
 			data: {
-				labels: ['Présences', 'Absences', 'Retards'],
+				labels: ['Absences', 'Retards'],
 				datasets: [
 					{
-						label: 'Assiduité',
-						data: [attendancePercentage, absenceOnlyPercentage, latenessPercentage],
-						backgroundColor: ['#10b981', '#ef4444', '#f97316'],
-						borderColor: ['#059669', '#dc2626', '#ea580c'],
+						label: 'Incidents',
+						data: [totalAbsences, totalLatenesses],
+						backgroundColor: ['#ef4444', '#f97316'],
+						borderColor: ['#dc2626', '#ea580c'],
 						borderWidth: 2
 					}
 				]
@@ -86,14 +76,14 @@
 				maintainAspectRatio: true,
 				plugins: {
 					legend: {
-						position: 'bottom'
+						display: false
 					},
 					tooltip: {
 						callbacks: {
 							label: function (context) {
 								const label = context.label || '';
 								const value = context.parsed || 0;
-								return label + ': ' + value.toFixed(2) + '%';
+								return label + ': ' + value;
 							}
 						}
 					}
@@ -108,13 +98,7 @@
 	<div class="mb-4 flex w-full items-center justify-center">
 		<canvas id="attendanceChart" class="max-h-64"></canvas>
 	</div>
-	<div class="mt-4 grid w-full grid-cols-3 gap-4 text-center">
-		<div class="rounded-lg bg-green-50 p-3">
-			<p class="text-sm font-medium text-gray-600">Taux d'assiduité</p>
-			<p class="text-2xl font-bold text-green-600">
-				{globalStatistics.attendanceRate?.toFixed(2) ?? 0}%
-			</p>
-		</div>
+	<div class="mt-4 grid w-full grid-cols-2 gap-4 text-center">
 		<div class="rounded-lg bg-red-50 p-3">
 			<p class="text-sm font-medium text-gray-600">Absences</p>
 			<p class="text-2xl font-bold text-red-600">{globalStatistics.totalAbsences ?? 0}</p>

@@ -87,14 +87,14 @@ export async function POST({ request }: RequestEvent) {
 			0
 		);
 		const attendanceRate = expectedSessions
-			? Number((((expectedSessions - (totalAbsences + totalRetards)) * 100) / expectedSessions).toFixed(2))
+			? Number((((expectedSessions - totalAbsences) * 100) / expectedSessions).toFixed(2))
 			: 0;
 		return new Response(
 			JSON.stringify({
 				totalStudents,
 				totalAlertes,
 				totalConvocations,
-				attendanceRate,
+				attendanceRate
 			}),
 			{ status: 200 }
 		);

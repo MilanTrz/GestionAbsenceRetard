@@ -4,7 +4,7 @@
 	let selectedPromotion: string = '';
 	let groupAttendanceData: { groupName: string; attendanceRate: number }[] = [];
 
-	$: selectedPromotion = $promotionStore;
+	$: selectedPromotion = $promotionStore.promotionName;
 
 	$: if (selectedPromotion) {
 		getAttendanceByGroup();
