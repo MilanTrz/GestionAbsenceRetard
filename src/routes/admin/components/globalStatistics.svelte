@@ -11,11 +11,11 @@
 
 	const currentYear = new Date().getFullYear();
 	const schoolYears = [
-		`${currentYear}-${currentYear + 1}`,
-		`${currentYear - 1}-${currentYear}`,
-		`${currentYear - 2}-${currentYear - 1}`
+		`2025-2026`,
+		`${currentYear - 2}-${currentYear - 1}`,
+		`${currentYear - 3}-${currentYear -  2}`,
 	];
-	let selectedYear = schoolYears[0];
+	let selectedYear = '2025-2026';
 
 	$: totalIncident = totalAbsence + totalRetard;
 	$: formations = rawFormations.map((f) => ({
@@ -138,21 +138,21 @@
 	</div>
 
 	{#if totalPages > 1}
-		<div class="mt-6 flex items-center justify-center gap-2">
+		<div class="mt-6 flex items-center justify-center gap-4">
 			<button
 				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
 				disabled={currentPage === 1}
-				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 hover:bg-gray-300 disabled:opacity-50"
 			>
 				← Précédent
 			</button>
-			<span class="text-sm text-gray-600">
+			<span class="text-base text-gray-600">
 				Page {currentPage} sur {totalPages}
 			</span>
 			<button
 				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
 				disabled={currentPage === totalPages}
-				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 hover:bg-gray-300 disabled:opacity-50"
 			>
 				Suivant →
 			</button>

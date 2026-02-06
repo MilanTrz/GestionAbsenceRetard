@@ -3,12 +3,13 @@ import type { RowDataPacket } from 'mysql2';
 import { createObjectCsvWriter } from 'csv-writer';
 
 export async function POST({ request }) {
-	const { startDate, endDate } = await request.json();
+	const { formation, startDate, endDate } = await request.json();
 	try {
+		
 		const [formationStats] = await pool.query<RowDataPacket[]>(`
 			SELECT
 				f.NOM AS formation_name,
-				COUNT(DISTINCT u.ID) AS total_students,
+				COUNT(DISTINCT e.ID_UTILISATEUR) AS total_students,
 				COUNT(DISTINCT abs.ID) AS total_absences,
 				COUNT(DISTINCT ret.ID) AS total_retards,
 				COUNT(DISTINCT n.ID) AS total_notifications
@@ -17,11 +18,10 @@ export async function POST({ request }) {
 			LEFT JOIN GROUPE g ON af.ID = g.ID_ANNEE_FORMATION
 			LEFT JOIN ETUDIANT e ON g.ID = e.ID_GROUPE
 			LEFT JOIN UTILISATEUR u ON e.ID_UTILISATEUR = u.ID
-			LEFT JOIN ABSENCE abs ON e.ID = abs.ID_ETUDIANT
-			LEFT JOIN RETARD ret ON e.ID = ret.ID_ETUDIANT
-			LEFT JOIN NOTIFICATION n ON e.ID = n.ID_ETUDIANT
-			WHERE u.ROLES = 'ETUDIANT' OR u.ID IS NULL
-			${startDate && endDate ? `AND (abs.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}' OR ret.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}' OR n.DATE_NOTIFICATION BETWEEN '${startDate}' AND '${endDate}')` : ''}
+			LEFT JOIN ABSENCE abs ON e.ID = abs.ID_ETUDIANT ${startDate && endDate ? `AND abs.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}'` : ''}
+			LEFT JOIN RETARD ret ON e.ID = ret.ID_ETUDIANT ${startDate && endDate ? `AND ret.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}'` : ''}
+			LEFT JOIN NOTIFICATION n ON e.ID = n.ID_ETUDIANT ${startDate && endDate ? `AND n.DATE_NOTIFICATION BETWEEN '${startDate}' AND '${endDate}'` : ''}
+			WHERE (u.ROLES = 'ETUDIANT' OR u.ID IS NULL) ${formation && formation.trim() !== '' ? `AND f.NOM = '${formation}'` : ''}
 			GROUP BY f.ID, f.NOM
 		`);
 

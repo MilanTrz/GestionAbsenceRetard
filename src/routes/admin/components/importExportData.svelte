@@ -91,12 +91,10 @@
 	});
 
 	async function handleExport() {
-		const group = selectedGroup || 'all';
 		await fetch('/api/export/exportUser', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
-				group,
 				formation: selectedFormation,
 				startDate,
 				endDate
@@ -120,6 +118,7 @@
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
+				formation: selectedFormation,
 				startDate,
 				endDate
 			})

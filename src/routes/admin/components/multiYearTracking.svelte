@@ -28,14 +28,8 @@
 	}
 
 	function generateYears() {
-		const currentYear = new Date().getFullYear();
-		const years = [];
-		for (let i = 0; i < 3; i++) {
-			const startYear = currentYear - i;
-			years.push(`${startYear}-${startYear + 1}`);
-		}
-		availableYears = years;
-		selectedYear = years[0]; 
+		availableYears = ['2025-2026', '2024-2025', '2023-2024'];
+		selectedYear = '2025-2026';
 	}
 
 	async function getAllStudentPromotions() {
