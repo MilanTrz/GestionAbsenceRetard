@@ -3,6 +3,7 @@
 	import { sessionStore } from '$lib/store/sessionStore';
 	import type { sessionData } from '$lib/store/sessionStore';
 	import { onMount } from 'svelte';
+	import logoLogin from '$lib/assets/loginImage/logo_login_page.png';
 
 	let specialIdUser: string = '';
 	let passwordUser: string = '';
@@ -108,7 +109,7 @@
 			<div class="mb-4 flex justify-center">
 				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-gray-600">
 					<img
-						src="/src/lib/assets/loginImage/logo_login_page.png"
+						src={logoLogin}
 						alt="logoLogin"
 						width="64"
 						height="64"

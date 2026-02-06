@@ -1,6 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import type { User } from '$lib/models/User';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
 

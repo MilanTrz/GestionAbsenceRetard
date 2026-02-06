@@ -1,5 +1,5 @@
 import pool from '$lib/server/db';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from './$types';
 import jwt from 'jsonwebtoken';

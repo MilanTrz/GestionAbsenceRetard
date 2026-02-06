@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import type { RowDataPacket } from 'mysql2';
 
 export const GET: RequestHandler = async ({ url }) => {
