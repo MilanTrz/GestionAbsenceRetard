@@ -28,17 +28,28 @@ jobs:
       - name: Archive build
         run: cd build && zip -r ../build.zip . && cd ..
       
-      - name: Copy build to server
-        uses: appleboy/scp-action@master
+      - name: Create Release
+        uses: actions/create-release@v1
+        id: create_release
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          password: ${{ secrets.SSH_PASSWORD }}
-          port: 22
-          source: "build.zip"
-          target: "/var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }}"
+          tag_name: release-${{ github.run_number }}
+          release_name: Build ${{ github.run_number }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
-      - name: Extract and cleanup
+      - name: Upload Release Asset
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./build.zip
+          asset_name: build.zip
+          asset_content_type: application/zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Deploy and extract
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -47,6 +58,7 @@ jobs:
           port: 22
           script: |
             cd /var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }}
+            wget -q https://github.com/${{ github.repository }}/releases/latest/download/build.zip -O build.zip
             unzip -o build.zip
             rm -f build.zip
       
