@@ -19,6 +19,9 @@ build:
 deploy:
   stage: deploy
   image: python:3.11-alpine
+  variables:
+    NO_PROXY: "tiakin.fr,.tiakin.fr"
+    no_proxy: "tiakin.fr,.tiakin.fr"
   dependencies:
     - build
   before_script:
@@ -41,7 +44,9 @@ deploy:
           "Accept": "application/json",
       }
 
-      upload_info = requests.get(
+        session = requests.Session()
+        session.trust_env = False
+        upload_info = session.get(
           f"{api_url}/api/client/servers/{server_id}/files/upload?directory=/",
           headers=headers,
           timeout=30,
@@ -53,7 +58,7 @@ deploy:
       upload_url = upload_info.json()["attributes"]["url"]
       with open("build.zip", "rb") as f:
           files = {"files": ("build.zip", f)}
-          r = requests.post(upload_url, files=files, timeout=120)
+          r = session.post(upload_url, files=files, timeout=120)
           print(r.status_code, r.text)
           if r.status_code >= 400:
               sys.exit(1)
