@@ -2,9 +2,6 @@ stages:
   - build
   - deploy
 
-variables:
-  NODE_ENV: production
-
 build:
   stage: build
   image: node:latest
@@ -13,7 +10,7 @@ build:
       - node_modules/
   script:
     - npm install
-    - npm run build
+    - NODE_ENV=production npm run build
   artifacts:
     paths:
       - build/
