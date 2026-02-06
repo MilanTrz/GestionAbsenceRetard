@@ -1,0 +1,57 @@
+name: Deploy to Pterodactyl
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm install
+      
+      - name: Build
+        run: NODE_ENV=production npm run build
+      
+      - name: Archive build
+        run: cd build && zip -r ../build.zip . && cd ..
+      
+      - name: Copy build to server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: 2022
+          source: "build.zip"
+          target: "/"
+      
+      - name: Extract and cleanup
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: 2022
+          script: |
+            unzip -o build.zip
+            rm -f build.zip
+      
+      - name: Restart server
+        run: |
+          curl -X POST "${{ secrets.PTERO_API_URL }}/api/client/servers/${{ secrets.PTERO_SERVER_ID }}/power" \
+            -H "Authorization: Bearer ${{ secrets.PTERO_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"signal":"restart"}'
