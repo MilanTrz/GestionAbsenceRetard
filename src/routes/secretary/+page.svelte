@@ -1,39 +1,30 @@
 <script lang="ts">
-  import Card from '$lib/components/Card.svelte';
-  import RecentAbsences from '$lib/components/secretary/RecentAbsences.svelte';
-  import QuickActions from '$lib/components/secretary/QuickActions.svelte';
-  import Alerts from '$lib/components/secretary/Alerts.svelte';
-  import { dashboardMock } from '$lib/mocks/dashboardMock';
+  import { page } from '$app/stores';
 
-  let selectedClass = '';
+  import Dashboard from '$lib/components/secretary/pages/Dashboard.svelte';
+  import Students from '$lib/components/secretary/pages/Students.svelte';
+  import Absences from '$lib/components/secretary/pages/Absences.svelte';
+  import Justificatifs from '$lib/components/secretary/pages/Justificatifs.svelte';
+  import Alertes from '$lib/components/secretary/pages/Alertes.svelte';
+  import DS from '$lib/components/secretary/pages/DS.svelte';
+  import Statistics from '$lib/components/secretary/pages/Statistics.svelte';
+  import Settings from '$lib/components/secretary/pages/Settings.svelte';
 
-  // Générer recentAbsences depuis ton mock pour test
-  let recentAbsences = dashboardMock.absentsStudents.map(s => ({
-    id: s.id,
-    studentName: s.name,
-    date: s.date,
-    module: s.cours,
-    justificatif: s.justification,
-    statut: s.justification === 'Non justifiée' ? 'Urgence' : s.justification === 'Ajouté' ? 'À vérifier' : 'OK',
-    action: s.justification === 'Validé' ? 'Archiver' : 'Valider'
-  }));
+  const components: Record<string, any> = {
+    dashboard: Dashboard,
+    students: Students,
+    absences: Absences,
+    justificatifs: Justificatifs,
+    alertes: Alertes,
+    ds: DS,
+    statistics: Statistics,
+    settings: Settings
+  };
+
+  $: currentCategory = $page.url.searchParams.get('cat') || 'dashboard';
+  $: CurrentComponent = components[currentCategory] || Dashboard;
 </script>
 
-<main class="bg-gray-100 min-h-screen p-8 space-y-8">
-  <h1 class="text-2xl font-bold text-gray-800">Secrétariat pédagogique</h1>
-
-  <!-- Résumé statistique -->
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <Card label="Absences ce semestre" value={dashboardMock.individualStudent.stats.totalAbsences.toString()} />
-    <Card label="Absences non justifiées" value={dashboardMock.individualStudent.stats.unjustifiedAbsences.toString()} />
-    <Card label="DS à rattraper" value={dashboardMock.individualStudent.stats.dsToCatchUp.toString()} />
-    <Card label="Classes" value={dashboardMock.classes.length.toString()} />
-  </div>
-
-  <!-- Tableau des absences récentes -->
-  <RecentAbsences />
-  <QuickActions />
-  <Alerts  />
-
-
-</main>
+<div class="p-6">
+  <svelte:component this={CurrentComponent} />
+</div>
