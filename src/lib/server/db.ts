@@ -1,10 +1,11 @@
 import mysql from 'mysql2/promise';
+import { env } from '$env/dynamic/private';
 
 const pool = mysql.createPool({
-	host: process.env.MYSQL_HOST,
-	user: process.env.MYSQL_USER,
-	password: process.env.MYSQL_PASSWORD,
-	database: process.env.MYSQL_DATABASE,
+	host: env.MYSQL_HOST,
+	user: env.MYSQL_USER,
+	password: env.MYSQL_PASSWORD,
+	database: env.MYSQL_DATABASE,
 	connectionLimit: 10
 });
 
