@@ -7,7 +7,7 @@ variables:
 
 build:
   stage: build
-  image: node:18
+  image: node:latest
   script:
     - npm ci
     - npm run build
