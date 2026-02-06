@@ -7,7 +7,7 @@ export async function GET() {
 		const [rows] = await pool.query<FormationRow[]>(`
     SELECT  
         f.NOM as formation_nom, 
-        g.ANNEE_UNIVERSITAIRE,   
+        af.ANNEE_UNIVERSITAIRE,   
         g.NOM as groupe_nom,  
         COUNT(e.ID) as nombre_etudiants
     FROM FORMATION f
@@ -15,8 +15,7 @@ export async function GET() {
     INNER JOIN GROUPE g ON g.ID_ANNEE_FORMATION = af.ID
     LEFT JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
     WHERE f.ACTIVE = 1 
-        AND g.ANNEE_UNIVERSITAIRE = 2024 || g.ANNEE_UNIVERSITAIRE = 2025
-    GROUP BY f.ID, f.NOM, g.ID, g.NOM, g.ANNEE_UNIVERSITAIRE
+    GROUP BY f.ID, f.NOM, af.ID, af.ANNEE_UNIVERSITAIRE, g.ID, g.NOM
     ORDER BY f.NOM, g.NOM
 `);
 		const formations = rows.reduce((acc: Record<string, Formation>, row: FormationRow) => {

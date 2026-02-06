@@ -1,8 +1,13 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
+import type { RequestEvent } from '@sveltejs/kit';
 
-export async function POST({ request }) {
+export async function POST({ request }: RequestEvent) {
 	const { yearsChoose } = await request.json();
+	
+	const startYear = yearsChoose.split('-')[0];
+	const endYear = parseInt(yearsChoose.split('-')[1]);
+	
 	try {
 		const [rowsAbandonment] = await pool.query<RowDataPacket[]>(
 			`
@@ -14,42 +19,64 @@ export async function POST({ request }) {
 				) as taux_abandon
 			FROM ETUDIANT E
 			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
-			WHERE G.ANNEE_UNIVERSITAIRE = ?
+			INNER JOIN ANNEE_FORMATION AF ON G.ID_ANNEE_FORMATION = AF.ID
+			WHERE AF.ANNEE_UNIVERSITAIRE = ?
 			`,
-			[yearsChoose]
+			[startYear]
 		);
 
 		const [rowsAbsence] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT 
 				ROUND(
-					(COUNT(DISTINCT CASE WHEN A.ID IS NOT NULL THEN E.ID END) * 100.0) / 
-					NULLIF(COUNT(DISTINCT E.ID), 0),
-					2
+					COALESCE(
+						(SELECT COUNT(DISTINCT A.ID_ETUDIANT) 
+						 FROM ABSENCE A
+						 INNER JOIN ETUDIANT E2 ON A.ID_ETUDIANT = E2.ID
+						 INNER JOIN GROUPE G2 ON E2.ID_GROUPE = G2.ID
+						 INNER JOIN ANNEE_FORMATION AF2 ON G2.ID_ANNEE_FORMATION = AF2.ID
+						 WHERE AF2.ANNEE_UNIVERSITAIRE = ?
+						   AND (
+							   (YEAR(A.DEBUT_ABSENCE) = ? AND MONTH(A.DEBUT_ABSENCE) >= 9) OR
+							   (YEAR(A.DEBUT_ABSENCE) = ? AND MONTH(A.DEBUT_ABSENCE) <= 6)
+						   )
+						) * 100.0 / NULLIF(COUNT(DISTINCT E.ID), 0),
+						0
+					), 2
 				) as taux_absence
 			FROM ETUDIANT E
 			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
-			LEFT JOIN ABSENCE A ON A.ID_ETUDIANT = E.ID 
-				AND YEAR(A.DEBUT_ABSENCE) = ?
-			WHERE G.ANNEE_UNIVERSITAIRE = ?
+			INNER JOIN ANNEE_FORMATION AF ON G.ID_ANNEE_FORMATION = AF.ID
+			WHERE AF.ANNEE_UNIVERSITAIRE = ?
 			`,
-			[yearsChoose, yearsChoose]
+			[startYear, startYear, endYear, startYear]
 		);
+		
 		const [rowsLatenesses] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT 
 				ROUND(
-					(COUNT(DISTINCT CASE WHEN R.ID IS NOT NULL THEN E.ID END) * 100.0) / 
-					NULLIF(COUNT(DISTINCT E.ID), 0),
-					2
+					COALESCE(
+						(SELECT COUNT(DISTINCT R.ID_ETUDIANT) 
+						 FROM RETARD R
+						 INNER JOIN ETUDIANT E2 ON R.ID_ETUDIANT = E2.ID
+						 INNER JOIN GROUPE G2 ON E2.ID_GROUPE = G2.ID
+						 INNER JOIN ANNEE_FORMATION AF2 ON G2.ID_ANNEE_FORMATION = AF2.ID
+						 WHERE AF2.ANNEE_UNIVERSITAIRE = ?
+						   AND (
+							   (YEAR(R.DATE_SAISIE) = ? AND MONTH(R.DATE_SAISIE) >= 9) OR
+							   (YEAR(R.DATE_SAISIE) = ? AND MONTH(R.DATE_SAISIE) <= 6)
+						   )
+						) * 100.0 / NULLIF(COUNT(DISTINCT E.ID), 0),
+						0
+					), 2
 				) as taux_retard
 			FROM ETUDIANT E
 			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
-			LEFT JOIN RETARD R ON R.ID_ETUDIANT = E.ID
-				AND YEAR(R.DATE_SAISIE) = ?
-			WHERE G.ANNEE_UNIVERSITAIRE = ?
+			INNER JOIN ANNEE_FORMATION AF ON G.ID_ANNEE_FORMATION = AF.ID
+			WHERE AF.ANNEE_UNIVERSITAIRE = ?
 			`,
-			[yearsChoose, yearsChoose]
+			[startYear, startYear, endYear, startYear]
 		);
 		return new Response(
 			JSON.stringify({

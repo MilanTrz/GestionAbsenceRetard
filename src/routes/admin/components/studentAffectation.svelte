@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Formation } from '$lib/models/Formation';
 	import { onMount } from 'svelte';
-	import Modal from '../modal.svelte';
+	import Modal from '$lib/components/modal.svelte';
 	import type { User } from '$lib/models/User';
-	import DropDown from '../dropDown.svelte';
+	import DropDown from '$lib/components/dropDown.svelte';
 	import type { Group } from '$lib/models/Group';
 	let userIdGroup: number;
 	let isApprentice: boolean = false;
@@ -12,7 +12,7 @@
 	let currentPage: number = 1;
 	const itemsPerPage: number = 1;
 	let currentGroupPage: number = 1;
-	const groupsPerPage: number = 5;
+	const groupsPerPage: number = 10;
 	let tabStudent: User[] = [];
 	let selectedStuddent: string = '';
 	let groupes: Group[] = [];
@@ -101,7 +101,7 @@
 	});
 </script>
 
-<section class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+<section class="h-full w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 	<div class="mb-4 flex items-center justify-between">
 		<img
 			src="/src/lib/assets/adminInterface/logoAdminInterfaceStudentAffect.png"

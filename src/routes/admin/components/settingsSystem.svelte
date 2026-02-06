@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Reason } from '$lib/models/Reason';
-	import Modal from '../modal.svelte';
+	import Modal from '$lib/components/modal.svelte';
 	let alertDelay: number;
 	let justificationDeadline: number;
 	let delayThreshold: number;
@@ -39,7 +39,7 @@
 	}
 </script>
 
-<section class="max-w-2xl rounded-lg border border-gray-200 bg-white p-6">
+<section class="h-full w-full rounded-lg border border-gray-200 bg-white p-6">
 	<div class="mb-6 flex items-start justify-between">
 		<div class="mb-1 flex items-center gap-2">
 			<h4 class="text-lg font-semibold text-gray-900">Réglages Système</h4>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Teacher } from '$lib/models/Teacher';
 	import { onMount } from 'svelte';
-	import Modal from '../modal.svelte';
+	import Modal from '$lib/components/modal.svelte';
 	let teachers: Teacher[];
 	let isModalAffectManager: boolean = false;
 	let isModalAffectTeacher: boolean = false;

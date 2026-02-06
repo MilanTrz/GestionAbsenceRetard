@@ -4,9 +4,7 @@
 	import { Chart, registerables } from 'chart.js';
 
 	Chart.register(...registerables);
-
-	let selectedPromotion = '';
-	let selectedYear = '2024';
+	let selectedYear = '';
 	let availableYears: string[] = [];
 	let showYearDropdown = false;
 
@@ -32,10 +30,12 @@
 	function generateYears() {
 		const currentYear = new Date().getFullYear();
 		const years = [];
-		for (let i = 0; i < 5; i++) {
-			years.push((currentYear - i).toString());
+		for (let i = 0; i < 3; i++) {
+			const startYear = currentYear - i;
+			years.push(`${startYear}-${startYear + 1}`);
 		}
 		availableYears = years;
+		selectedYear = years[0]; 
 	}
 
 	async function getAllStudentPromotions() {
@@ -59,6 +59,7 @@
 				body: JSON.stringify({ yearsChoose: selectedYear })
 			});
 			const data = await response.json();
+			console.log('Stats for all promotion data:', data);
 			tauxAbandon = data.tauxAbandon ?? 0;
 			tauxAbsence = data.tauxAbsence ?? 0;
 			tauxRetard = data.tauxRetard ?? 0;
@@ -131,7 +132,7 @@
 	});
 </script>
 
-<section class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+<section class="h-full w-full rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 	<div class="mb-4 flex items-center justify-between">
 		<div class="flex items-center gap-2">
 			<svg class="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,7 +158,7 @@
 						d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
 					/>
 				</svg>
-				Année: {selectedYear}
+				{selectedYear || 'Sélectionner une année'}
 			</button>
 			{#if showYearDropdown}
 				<div
@@ -190,7 +191,7 @@
 		</div>
 	</div>
 
-	<div class="grid grid-cols-2 gap-x-8 gap-y-4">
+	<div class="grid grid-cols-3 gap-4">
 		<div class="text-center">
 			<p class="text-2xl font-bold text-gray-900">{tauxAbandon}%</p>
 			<p class="text-xs text-gray-500">Taux abandon</p>

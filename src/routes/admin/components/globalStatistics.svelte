@@ -1,14 +1,27 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+
 	let totalAbsence: number = 0;
 	let totalRetard: number = 0;
-	let totalIncident: number = 0;
 
-	let formations: { name: string; incidents: number; progress: number }[] = [];
+	let rawFormations: { name: string; incidents: number }[] = [];
 	let currentPage: number = 1;
 	const itemsPerPage: number = 4;
 
+	const currentYear = new Date().getFullYear();
+	const schoolYears = [
+		`${currentYear}-${currentYear + 1}`,
+		`${currentYear - 1}-${currentYear}`,
+		`${currentYear - 2}-${currentYear - 1}`
+	];
+	let selectedYear = schoolYears[0];
+
+	$: totalIncident = totalAbsence + totalRetard;
+	$: formations = rawFormations.map((f) => ({
+		...f,
+		progress: totalIncident > 0 ? Math.min(100, Math.round((f.incidents / totalIncident) * 100)) : 0
+	}));
 	$: totalPages = Math.ceil(formations.length / itemsPerPage);
 	$: paginatedFormations = formations.slice(
 		(currentPage - 1) * itemsPerPage,
@@ -17,20 +30,20 @@
 
 	async function getFormationsWithIncident() {
 		try {
-			const response = await fetch('/api/formations/incidents', {
+			const response = await fetch(`/api/formations/incidents?year=${selectedYear}`, {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
 			const data = await response.json();
-			formations = data.formations ?? [];
+			rawFormations = data.formations ?? [];
 		} catch (e) {
-			console.error('getTotalRetard error', e);
+			console.error('getFormationsWithIncident error', e);
 		}
 	}
 
 	async function getTotalAbsence() {
 		try {
-			const response = await fetch('/api/absences/count', {
+			const response = await fetch(`/api/absences/count?year=${selectedYear}`, {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
@@ -43,7 +56,7 @@
 
 	async function getTotalRetard() {
 		try {
-			const response = await fetch('/api/retards/count', {
+			const response = await fetch(`/api/retards/count?year=${selectedYear}`, {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
@@ -54,19 +67,15 @@
 		}
 	}
 
-	onMount(() => {
+	function loadData() {
 		getTotalAbsence();
 		getTotalRetard();
 		getFormationsWithIncident();
-	});
-
-	$: totalIncident = totalAbsence + totalRetard;
-	$: if (totalIncident > 0) {
-		formations = formations.map((f) => ({
-			...f,
-			progress: Math.min(100, Math.round((f.incidents / totalIncident) * 100))
-		}));
 	}
+
+	onMount(() => {
+		loadData();
+	});
 </script>
 
 <section class="rounded-lg bg-white p-5 shadow-sm">
@@ -88,17 +97,29 @@
 			</svg>
 			Statistiques Globales
 		</h4>
-		<button class="rounded bg-gray-100 px-3 py-1 text-sm text-gray-700">2024-2025</button>
+		<select
+			class="rounded bg-gray-100 px-3 py-1 text-sm text-gray-700"
+			bind:value={selectedYear}
+			on:change={loadData}
+		>
+			{#each schoolYears as year}
+				<option value={year}>{year}</option>
+			{/each}
+		</select>
 	</div>
 
-	<div class="mb-4 grid grid-cols-2 gap-4">
+	<div class="mb-4 grid grid-cols-3 gap-4">
 		<div class="rounded-lg bg-gray-50 p-4">
 			<div class="text-2xl font-semibold text-gray-800">{totalRetard}</div>
-			<div class="text-sm text-gray-500">Retards ce mois</div>
+			<div class="text-sm text-gray-500">Retards</div>
 		</div>
 		<div class="rounded-lg bg-gray-50 p-4">
 			<div class="text-2xl font-semibold text-gray-800">{totalAbsence}</div>
-			<div class="text-sm text-gray-500">Absences ce mois</div>
+			<div class="text-sm text-gray-500">Absences</div>
+		</div>
+		<div class="rounded-lg bg-gray-50 p-4">
+			<div class="text-2xl font-semibold text-gray-800">{totalIncident}</div>
+			<div class="text-sm text-gray-500">Total incidents</div>
 		</div>
 	</div>
 

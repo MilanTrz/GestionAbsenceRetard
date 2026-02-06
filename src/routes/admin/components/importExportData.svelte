@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	let groupList: string[] = [];
 	let selectedGroup: string = '';
+	let formationList: { id: number; name: string }[] = [];
+	let selectedFormation: string = '';
 	let file: File | null = null;
 	let fileInputEl: HTMLInputElement | null = null;
 	let selectedSection: 'users' | 'absences' | 'retards' = 'users';
@@ -70,8 +72,22 @@
 			return [];
 		}
 	}
+	async function getAllFormations() {
+		try {
+			const response = await fetch('/api/formations/incidents', {
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			const data = await response.json();
+			formationList = (data.formations ?? []).map((f: { name: string }, i: number) => ({ id: i, name: f.name }));
+		} catch (e) {
+			console.error('getAllFormations error', e);
+		}
+	}
+
 	onMount(() => {
 		getAllGroup();
+		getAllFormations();
 	});
 
 	async function handleExport() {
@@ -81,6 +97,7 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				group,
+				formation: selectedFormation,
 				startDate,
 				endDate
 			})
@@ -232,11 +249,15 @@
 					/>
 				</div>
 				<div class="mb-6">
-					<input
-						type="text"
-						placeholder="Choisir la formation"
-						class="w-full rounded border border-gray-300 px-3 py-2 text-gray-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-					/>
+					<select
+						bind:value={selectedFormation}
+						class="w-full rounded border border-gray-300 px-3 py-2 text-gray-700 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+					>
+						<option value="">Toutes les formations</option>
+						{#each formationList as f}
+							<option value={f.name}>{f.name}</option>
+						{/each}
+					</select>
 				</div>
 			</div>
 
