@@ -34,9 +34,9 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          port: 2022
+          port: 22
           source: "build.zip"
-          target: "/"
+          target: "/var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }}"
       
       - name: Extract and cleanup
         uses: appleboy/ssh-action@master
@@ -44,8 +44,9 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          port: 2022
+          port: 22
           script: |
+            cd /var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }}
             unzip -o build.zip
             rm -f build.zip
       
