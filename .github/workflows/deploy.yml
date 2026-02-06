@@ -30,13 +30,18 @@ jobs:
       - name: Build
         run: NODE_ENV=production npm run build
       
-      - name: Archive build
-        run: cd build && zip -r ../build.zip . && cd ..
+      - name: Archive everything
+        run: |
+          zip -r deploy.zip . \
+            -x "node_modules/*" ".git/*" ".gitignore" ".env" "*.zip" "e2e/*" \
+            "src/*" "static/uploads/*" "README.md" "tsconfig.json" "vite.config.ts" \
+            ".svelte-kit/*" "eslint.config.js" "svelte.config.js" "vitest-setup-client.ts" \
+            "playwright.config.ts" ".github/*"
       
       - name: Deploy to server
         run: |
-          scp -o StrictHostKeyChecking=no build.zip ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }}/
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd /var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }} && unzip -o build.zip && rm -f build.zip"
+          scp -o StrictHostKeyChecking=no deploy.zip ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }}/
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd /var/lib/pterodactyl/volumes/${{ secrets.PTERO_SERVER_ID }} && unzip -o deploy.zip && npm ci --production && rm -f deploy.zip"
       
       - name: Restart server
         run: |
