@@ -8,8 +8,11 @@ variables:
 build:
   stage: build
   image: node:latest
+  cache:
+    paths:
+      - node_modules/
   script:
-    - npm ci
+    - npm install
     - npm run build
   artifacts:
     paths:
