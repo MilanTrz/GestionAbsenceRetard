@@ -1,0 +1,32 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  NODE_ENV: production
+
+build:
+  stage: build
+  image: node:18
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - build/
+    expire_in: 30 min
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  dependencies:
+    - build
+  before_script:
+    - apk add --no-cache rsync sshpass
+  script:
+    - sshpass -p "$PTERO_PASSWORD" rsync -avz --delete --exclude '.env' -e "ssh -p 2022 -o StrictHostKeyChecking=no" build/ $PTERO_USER@tiakin.fr:/
+    - |
+      curl -X POST "$PTERO_API_URL/api/client/servers/$PTERO_SERVER_ID/power" \
+        -H "Authorization: Bearer $PTERO_API_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{"signal":"restart"}'
