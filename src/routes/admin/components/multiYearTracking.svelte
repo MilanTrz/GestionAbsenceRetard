@@ -11,8 +11,8 @@
 	let suivisAnnuels: YearTracking[] = [];
 
 	let tauxAbandon = 0;
-	let tauxAbsence = 0;
-	let tauxRetard = 0;
+	let moyenneAbsence = 0;
+	let moyenneRetard = 0;
 
 	let chartCanvas: HTMLCanvasElement;
 	let chart: Chart;
@@ -55,8 +55,8 @@
 			const data = await response.json();
 			console.log('Stats for all promotion data:', data);
 			tauxAbandon = data.tauxAbandon ?? 0;
-			tauxAbsence = data.tauxAbsence ?? 0;
-			tauxRetard = data.tauxRetard ?? 0;
+			moyenneAbsence = data.moyenneAbsence ?? 0;
+			moyenneRetard = data.moyenneRetard ?? 0;
 			updateChart();
 		} catch (e) {
 			console.error('getStatsForAllPromotion error', e);
@@ -65,7 +65,7 @@
 
 	function updateChart() {
 		if (chart) {
-			chart.data.datasets[0].data = [tauxAbandon, tauxAbsence, tauxRetard];
+			chart.data.datasets[0].data = [tauxAbandon, moyenneAbsence, moyenneRetard];
 			chart.update();
 		}
 	}
@@ -78,13 +78,13 @@
 			chart = new Chart(chartCanvas, {
 				type: 'doughnut',
 				data: {
-					labels: ['Taux abandon', "Taux d'absence", 'Taux de retard'],
+					labels: ['Taux abandon', 'Moy. absences/étudiant', 'Moy. retards/étudiant'],
 					datasets: [
 						{
-							data: [tauxAbandon, tauxAbsence, tauxRetard],
+							data: [tauxAbandon, moyenneAbsence, moyenneRetard],
 							backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6'],
 							borderColor: ['#dc2626', '#d97706', '#1d4ed8'],
-							borderWidth: 3
+							borderWidth: 2
 						}
 					]
 				},
@@ -93,20 +93,17 @@
 					maintainAspectRatio: true,
 					plugins: {
 						legend: {
-							position: 'bottom' as const,
-							labels: {
-								padding: 20,
-								font: {
-									size: 12,
-									weight: 'bold'
-								},
-								color: '#374151'
-							}
+							display: false
 						},
 						tooltip: {
 							callbacks: {
 								label: function (context) {
-									return context.label + ': ' + context.parsed + '%';
+									const label = context.label || '';
+									const value = context.parsed || 0;
+									if (context.dataIndex === 0) {
+										return label + ': ' + value + '%';
+									}
+									return label + ': ' + value;
 								}
 							}
 						}
@@ -185,18 +182,18 @@
 		</div>
 	</div>
 
-	<div class="grid grid-cols-3 gap-4">
-		<div class="text-center">
-			<p class="text-2xl font-bold text-gray-900">{tauxAbandon}%</p>
-			<p class="text-xs text-gray-500">Taux abandon</p>
+	<div class="mt-4 grid w-full grid-cols-3 gap-4 text-center">
+		<div class="rounded-lg bg-red-50 p-3">
+			<p class="text-sm font-medium text-gray-600">Taux abandon</p>
+			<p class="text-2xl font-bold text-red-600">{tauxAbandon}%</p>
 		</div>
-		<div class="text-center">
-			<p class="text-2xl font-bold text-gray-900">{tauxAbsence}%</p>
-			<p class="text-xs text-gray-500">Taux d'absence</p>
+		<div class="rounded-lg bg-amber-50 p-3">
+			<p class="text-sm font-medium text-gray-600">Moy. absences</p>
+			<p class="text-2xl font-bold text-amber-600">{moyenneAbsence}</p>
 		</div>
-		<div class="text-center">
-			<p class="text-2xl font-bold text-gray-900">{tauxRetard}%</p>
-			<p class="text-xs text-gray-500">Taux de retard</p>
+		<div class="rounded-lg bg-blue-50 p-3">
+			<p class="text-sm font-medium text-gray-600">Moy. retards</p>
+			<p class="text-2xl font-bold text-blue-600">{moyenneRetard}</p>
 		</div>
 	</div>
 </section>

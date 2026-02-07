@@ -30,7 +30,7 @@ export async function POST({ request }: RequestEvent) {
 			SELECT 
 				ROUND(
 					COALESCE(
-						(SELECT COUNT(DISTINCT A.ID_ETUDIANT) 
+						(SELECT COUNT(*) 
 						 FROM ABSENCE A
 						 INNER JOIN ETUDIANT E2 ON A.ID_ETUDIANT = E2.ID
 						 INNER JOIN GROUPE G2 ON E2.ID_GROUPE = G2.ID
@@ -40,10 +40,10 @@ export async function POST({ request }: RequestEvent) {
 							   (YEAR(A.DEBUT_ABSENCE) = ? AND MONTH(A.DEBUT_ABSENCE) >= 9) OR
 							   (YEAR(A.DEBUT_ABSENCE) = ? AND MONTH(A.DEBUT_ABSENCE) <= 6)
 						   )
-						) * 100.0 / NULLIF(COUNT(DISTINCT E.ID), 0),
+						) * 1.0 / NULLIF(COUNT(DISTINCT E.ID), 0),
 						0
-					), 2
-				) as taux_absence
+					), 1
+				) as moyenne_absence
 			FROM ETUDIANT E
 			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
 			INNER JOIN ANNEE_FORMATION AF ON G.ID_ANNEE_FORMATION = AF.ID
@@ -57,7 +57,7 @@ export async function POST({ request }: RequestEvent) {
 			SELECT 
 				ROUND(
 					COALESCE(
-						(SELECT COUNT(DISTINCT R.ID_ETUDIANT) 
+						(SELECT COUNT(*) 
 						 FROM RETARD R
 						 INNER JOIN ETUDIANT E2 ON R.ID_ETUDIANT = E2.ID
 						 INNER JOIN GROUPE G2 ON E2.ID_GROUPE = G2.ID
@@ -67,10 +67,10 @@ export async function POST({ request }: RequestEvent) {
 							   (YEAR(R.DATE_SAISIE) = ? AND MONTH(R.DATE_SAISIE) >= 9) OR
 							   (YEAR(R.DATE_SAISIE) = ? AND MONTH(R.DATE_SAISIE) <= 6)
 						   )
-						) * 100.0 / NULLIF(COUNT(DISTINCT E.ID), 0),
+						) * 1.0 / NULLIF(COUNT(DISTINCT E.ID), 0),
 						0
-					), 2
-				) as taux_retard
+					), 1
+				) as moyenne_retard
 			FROM ETUDIANT E
 			INNER JOIN GROUPE G ON E.ID_GROUPE = G.ID
 			INNER JOIN ANNEE_FORMATION AF ON G.ID_ANNEE_FORMATION = AF.ID
@@ -81,8 +81,8 @@ export async function POST({ request }: RequestEvent) {
 		return new Response(
 			JSON.stringify({
 				tauxAbandon: rowsAbandonment[0]?.taux_abandon || 0,
-				tauxAbsence: rowsAbsence[0]?.taux_absence || 0,
-				tauxRetard: rowsLatenesses[0]?.taux_retard || 0
+				moyenneAbsence: rowsAbsence[0]?.moyenne_absence || 0,
+				moyenneRetard: rowsLatenesses[0]?.moyenne_retard || 0
 			}),
 			{
 				status: 200,

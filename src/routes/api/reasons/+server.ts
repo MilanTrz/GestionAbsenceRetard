@@ -1,0 +1,140 @@
+import type { RowDataPacket } from 'mysql2';
+import pool from '$lib/server/db';
+import type { RequestEvent } from '@sveltejs/kit';
+
+export async function GET() {
+    try{
+        const [rows] = await pool.query<RowDataPacket[]>(
+            `
+            SELECT TYPEMOTIF
+            FROM PARAMETRES
+            `
+        );
+        
+        const reasons: string[] = [];
+        for (const row of rows) {
+            if (row.TYPEMOTIF) {
+                const motifs = row.TYPEMOTIF.split(',').map((m: string) => m.trim());
+                reasons.push(...motifs);
+            }
+        }
+        
+        const uniqueReasons = [...new Set(reasons)];
+        
+        return new Response(
+            JSON.stringify({
+             reasons: uniqueReasons
+            }),
+            {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            }
+        );
+    } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return new Response(JSON.stringify({ message: 'Erreur serveur. ' + msg }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}
+
+export async function POST({ request }: RequestEvent) {
+    try {
+        const { reason } = await request.json();
+        
+        if (!reason || typeof reason !== 'string') {
+            return new Response(JSON.stringify({ message: 'Motif requis' }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const [rows] = await pool.query<RowDataPacket[]>(
+            'SELECT TYPEMOTIF FROM PARAMETRES LIMIT 1'
+        );
+        
+        let currentReasons: string[] = [];
+        if (rows[0]?.TYPEMOTIF) {
+            currentReasons = rows[0].TYPEMOTIF.split(',').map((m: string) => m.trim());
+        }
+        
+        if (currentReasons.includes(reason)) {
+            return new Response(JSON.stringify({ message: 'Ce motif existe déjà' }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+        
+        currentReasons.push(reason);
+        const newReasonsString = currentReasons.join(', ');
+        
+        if (rows.length > 0) {
+            await pool.query(
+                'UPDATE PARAMETRES SET TYPEMOTIF = ? LIMIT 1',
+                [newReasonsString]
+            );
+        } else {
+            await pool.query(
+                'INSERT INTO PARAMETRES (TYPEMOTIF) VALUES (?)',
+                [newReasonsString]
+            );
+        }
+        
+        return new Response(JSON.stringify({ message: 'Motif ajouté avec succès' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return new Response(JSON.stringify({ message: 'Erreur serveur. ' + msg }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}
+
+export async function DELETE({ request }: RequestEvent) {
+    try {
+        const { reason } = await request.json();
+        
+        if (!reason || typeof reason !== 'string') {
+            return new Response(JSON.stringify({ message: 'Motif requis' }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const [rows] = await pool.query<RowDataPacket[]>(
+            'SELECT TYPEMOTIF FROM PARAMETRES LIMIT 1'
+        );
+        
+        if (!rows[0]?.TYPEMOTIF) {
+            return new Response(JSON.stringify({ message: 'Aucun motif trouvé' }), {
+                status: 404,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+        
+        let currentReasons = rows[0].TYPEMOTIF.split(',').map((m: string) => m.trim());
+        
+        currentReasons = currentReasons.filter((r: string) => r !== reason);
+        const newReasonsString = currentReasons.join(', ');
+        
+        await pool.query(
+            'UPDATE PARAMETRES SET TYPEMOTIF = ? LIMIT 1',
+            [newReasonsString]
+        );
+        
+        return new Response(JSON.stringify({ message: 'Motif supprimé avec succès' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        return new Response(JSON.stringify({ message: 'Erreur serveur. ' + msg }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}

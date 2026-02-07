@@ -1,13 +1,10 @@
 <script lang="ts">
-	import type { Reason } from '$lib/models/Reason';
 	import Modal from '$lib/components/modal.svelte';
+	import { onMount } from 'svelte';
 	let alertDelay: number;
 	let justificationDeadline: number;
 	let delayThreshold: number;
-	let authorizedReason: Reason[] = [
-		{ id: 1, label: 'Maladie' },
-		{ id: 2, label: 'Transport' }
-	];
+	let authorizedReason: string[] = [];
 	let isModalReason: boolean = false;
 	let labelReason: string = '';
 	async function saveSettings() {
@@ -21,8 +18,34 @@
 			})
 		});
 	}
-	function removeReason(reasonId: number) {
-		authorizedReason = authorizedReason.filter((m) => m.id !== reasonId);
+	async function getAllReasons() {
+		try {
+			const response = await fetch('/api/reasons', {
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			const data = await response.json();
+			authorizedReason = data.reasons ?? [];
+		} catch (e) {
+			console.error('getAllReasons error', e);
+		}
+	}
+	async function removeReason(reason: string) {
+		try {
+			const response = await fetch('/api/reasons', {
+				method: 'DELETE',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ reason })
+			});
+			
+			if (response.ok) {
+				await getAllReasons();
+			} else {
+				console.error('Error removing reason');
+			}
+		} catch (e) {
+			console.error('removeReason error', e);
+		}
 	}
 	function addReason() {
 		isModalReason = true;
@@ -30,13 +53,32 @@
 	function handleClose() {
 		isModalReason = false;
 	}
-	function handleSaveReason() {
-		const newId = authorizedReason[authorizedReason.length - 1]?.id + 1;
-		authorizedReason.push({ id: newId, label: labelReason });
-		authorizedReason = authorizedReason;
-		labelReason = '';
-		isModalReason = false;
+	async function handleSaveReason() {
+		if (!labelReason.trim()) return;
+		
+		try {
+			const response = await fetch('/api/reasons', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ reason: labelReason.trim() })
+			});
+			
+			if (response.ok) {
+				await getAllReasons();
+				labelReason = '';
+				isModalReason = false;
+			} else {
+				const data = await response.json();
+				console.error('Error adding reason:', data.message);
+			}
+		} catch (e) {
+			console.error('handleSaveReason error', e);
+		}
 	}
+	onMount(() => {
+		getAllReasons();
+	});
+
 </script>
 
 <section class="h-full w-full rounded-lg border border-gray-200 bg-white p-6">
@@ -116,11 +158,11 @@
 				<div
 					class="inline-flex items-center gap-2 rounded-md bg-gray-100 px-3 py-1.5 text-sm text-gray-700"
 				>
-					<span>{reason.label}</span>
+					<span>{reason}</span>
 					<button
 						class="rounded p-0.5 transition-colors hover:bg-gray-200"
-						on:click={() => removeReason(reason.id)}
-						aria-label="Retirer {reason.label}"
+						on:click={() => removeReason(reason)}
+						aria-label="Retirer {reason}"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
