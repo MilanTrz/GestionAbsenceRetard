@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost:3306
--- Généré le : jeu. 05 fév. 2026 à 08:31
+-- Généré le : dim. 08 fév. 2026 à 12:38
 -- Version du serveur : 10.11.13-MariaDB-0ubuntu0.24.04.1
 -- Version de PHP : 8.3.29
 
@@ -272,7 +272,10 @@ INSERT INTO `ENSEIGNANT` (`ID`, `ID_UTILISATEUR`, `DOMAINE`) VALUES
 (19, '124598410', 'Developpement_Web'),
 (20, '124598411', 'Programmation'),
 (21, '124598412', 'Reseaux'),
-(22, '124598413', 'Systemes');
+(22, '124598413', 'Systemes'),
+(23, '1002', 'Informatique'),
+(24, '12800002', 'Mathématiques'),
+(25, '12900002', 'Mathématiques');
 
 -- --------------------------------------------------------
 
@@ -402,7 +405,9 @@ INSERT INTO `ETUDIANT` (`ID`, `ID_UTILISATEUR`, `ID_GROUPE`, `EN_ALTERNANCE`, `A
 (177, '12650077', 45, 0, 0),
 (178, '12650078', 45, 1, 0),
 (179, '12650079', 45, 0, 0),
-(180, '12650080', 45, 1, 0);
+(180, '12650080', 45, 1, 0),
+(181, '12800001', 32, 0, 0),
+(182, '12900001', 32, 0, 0);
 
 -- --------------------------------------------------------
 
@@ -447,40 +452,36 @@ CREATE TABLE `GROUPE` (
   `ID` int(11) NOT NULL,
   `ID_ANNEE_FORMATION` int(11) DEFAULT NULL,
   `NUMERO_ANNEE` int(11) DEFAULT NULL,
-  `NOM` varchar(35) DEFAULT NULL,
-  `ANNEE_UNIVERSITAIRE` int(11) DEFAULT NULL
+  `NOM` varchar(35) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Déchargement des données de la table `GROUPE`
 --
 
-INSERT INTO `GROUPE` (`ID`, `ID_ANNEE_FORMATION`, `NUMERO_ANNEE`, `NOM`, `ANNEE_UNIVERSITAIRE`) VALUES
-(1, 1, 1, 'L1-Groupe A', 2026),
-(2, 1, 1, 'L1-Groupe B', 2026),
-(5, 4, 1, 'M1-GroupeA', 2026),
-(6, 4, 1, 'M1-GroupeB', 2026),
-(25, 1, 1, 'L1 Info A', 2026),
-(26, 1, 1, 'L1 Info B', 2026),
-(27, 2, 2, 'L2 Info A', 2026),
-(28, 2, 2, 'L2 Info B', 2026),
-(29, 3, 3, 'L3 Info', 2026),
-(30, 4, 1, 'M1 Info', 2026),
-(31, 5, 2, 'M2 Info', 2026),
-(32, 1, 1, 'L1A', 2026),
-(33, 1, 1, 'L1B', 2026),
-(34, 2, 2, 'L2A', 2026),
-(35, 2, 2, 'L2B', 2026),
-(36, 3, 3, 'L3A', 2026),
-(37, 3, 3, 'L3B', 2026),
-(38, 4, 1, 'M1A', 2026),
-(39, 4, 1, 'M1B', 2026),
-(40, 5, 2, 'M2A', 2026),
-(41, 5, 2, 'M2B', 2026),
-(42, 4, 1, 'M1C', 2026),
-(43, 4, 1, 'M1D', 2026),
-(44, 5, 2, 'M2C', 2026),
-(45, 5, 2, 'M2D', 2026);
+INSERT INTO `GROUPE` (`ID`, `ID_ANNEE_FORMATION`, `NUMERO_ANNEE`, `NOM`) VALUES
+(1, 1, 1, 'L1-Groupe A'),
+(2, 1, 1, 'L1-Groupe B'),
+(26, 1, 1, 'L1 Info B'),
+(27, 2, 2, 'L2 Info A'),
+(28, 2, 2, 'L2 Info B'),
+(29, 3, 3, 'L3 Info'),
+(30, 4, 1, 'M1 Info'),
+(31, 5, 2, 'M2 Info'),
+(32, 1, 1, 'L1A'),
+(33, 1, 1, 'L1B'),
+(34, 2, 2, 'L2A'),
+(35, 2, 2, 'L2B'),
+(36, 3, 3, 'L3A'),
+(37, 3, 3, 'L3B'),
+(38, 4, 1, 'M1A'),
+(39, 4, 1, 'M1B'),
+(40, 5, 2, 'M2A'),
+(41, 5, 2, 'M2B'),
+(42, 4, 1, 'M1C'),
+(43, 4, 1, 'M1D'),
+(44, 5, 2, 'M2C'),
+(45, 5, 2, 'M2D');
 
 -- --------------------------------------------------------
 
@@ -533,7 +534,9 @@ INSERT INTO `NOTIFICATION` (`ID`, `ID_ETUDIANT`, `CREER_PAR`, `DATE_NOTIFICATION
 (7, 78, 'Jean Dujardin', '2026-01-14', 'Alerte(absences repetes)', 1, '', 'CONVOCATION'),
 (8, 83, 'Jean Dujardin', '2026-01-15', 'Absences Repétés', 0, '', 'CONVOCATION'),
 (9, 79, 'Jean Dujardin', '2026-01-27', 'Pomme', 0, '', 'CONVOCATION'),
-(10, 83, 'Jean Dujardin', '2026-02-04', 'Nul', 1, '', 'CONVOCATION');
+(10, 83, 'Jean Dujardin', '2026-02-04', 'Nul', 1, '', 'CONVOCATION'),
+(11, 100, 'Manager', '2026-02-07', 'Convocation automatique suite à une alerte', 0, '', 'CONVOCATION'),
+(12, 122, 'Jean Dujardin', '2026-02-07', 'Décrochage', 0, '', 'CONVOCATION');
 
 -- --------------------------------------------------------
 
@@ -545,15 +548,16 @@ CREATE TABLE `PARAMETRES` (
   `SEUILALERTE` int(11) NOT NULL,
   `DELAISJUSTIFICATION` int(11) NOT NULL,
   `SEUILDERETARD` varchar(50) NOT NULL,
-  `ID` int(11) NOT NULL
+  `ID` int(11) NOT NULL,
+  `TYPEMOTIF` varchar(190) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Déchargement des données de la table `PARAMETRES`
 --
 
-INSERT INTO `PARAMETRES` (`SEUILALERTE`, `DELAISJUSTIFICATION`, `SEUILDERETARD`, `ID`) VALUES
-(4, 5, '15%', 1);
+INSERT INTO `PARAMETRES` (`SEUILALERTE`, `DELAISJUSTIFICATION`, `SEUILDERETARD`, `ID`, `TYPEMOTIF`) VALUES
+(4, 5, '15%', 1, 'Maladie, Transport, Grippe');
 
 -- --------------------------------------------------------
 
@@ -562,7 +566,7 @@ INSERT INTO `PARAMETRES` (`SEUILALERTE`, `DELAISJUSTIFICATION`, `SEUILDERETARD`,
 --
 
 CREATE TABLE `RESPONSABLE_ANNEE` (
-  `ID` varchar(78) NOT NULL,
+  `ID` int(11) NOT NULL,
   `ID_UTILISATEUR` varchar(68) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -571,11 +575,12 @@ CREATE TABLE `RESPONSABLE_ANNEE` (
 --
 
 INSERT INTO `RESPONSABLE_ANNEE` (`ID`, `ID_UTILISATEUR`) VALUES
-('3', '105'),
-('1', '124598393'),
-('2', '124598393'),
-('4', '12594348'),
-('7', '12594352');
+(3, '105'),
+(1, '124598393'),
+(2, '124598393'),
+(4, '12594348'),
+(7, '12594352'),
+(8, '12900003');
 
 -- --------------------------------------------------------
 
@@ -1114,7 +1119,8 @@ CREATE TABLE `SECRETAIRE` (
 
 INSERT INTO `SECRETAIRE` (`ID`, `ID_UTILISATEUR`) VALUES
 (2, '124598392'),
-(3, '12594351');
+(3, '12594351'),
+(4, '12900004');
 
 -- --------------------------------------------------------
 
@@ -1137,7 +1143,10 @@ CREATE TABLE `UTILISATEUR` (
 --
 
 INSERT INTO `UTILISATEUR` (`ID`, `PRENOM`, `NOM`, `MOT_DE_PASSE`, `TELEPHONE`, `EMAIL_UNIVERSITAIRE`, `ROLES`) VALUES
-(12502231, 'Gandhi', 'Djuna', '$2b$10$pYlhWMImiTRlXHvCr7gp6eHJYfoAeoK1b8OgLG.CUNUrl6JnsXcd.', '+33 612458745', 'donald.trump@etu.univ-lyon1.fr', 'ADMINISTRATEUR'),
+(1001, 'Jean', 'Dupont', '$2b$10$zRg/LTe0eOZXGauxPhxCq.ek4wlMC5rd6USE9ylnkUhVS268usIhW', '0612345678', 'jean.dupont@univ.fr', 'etudiant'),
+(1002, 'Marie', 'Martin', '$2b$10$i/W4nxU5PUL2zhZgCkdYCunhWw75b.tWXSdPvisLK4RwefWpJrSnS', '0623456789', 'marie.martin@univ.fr', 'enseignant'),
+(1003, 'Pierre', 'Bernard', '$2b$10$E17s4v/0S4.4rKqbL4wUTeeUeyzraHkRPicjSvkdhOEl9Y9501vc.', '0634567890', 'pierre.bernard@univ.fr', 'responsable'),
+(12502231, 'Gandhi', 'Djuna', '$2b$10$pYlhWMImiTRlXHvCr7gp6eHJYfoAeoK1b8OgLG.CUNUrl6JnsXcd.', '+33 612458745', 'Gandhi.Djuna@etu.univ-lyon1.fr', 'ADMINISTRATEUR'),
 (12537184, 'Killian', 'Duboucher', '$2b$10$FN9XGcHXDmORiiFRy.mkIubdUJ7XXGe.2JC4bbxhdvw6kocAqTdWC', '+33655498654', 'killianduboucher@etu.univ-lyon1.fr', 'ETUDIANT'),
 (12594348, 'Jean', 'Dujardin', '$2b$10$EAJ926tEPp0E3RVef8nLz.jTPB78Lb80a/YiZuNDHFxsB78hpkxnG', '+33 651148422', 'jeandujardin@gmail.com', 'RESPONSABLE'),
 (12594349, 'Amelie', 'Girard', '$2b$10$FN9XGcHXDmORiiFRy.mkIubdUJ7XXGe.2JC4bbxhdvw6kocAqTdWC', '0617070707', 'amelie.girard@etu.univ.fr', 'ENSEIGNANT'),
@@ -1226,6 +1235,13 @@ INSERT INTO `UTILISATEUR` (`ID`, `PRENOM`, `NOM`, `MOT_DE_PASSE`, `TELEPHONE`, `
 (12650078, 'Kamel', 'Fabre', 'password123', '0600000078', 'kamel.fabre@etu.univ.fr', 'ETUDIANT'),
 (12650079, 'Marion', 'Dumas', 'password123', '0600000079', 'marion.dumas@etu.univ.fr', 'ETUDIANT'),
 (12650080, 'Walid', 'Barbier', 'password123', '0600000080', 'walid.barbier@etu.univ.fr', 'ETUDIANT'),
+(12800001, 'Alice', 'Moreau', '$2b$10$Y..SjjHabb.NICNjCs7QiuHXdJJo.4HMrr4kxbJSVvTl3lItP7lq.', '0698765432', 'alice.moreau@univ.fr', 'etudiant'),
+(12800002, 'François', 'Petit', '$2b$10$QQ9OuZ.0MzmFdP7fgpMQz.k/UFYAh6kiarEPuyHXS7W2EqH7PhWda', '0687654321', 'francois.petit@univ.fr', 'enseignant'),
+(12800003, 'Claire', 'Durand', '$2b$10$z3JxzDVFMF1ZvZjtz.b62.8UP28x36UTsAY4HPSGeqPFj7pjnnwFS', '0676543210', 'claire.durand@univ.fr', 'responsable'),
+(12900001, 'Alice', 'Moreau', '$2b$10$7QuhNk6YKrHkbYyc6da43eC/i6.gNr0YrydukgT7syCalsID0N996', '0698765432', 'alice.moreau@univ.fr', 'etudiant'),
+(12900002, 'François', 'Petit', '$2b$10$tlDZ5hVs6ac/mEPxRuYI0uznPfyx44qtD8tbYg/.hkCmAEn5STJBq', '0687654321', 'francois.petit@univ.fr', 'enseignant'),
+(12900003, 'Claire', 'Durand', '$2b$10$tqh4Cyk0XiAsjWiyQGt1BurTKIhU11exTD25NWNz9zD10OMyvzYV6', '0676543210', 'claire.durand@univ.fr', 'responsable'),
+(12900004, 'Thomas', 'Roux', '$2b$10$E/WwEoSsIJp/6rYynAOmseuwqtGoQfxOebz/vf4skNkF/07.rMYdO', '0665432109', 'thomas.roux@univ.fr', 'secretaire'),
 (124598389, 'Marc', 'four', 'test', '+33 0654548', 'marc@etu.univ-lyon1.fr', 'ETUDIANT'),
 (124598390, 'Marie', 'Dupont', 'password123', '0612345678', 'marie.dupont@univ.fr', 'ENSEIGNANT'),
 (124598391, 'Jean', 'Martin', 'password123', '0623456789', 'jean.martin@univ.fr', 'ENSEIGNANT'),
@@ -1413,13 +1429,13 @@ ALTER TABLE `COURS`
 -- AUTO_INCREMENT pour la table `ENSEIGNANT`
 --
 ALTER TABLE `ENSEIGNANT`
-  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT pour la table `ETUDIANT`
 --
 ALTER TABLE `ETUDIANT`
-  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=181;
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=183;
 
 --
 -- AUTO_INCREMENT pour la table `FORMATION`
@@ -1443,13 +1459,19 @@ ALTER TABLE `JUSTIFICATIF`
 -- AUTO_INCREMENT pour la table `NOTIFICATION`
 --
 ALTER TABLE `NOTIFICATION`
-  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT pour la table `PARAMETRES`
 --
 ALTER TABLE `PARAMETRES`
   MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `RESPONSABLE_ANNEE`
+--
+ALTER TABLE `RESPONSABLE_ANNEE`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT pour la table `RETARD`
@@ -1467,7 +1489,7 @@ ALTER TABLE `SEANCE`
 -- AUTO_INCREMENT pour la table `SECRETAIRE`
 --
 ALTER TABLE `SECRETAIRE`
-  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pour la table `UTILISATEUR`

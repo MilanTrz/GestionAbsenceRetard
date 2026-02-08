@@ -1,0 +1,5 @@
+id,name,lastName,password,phone,univEmail,role,groupe,domaine
+12900001,Alice,Moreau,motdepasse1,0698765432,alice.moreau@univ.fr,etudiant,32,
+12900002,François,Petit,motdepasse2,0687654321,francois.petit@univ.fr,enseignant,,Mathématiques
+12900003,Claire,Durand,motdepasse3,0676543210,claire.durand@univ.fr,responsable,,
+12900004,Thomas,Roux,motdepasse4,0665432109,thomas.roux@univ.fr,secretaire,,

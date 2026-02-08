@@ -98,7 +98,7 @@
 			Statistiques Globales
 		</h4>
 		<select
-			class="rounded bg-gray-100 px-3 py-1 text-sm text-gray-700"
+			class="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			bind:value={selectedYear}
 			on:change={loadData}
 		>

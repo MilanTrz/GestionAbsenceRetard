@@ -10,15 +10,28 @@
 	let startDate: string = '';
 	let endDate: string = '';
 
+	function fileToBase64(file: File): Promise<string> {
+		return new Promise((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => resolve(reader.result as string);
+			reader.onerror = reject;
+			reader.readAsDataURL(file);
+		});
+	}
+
 	async function onFileChange(e: Event) {
 		const target = e.target as HTMLInputElement;
 		file = target.files?.[0] ?? null;
+		if (!file) return;
+		
+		const base64File = await fileToBase64(file);
+		
 		if (selectedSection == 'users') {
 			await fetch('/api/import/importUser', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					file
+					file: base64File
 				})
 			});
 		} else if (selectedSection == 'absences') {
@@ -26,7 +39,7 @@
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					file
+					file: base64File
 				})
 			});
 		} else if (selectedSection == 'retards') {
@@ -34,7 +47,7 @@
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					file
+					file: base64File
 				})
 			});
 		}
@@ -137,8 +150,7 @@
 						selectedSection = 'users';
 						file = null;
 					}}
-					disabled={selectedSection === 'users'}
-					class="flex flex-1 items-center justify-center gap-2 rounded bg-gray-600 px-4 py-3 text-white hover:bg-gray-700 disabled:bg-gray-700"
+					class="flex flex-1 items-center justify-center gap-2 rounded px-4 py-3 text-white transition-colors {selectedSection === 'users' ? 'bg-blue-600 ring-2 ring-blue-400' : 'bg-gray-500 hover:bg-gray-600'}"
 				>
 					<span class="text-sm">Import utilisateurs</span>
 				</button>
@@ -148,8 +160,7 @@
 						selectedSection = 'absences';
 						file = null;
 					}}
-					disabled={selectedSection === 'absences'}
-					class="flex-1 rounded bg-gray-500 px-4 py-3 text-sm text-white hover:bg-gray-600 disabled:bg-gray-600"
+					class="flex-1 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection === 'absences' ? 'bg-blue-600 ring-2 ring-blue-400' : 'bg-gray-500 hover:bg-gray-600'}"
 				>
 					Import absences
 				</button>
@@ -159,8 +170,7 @@
 						selectedSection = 'retards';
 						file = null;
 					}}
-					disabled={selectedSection === 'retards'}
-					class="flex-1 rounded bg-gray-500 px-4 py-3 text-sm text-white hover:bg-gray-600 disabled:bg-gray-600"
+					class="flex-1 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection === 'retards' ? 'bg-blue-600 ring-2 ring-blue-400' : 'bg-gray-500 hover:bg-gray-600'}"
 				>
 					Import retards
 				</button>

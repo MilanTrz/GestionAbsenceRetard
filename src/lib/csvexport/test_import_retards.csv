@@ -1,0 +1,4 @@
+id_etudiant,id_seance,motif,saisi_par,date_saisie
+62,10,Retard bus,Admin Import,2026-02-08 09:15:00
+63,11,Réveil tardif,Admin Import,2026-02-08 08:30:00
+64,12,Embouteillages,Admin Import,2026-02-09 09:00:00

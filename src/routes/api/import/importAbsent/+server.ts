@@ -35,17 +35,17 @@ export async function POST({ request }) {
 		for (const absent of absents) {
 			await pool.query(
 				`INSERT INTO ABSENCE
-                    (ID, ID_ETUDIANT, ID_SEANCE, TYPE_ABSENCE, DATE_SAISIE, SAISIE_PAR, MOTIF,IMPACT_EVALUATION) 
+                    (ID, ID_ETUDIANT, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF, DEBUT_ABSENCE, FIN_ABSENCE) 
                     VALUES (?, ?, ?, ?, ?, ?, ?,?)`,
 				[
 					absent.id,
 					absent.studentId || null,
-					absent.seanceId || null,
-					absent.type || null,
+					absent.justified ? 1 : 0,
 					absent.date || null,
 					absent.enteredBy || null,
 					absent.reason || null,
-					absent.impactDs || null
+					absent.beginningAbsent || null,
+					absent.endAbsent || null,
 				]
 			);
 			insertedCount = insertedCount + 1;

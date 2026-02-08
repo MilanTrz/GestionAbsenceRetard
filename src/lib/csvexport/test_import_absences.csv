@@ -1,0 +1,4 @@
+id,studentId,justified,date,enteredBy,reason,beginningAbsent,endAbsent
+500,62,0,2026-02-08 10:00:00,Admin Import,Maladie,2026-02-08 08:00:00,2026-02-08 10:00:00
+501,63,1,2026-02-08 10:00:00,Admin Import,Rendez-vous médical,2026-02-08 14:00:00,2026-02-08 16:00:00
+502,64,0,2026-02-08 10:00:00,Admin Import,Transport,2026-02-09 08:00:00,2026-02-09 12:00:00

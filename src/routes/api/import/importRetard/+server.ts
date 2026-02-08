@@ -5,8 +5,8 @@ interface RetardData {
 	id_etudiant: string;
 	id_seance: string;
 	motif: string;
-	date_saisie: string;
 	saisi_par: string;
+	date_saisie: string;
 }
 
 export async function POST({ request }) {

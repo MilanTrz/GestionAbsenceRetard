@@ -2,6 +2,7 @@
 	import type { Teacher } from '$lib/models/Teacher';
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
+	import DropDown from '$lib/components/dropDown.svelte';
 	let teachers: Teacher[];
 	let isModalAffectManager: boolean = false;
 	let isModalAffectTeacher: boolean = false;
@@ -13,21 +14,95 @@
 	let currentPage: number = 1;
 	const itemsPerPage: number = 5;
 
+	let unaffectedUsers: { id: number; name: string; lastName: string; label: string }[] = [];
+	let selectedUnaffectedUser: string = '';
+
+	let unaffectedManagers: { id: number; name: string; lastName: string; label: string }[] = [];
+	let selectedUnaffectedManager: string = '';
+	let availableFormations: { id: number; name: string; code: number; label: string }[] = [];
+	let selectedFormation: string = '';
+
 	$: totalPages = Math.ceil((teachers?.length ?? 0) / itemsPerPage);
 	$: paginatedTeachers = (teachers ?? []).slice(
 		(currentPage - 1) * itemsPerPage,
 		currentPage * itemsPerPage
 	);
 
-	function designTeachManager() {
+	async function designTeachManager() {
+		await getUnaffectedManagers();
+		await getAvailableFormations();
 		isModalAffectManager = true;
 	}
-	function designTeacher() {
+	async function designTeacher() {
+		await getUnaffectedUsers();
 		isModalAffectTeacher = true;
 	}
 	function handleClose() {
 		isModalAffectManager = false;
 		isModalAffectTeacher = false;
+		selectedUnaffectedUser = '';
+		selectedUnaffectedManager = '';
+		selectedFormation = '';
+	}
+
+	async function getUnaffectedManagers() {
+		try {
+			const response = await fetch('/api/managers/unaffected', {
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			const data = await response.json();
+			unaffectedManagers = data.managers ?? [];
+		} catch (e) {
+			console.error('getUnaffectedManagers error', e);
+		}
+	}
+
+	async function getAvailableFormations() {
+		try {
+			const response = await fetch('/api/formations/available', {
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			const data = await response.json();
+			availableFormations = data.formations ?? [];
+		} catch (e) {
+			console.error('getAvailableFormations error', e);
+		}
+	}
+
+	function handleManagerSelect(event: CustomEvent<{ selectedOption: string }>) {
+		const selected = unaffectedManagers.find((u) => u.label === event.detail.selectedOption);
+		if (selected) {
+			teacherId = selected.id;
+		}
+	}
+
+	function handleFormationSelect(event: CustomEvent<{ selectedOption: string }>) {
+		const selected = availableFormations.find((f) => f.label === event.detail.selectedOption);
+		if (selected) {
+			formationId = selected.id;
+		}
+	}
+
+	async function getUnaffectedUsers() {
+		try {
+			const response = await fetch('/api/teachers/unaffected', {
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' }
+			});
+			const data = await response.json();
+			unaffectedUsers = data.users ?? [];
+		} catch (e) {
+			console.error('getUnaffectedUsers error', e);
+		}
+	}
+
+	function handleUserSelect(event: CustomEvent<{ selectedOption: string }>) {
+		const selected = unaffectedUsers.find((u) => u.label === event.detail.selectedOption);
+		if (selected) {
+			teacherId = selected.id;
+		}
 	}
 	async function handleSaveAffectManger() {
 		await fetch('/api/managers/affect-formation', {
@@ -133,19 +208,29 @@
 	openModal={isModalAffectManager}
 	onClose={handleClose}
 	onSave={handleSaveAffectManger}
-	title="Affecter un enseignant en tant que reponsable d'une promotion"
+	title="Affecter un enseignant en tant que responsable d'une promotion"
 >
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-col gap-1.5">
-			<label for="iduser" class="text-sm font-medium text-gray-700"
-				>Identifiant de l'enseignant</label
+			<label for="manager" class="text-sm font-medium text-gray-700"
+				>Sélectionner un enseignant</label
 			>
-			<input
-				id="iduser"
-				type="text"
-				bind:value={teacherId}
-				placeholder="1******"
-				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			<DropDown
+				options={unaffectedManagers.map((u) => u.label)}
+				bind:selectedOption={selectedUnaffectedManager}
+				placeholder="Choisir un enseignant..."
+				on:change={handleManagerSelect}
+			/>
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<label for="formation" class="text-sm font-medium text-gray-700"
+				>Sélectionner une formation</label
+			>
+			<DropDown
+				options={availableFormations.map((f) => f.label)}
+				bind:selectedOption={selectedFormation}
+				placeholder="Choisir une formation..."
+				on:change={handleFormationSelect}
 			/>
 		</div>
 		<div class="flex flex-col gap-1.5">
@@ -154,7 +239,7 @@
 				id="idgroup"
 				type="text"
 				bind:value={nameClass}
-				placeholder="*"
+				placeholder="Ex: M1 Informatique"
 				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
@@ -164,19 +249,7 @@
 				id="yearLevel"
 				type="number"
 				bind:value={yearLevel}
-				placeholder="*"
-				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
-			/>
-		</div>
-		<div class="flex flex-col gap-1.5">
-			<label for="formationId" class="text-sm font-medium text-gray-700"
-				>Identifiant de la formation
-			</label>
-			<input
-				id="formationId"
-				type="number"
-				bind:value={formationId}
-				placeholder="*"
+				placeholder="1, 2, 3..."
 				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
@@ -191,23 +264,22 @@
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-col gap-1.5">
 			<label for="iduser" class="text-sm font-medium text-gray-700"
-				>Identifiant de l'enseignant</label
+				>Sélectionner un utilisateur</label
 			>
-			<input
-				id="iduser"
-				type="text"
-				bind:value={teacherId}
-				placeholder="1******"
-				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			<DropDown
+				options={unaffectedUsers.map((u) => u.label)}
+				bind:selectedOption={selectedUnaffectedUser}
+				placeholder="Choisir un utilisateur..."
+				on:change={handleUserSelect}
 			/>
 		</div>
 		<div class="flex flex-col gap-1.5">
-			<label for="iduser" class="text-sm font-medium text-gray-700">Domaine de l'enseignant</label>
+			<label for="domain" class="text-sm font-medium text-gray-700">Domaine de l'enseignant</label>
 			<input
-				id="iduser"
+				id="domain"
 				type="text"
 				bind:value={teacherDomain}
-				placeholder="******"
+				placeholder="Ex: Informatique, Mathématiques..."
 				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>

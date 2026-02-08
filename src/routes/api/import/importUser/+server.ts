@@ -35,13 +35,17 @@ export async function POST({ request }) {
 		const users: User[] = results.data;
 		let insertedCount = 0;
 		for (const user of users) {
+			const userId = Number(user.id);
+			if (!userId) {
+				continue; 
+			}
 			const hashedPassword = user.password ? await bcrypt.hash(user.password, 10) : null;
 			await pool.query(
 				`INSERT INTO UTILISATEUR 
 					(ID, EMAIL_UNIVERSITAIRE, MOT_DE_PASSE, NOM, PRENOM, ROLES, TELEPHONE) 
 					VALUES (?, ?, ?, ?, ?, ?, ?)`,
 				[
-					user.id,
+					userId,
 					user.univEmail || null,
 					hashedPassword,
 					user.lastName || null,
@@ -50,27 +54,23 @@ export async function POST({ request }) {
 					user.phone || null
 				]
 			);
-			if (user.role === 'ETUDIANT') {
-				const groupeResult = await pool.query('SELECT ID FROM GROUPE WHERE NOM = ?', [user.groupe]);
-				const groupeRows = Array.isArray(groupeResult)
-					? groupeResult
-					: (groupeResult as { rows: Array<{ ID: number }> }).rows || [];
-				const groupeId = (groupeRows[0] as { ID: number } | undefined)?.ID;
+			if (user.role.toLowerCase() === 'etudiant') {
+				const groupeId = Number(user.groupe);
 				if (groupeId) {
 					await pool.query(`INSERT INTO ETUDIANT (ID_UTILISATEUR, ID_GROUPE) VALUES (?, ?)`, [
-						user.id,
+						userId,
 						groupeId
 					]);
 				}
-			} else if (user.role === 'ENSEIGNANT') {
-				// Insérer dans la table ENSEIGNANT avec le domaine
+			} else if (user.role.toLowerCase() === 'enseignant') {
 				await pool.query(`INSERT INTO ENSEIGNANT (ID_UTILISATEUR, DOMAINE) VALUES (?, ?)`, [
-					user.id,
+					userId,
 					user.domaine || 'Non spécifié'
 				]);
-			} else if (user.role === 'RESPONSABLE') {
-				// Insérer dans la table RESPONSABLE_ANNEE
-				await pool.query(`INSERT INTO RESPONSABLE_ANNEE (ID_UTILISATEUR) VALUES (?)`, [user.id]);
+			} else if (user.role.toLowerCase() === 'responsable') {
+				await pool.query(`INSERT INTO RESPONSABLE_ANNEE (ID_UTILISATEUR) VALUES (?)`, [userId]);
+			} else if (user.role.toLowerCase() === 'secretaire') {
+				await pool.query(`INSERT INTO SECRETAIRE (ID_UTILISATEUR) VALUES (?)`, [userId]);
 			}
 			insertedCount = insertedCount + 1;
 		}
@@ -82,6 +82,7 @@ export async function POST({ request }) {
 		);
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : String(error);
+		console.error('Erreur import utilisateurs:', error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur: ' + errorMessage }), {
 			status: 500
 		});

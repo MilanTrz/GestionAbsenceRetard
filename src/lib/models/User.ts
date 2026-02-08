@@ -7,4 +7,5 @@ export interface User {
 	univEmail: string;
 	role: string;
 	groupe?: string;
+	domaine?: string;
 }
