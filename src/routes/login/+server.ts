@@ -61,17 +61,19 @@ export async function POST({ request, cookies }: RequestEvent) {
 		const userPhoneNumber = rows_id[0].TELEPHONE;
 		const userRole = rows_id[0].ROLES;
 
-		if (isChecked) {
-			const token = jwt.sign({ id: userId, userRole: userRole }, SECRET, { expiresIn: '7d' });
+		const token = jwt.sign({ id: userId, userRole: userRole }, SECRET, { expiresIn: '7d' });
+		const cookieOptions: Parameters<typeof cookies.set>[2] = {
+			httpOnly: true,
+			secure: process.env.NODE_ENV === 'production',
+			sameSite: 'lax',
+			path: '/'
+		};
 
-			cookies.set('session', token, {
-				httpOnly: true,
-				secure: process.env.NODE_ENV === 'production',
-				sameSite: 'lax',
-				path: '/',
-				maxAge: 60 * 60 * 24 * 7
-			});
+		if (isChecked) {
+			cookieOptions.maxAge = 60 * 60 * 24 * 7;
 		}
+
+		cookies.set('session', token, cookieOptions);
 
 		return new Response(
 			JSON.stringify({
