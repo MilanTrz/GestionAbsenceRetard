@@ -21,7 +21,7 @@
 	let tabUser: User[];
 	let tabFormations: Formation[] = [];
 	let currentPage: number = 1;
-	const itemsPerPage: number = 3;
+	const itemsPerPage: number = 6;
 
 	$: totalPages = Math.ceil((tabUser?.length ?? 0) / itemsPerPage);
 	$: paginatedUsers = (tabUser ?? []).slice(
@@ -147,7 +147,7 @@
 	});
 </script>
 
-<section class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+<section class="h-full w-full rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 	<div class="mb-4 flex items-center justify-between">
 		<div class="flex items-center gap-2">
 			<svg class="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -2,10 +2,12 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { studentList } from '$lib/models/studentList';
+
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
-		const [rows] = await pool.query<RowDataPacket[]>(
+
+		const [students] = await pool.query<RowDataPacket[]>(
 			`
                 SELECT 
                 u.ID AS ID_ETUDIANT,
@@ -43,21 +45,45 @@ export async function POST({ request }: RequestEvent) {
             `,
 			[promotionName]
 		);
-		const studentList: studentList[] = rows.map((r) => {
-			const nameParts = r.ETUDIANT.split(' ');
-			const firstName = nameParts[0];
-			const lastName = nameParts.slice(1).join(' ') || '';
+
+		const studentList: studentList[] = students.map((student) => {
+			const totalSeances = student.TOTAL_SEANCES;
+			const nombreAbsences = student.NOMBRE_ABSENCES;
+			const nombreAbsencesSeances = student.NOMBRE_ABSENCES_SEANCES;
+			const nombreRetards = student.NOMBRE_RETARDS;
+
+			const assiduitePourcent = totalSeances > 0 
+				? Math.round(((totalSeances - Math.min(nombreAbsencesSeances, totalSeances)) * 100) / totalSeances)
+				: 0;
+
+			let statut = 'Régulier';
+			if (nombreAbsencesSeances >= 4) {
+				statut = 'Décrochage';
+			} else if (assiduitePourcent < 90 && assiduitePourcent >= 85) {
+				statut = 'Alerte';
+			} else if (assiduitePourcent < 85) {
+				statut = 'Décrochage';
+			}
+
 			return {
-				id: r.ID_ETUDIANT,
-				name: firstName,
-				lastName: lastName,
-				groupName: r.GROUPE,
-				attendance: r.ASSIDUITE_POURCENT,
-				nbAbs: r.NOMBRE_ABSENCES,
-				nbRetard: r.NOMBRE_RETARDS,
-				Statut: r.STATUT
+				id: student.ID_UTILISATEUR,
+				name: student.PRENOM,
+				lastName: student.NOM,
+				groupName: student.GROUPE,
+				attendance: assiduitePourcent,
+				nbAbs: nombreAbsences,
+				nbRetard: nombreRetards,
+				Statut: statut
 			};
 		});
+
+		studentList.sort((a, b) => {
+			const statusOrder: { [key: string]: number } = { 'Décrochage': 0, 'Alerte': 1, 'Régulier': 2 };
+			const statusCompare = statusOrder[a.Statut] - statusOrder[b.Statut];
+			if (statusCompare !== 0) return statusCompare;
+			return b.attendance - a.attendance;
+		});
+
 		return new Response(JSON.stringify({ studentList }), {
 			status: 200
 		});

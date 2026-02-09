@@ -31,7 +31,7 @@
 <div class="relative">
 	<button
 		type="button"
-		class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-200"
+		class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-200"
 		aria-haspopup="listbox"
 		aria-expanded={isOpen}
 		{disabled}

@@ -187,10 +187,11 @@
 			if (record.type === 'Retard') {
 				return `<div class="flex justify-end"></div>`;
 			}
-			
+
+			// Pour les absences:
 			const hasJustif = record.hasJustification === true;
 			const isJustified = record.isJustified === true;
-			
+
 			if (hasJustif) {
 				return `<div class="flex justify-end">
 					<button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:border-slate-300 hover:text-slate-700" aria-label="Voir le justificatif" data-action-type="view" data-action-id="${record.id}">
@@ -264,7 +265,7 @@
 		const actionId = button.getAttribute('data-action-id');
 		const actionType = button.getAttribute('data-action-type');
 		if (actionId) {
-			const record = absenceRows.find(r => r.id === actionId);
+			const record = absenceRows.find((r) => r.id === actionId);
 			if (record) {
 				if (actionType === 'add') {
 					const params = new URLSearchParams({

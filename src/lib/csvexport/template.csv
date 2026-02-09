@@ -1,2 +1,2 @@
-ID,Prenom,Nom,Email,Telephone,Groupe,Formation
+ID_Etudiant,ID_Seance,Motif,Type_Absence,Date_Saisie,Saisi_Par
 

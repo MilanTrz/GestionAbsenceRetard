@@ -5,40 +5,50 @@ import type { attendanceGroupRow } from '$lib/models/attendanceGroupRow';
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
-		const [rows] = await pool.query<RowDataPacket[]>(
+		const [groups] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT 
-			g.ID AS ID_GROUPE,
-			g.NOM AS NOM_GROUPE,
-			af.ID AS ID_ANNEE_FORMATION,
-			COUNT(DISTINCT e.ID) AS NOMBRE_ETUDIANTS,
-			COUNT(DISTINCT s.ID) AS NOMBRE_SEANCES,
-			COUNT(a.ID) AS NOMBRE_ABSENCES,
-			ROUND(
-				100 - ((COUNT(a.ID) * 100.0) / 
-				NULLIF(COUNT(DISTINCT e.ID) * COUNT(DISTINCT s.ID), 0))
-			, 2) AS TAUX_ABSENTEISME_POURCENT
-		FROM 
-			GROUPE g
-			INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
-			INNER JOIN SEANCE s ON s.ID_GROUPE = g.ID
-			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID 
+				g.ID AS ID_GROUPE,
+				g.NOM AS NOM_GROUPE
+			FROM GROUPE g
 			INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
-		WHERE 
-			af.NOM = ? 
-		GROUP BY 
-			g.ID, g.NOM, af.ID
-		HAVING 
-    		COUNT(DISTINCT s.ID) > 0
-		ORDER BY 
-			TAUX_ABSENTEISME_POURCENT DESC;
+			WHERE af.NOM = ?
 			`,
 			[promotionName]
 		);
-		const attendanceGroup: attendanceGroupRow[] = rows.map((r) => ({
-			groupName: r.NOM_GROUPE,
-			attendanceRate: r.TAUX_ABSENTEISME_POURCENT
-		}));
+
+		const attendanceGroup: attendanceGroupRow[] = [];
+
+		for (const group of groups) {
+			const [attendanceData] = await pool.query<RowDataPacket[]>(
+				`
+		SELECT 
+			COUNT(DISTINCT CONCAT(e.ID, '-', s.ID)) AS TOTAL_PRESENCES,
+			COUNT(DISTINCT CASE WHEN a.ID IS NOT NULL THEN CONCAT(e.ID, '-', s.ID) END) AS TOTAL_ABSENCES
+	FROM 
+		ETUDIANT e
+		INNER JOIN SEANCE s ON s.ID_GROUPE = e.ID_GROUPE
+		LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID 
+			AND s.DATE_SEANCE BETWEEN DATE(a.DEBUT_ABSENCE) AND DATE(a.FIN_ABSENCE)
+	WHERE 
+		e.ID_GROUPE = ?
+	`,
+				[group.ID_GROUPE]
+			);
+			const totalPresences = attendanceData[0]?.TOTAL_PRESENCES || 0;
+			const totalAbsences = attendanceData[0]?.TOTAL_ABSENCES || 0;
+
+			const tauxAssiduité =
+				totalPresences > 0
+					? Number((((totalPresences - totalAbsences) * 100) / totalPresences).toFixed(2))
+					: 0;
+
+			attendanceGroup.push({
+				groupName: group.NOM_GROUPE,
+				attendanceRate: tauxAssiduité
+			});
+		}
+		attendanceGroup.sort((a, b) => b.attendanceRate - a.attendanceRate);
 		return new Response(JSON.stringify({ attendanceGroup }), {
 			status: 200
 		});

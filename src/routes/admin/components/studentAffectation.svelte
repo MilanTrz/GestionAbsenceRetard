@@ -1,16 +1,18 @@
 <script lang="ts">
 	import type { Formation } from '$lib/models/Formation';
 	import { onMount } from 'svelte';
-	import Modal from '../modal.svelte';
+	import Modal from '$lib/components/modal.svelte';
 	import type { User } from '$lib/models/User';
-	import DropDown from '../dropDown.svelte';
+	import DropDown from '$lib/components/dropDown.svelte';
 	import type { Group } from '$lib/models/Group';
-	let userIdGroup: number;
+	import logostudentAffect from '$lib/assets/adminInterface/logoAdminInterfaceStudentAffect.png';
 	let isApprentice: boolean = false;
 	let isModalAffectUser = false;
 	let tabFormations: Formation[] = [];
 	let currentPage: number = 1;
 	const itemsPerPage: number = 1;
+	let currentGroupPage: number = 1;
+	const groupsPerPage: number = 10;
 	let tabStudent: User[] = [];
 	let selectedStuddent: string = '';
 	let groupes: Group[] = [];
@@ -21,6 +23,17 @@
 		(currentPage - 1) * itemsPerPage,
 		currentPage * itemsPerPage
 	);
+	$: currentFormation = paginatedFormations[0];
+	$: totalGroupPages = currentFormation
+		? Math.ceil(currentFormation.groupes.length / groupsPerPage)
+		: 0;
+	$: paginatedGroups = currentFormation
+		? currentFormation.groupes.slice(
+				(currentGroupPage - 1) * groupsPerPage,
+				currentGroupPage * groupsPerPage
+			)
+		: [];
+	$: if (currentFormation) currentGroupPage = 1;
 	function affectStudent() {
 		isModalAffectUser = true;
 	}
@@ -88,10 +101,10 @@
 	});
 </script>
 
-<section class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+<section class="h-full w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 	<div class="mb-4 flex items-center justify-between">
 		<img
-			src="/src/lib/assets/adminInterface/logoAdminInterfaceStudentAffect.png"
+			src={logostudentAffect}
 			alt="logoStudentAffect"
 		/>
 		<h4 class="text-sm font-semibold text-gray-900">Affectation Etudiants</h4>
@@ -109,7 +122,7 @@
 				</div>
 
 				<div class="space-y-2">
-					{#each formation.groupes as groupe}
+					{#each paginatedGroups as groupe}
 						<div class="flex items-center gap-2 text-sm text-gray-600">
 							<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
 								<path
@@ -120,6 +133,28 @@
 						</div>
 					{/each}
 				</div>
+
+				{#if totalGroupPages > 1}
+					<div class="mt-4 flex items-center justify-center gap-2">
+						<button
+							on:click={() => (currentGroupPage = Math.max(1, currentGroupPage - 1))}
+							disabled={currentGroupPage === 1}
+							class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+						>
+							← Précédent
+						</button>
+						<span class="text-sm text-gray-600">
+							Page {currentGroupPage} sur {totalGroupPages}
+						</span>
+						<button
+							on:click={() => (currentGroupPage = Math.min(totalGroupPages, currentGroupPage + 1))}
+							disabled={currentGroupPage === totalGroupPages}
+							class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+						>
+							Suivant →
+						</button>
+					</div>
+				{/if}
 			</div>
 		{/each}
 	</div>

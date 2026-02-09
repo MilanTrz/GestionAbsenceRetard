@@ -7,12 +7,13 @@ export async function GET() {
 			`
             SELECT 
                 COUNT(e.ID) AS totalStudent,
-                g.ANNEE_UNIVERSITAIRE as annee_universitaire,
+                af.ANNEE_UNIVERSITAIRE as annee_universitaire,
                 g.NOM as numero_annee
             FROM ETUDIANT e
             JOIN GROUPE g ON e.ID_GROUPE = g.ID
-            GROUP BY g.ANNEE_UNIVERSITAIRE, g.NOM
-            ORDER BY g.ANNEE_UNIVERSITAIRE DESC, g.NOM ASC
+            JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
+            GROUP BY af.ANNEE_UNIVERSITAIRE, g.NOM
+            ORDER BY af.ANNEE_UNIVERSITAIRE DESC, g.NOM ASC
             `
 		);
 

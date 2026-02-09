@@ -32,12 +32,12 @@ export type LackRecord = {
 export type Absence = {
 	id: number;
 	studentId: string;
-	startDate: string;
-	endDate: string;
-	type: string;
+	justified: boolean;
 	date: string;
 	enteredBy: string;
 	reason: string;
+	beginningAbsent: Date;
+	endAbsent: Date;
 };
 
 export type TypeFilterValue = 'all' | AbsenceType;

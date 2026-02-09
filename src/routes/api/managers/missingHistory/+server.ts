@@ -7,31 +7,32 @@ export async function POST({ request }: RequestEvent) {
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
 			`
-                        SELECT 
-            DATE_FORMAT(s.DATE_SEANCE, '%Y-%m-%d') AS DATE_SEANCE,
-            c.INTITULE AS COURS,
-            COUNT(DISTINCT a.ID) AS NOMBRE_ABSENTS,
-            COUNT(DISTINCT e.ID) AS NOMBRE_ETUDIANTS,
-            ROUND(
-                (COUNT(DISTINCT a.ID) * 100.0) / COUNT(DISTINCT e.ID),
-                0
-            ) AS POURCENTAGE_ABSENTS
-        FROM 
-            SEANCE s
-            INNER JOIN COURS c ON c.ID = s.ID_COURS
-            INNER JOIN GROUPE g ON g.ID = s.ID_GROUPE
-            INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
-            INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
-            LEFT JOIN ABSENCE a ON  a.ID_ETUDIANT = e.ID
-        WHERE 
-            af.NOM = ?  
-        GROUP BY 
-            s.ID, s.DATE_SEANCE, c.INTITULE
-        HAVING
-            COUNT(DISTINCT a.ID) > 0 
-        ORDER BY 
-            s.DATE_SEANCE DESC;
-            `,
+			SELECT 
+				DATE_FORMAT(s.DATE_SEANCE, '%Y-%m-%d') AS DATE_SEANCE,
+				c.INTITULE AS COURS,
+				COUNT(DISTINCT a.ID) AS NOMBRE_ABSENTS,
+				COUNT(DISTINCT e.ID) AS NOMBRE_ETUDIANTS,
+				ROUND(
+					(COUNT(DISTINCT a.ID) * 100.0) / NULLIF(COUNT(DISTINCT e.ID), 0),
+					0
+				) AS POURCENTAGE_ABSENTS
+			FROM 
+				SEANCE s
+				INNER JOIN COURS c ON c.ID = s.ID_COURS
+				INNER JOIN GROUPE g ON g.ID = s.ID_GROUPE
+				INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
+				INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID
+				LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID 
+					AND s.DATE_SEANCE BETWEEN DATE(a.DEBUT_ABSENCE) AND DATE(a.FIN_ABSENCE)
+			WHERE 
+				af.NOM = ?  
+			GROUP BY 
+				s.ID, s.DATE_SEANCE, c.INTITULE
+			HAVING
+				COUNT(DISTINCT a.ID) > 0 
+			ORDER BY 
+				s.DATE_SEANCE DESC
+			`,
 			[promotionName]
 		);
 		const absenceHistory: absenceHistory[] = rows.map((r) => ({

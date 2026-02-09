@@ -7,19 +7,29 @@ export async function POST({ request }: RequestEvent) {
 	try {
 		const [rowsAlertsByGroup] = await pool.query<RowDataPacket[]>(
 			`
-            SELECT u.NOM as lastNameStudent, u.PRENOM as nameStudent, g.NOM as groupName, n.MOTIF as motif, n.TYPE as typeAlert 
-            FROM NOTIFICATION n
-            INNER JOIN ETUDIANT e ON n.ID_ETUDIANT = e.ID
+			SELECT DISTINCT u.ID, u.NOM as lastNameStudent, u.PRENOM as nameStudent, g.NOM as groupName, 
+				   CASE 
+					   WHEN COUNT(DISTINCT a.ID) >= 4 THEN 'Absences répétées'
+					   WHEN SUM(CASE WHEN j.DATE_DEPOT > DATE_ADD(a.DATE_SAISIE, INTERVAL 5 DAY) THEN 1 ELSE 0 END) > 0 THEN 'Justification tardive'
+					   ELSE 'Décrochage'
+				   END as motif,
+                   'CONVOCATION' as typeAlert
+            FROM ETUDIANT e
             INNER JOIN UTILISATEUR u ON e.ID_UTILISATEUR = u.ID
             INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID
-            INNER JOIN ANNEE_FORMATION a ON g.ID_ANNEE_FORMATION = a.ID
-            WHERE a.NOM = ?
-            GROUP BY n.ID, u.NOM, u.PRENOM, g.NOM, n.MOTIF, n.TYPE
-            ORDER BY g.NOM
+            INNER JOIN ANNEE_FORMATION af ON g.ID_ANNEE_FORMATION = af.ID
+            LEFT JOIN ABSENCE a ON e.ID = a.ID_ETUDIANT AND YEAR(a.DEBUT_ABSENCE) = YEAR(CURDATE())
+            LEFT JOIN JUSTIFICATIF j ON a.ID = j.ID_ABSENCE
+            WHERE af.NOM = ? AND e.ABANDON = 0
+            GROUP BY e.ID, u.NOM, u.PRENOM, g.NOM, g.ID
+				HAVING COUNT(DISTINCT a.ID) >= 4
+					OR SUM(CASE WHEN j.DATE_DEPOT > DATE_ADD(a.DATE_SAISIE, INTERVAL 5 DAY) THEN 1 ELSE 0 END) > 0
+            ORDER BY g.NOM, u.NOM, u.PRENOM
             `,
 			[promotionName]
 		);
 		const alertsGroup: alertsGroupRow[] = rowsAlertsByGroup.map((r) => ({
+			id: r.ID,
 			name: r.nameStudent,
 			lastName: r.lastNameStudent,
 			groupName: r.groupName,

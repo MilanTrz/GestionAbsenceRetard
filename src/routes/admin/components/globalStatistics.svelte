@@ -1,14 +1,27 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+
 	let totalAbsence: number = 0;
 	let totalRetard: number = 0;
-	let totalIncident: number = 0;
 
-	let formations: { name: string; incidents: number; progress: number }[] = [];
+	let rawFormations: { name: string; incidents: number }[] = [];
 	let currentPage: number = 1;
 	const itemsPerPage: number = 4;
 
+	const currentYear = new Date().getFullYear();
+	const schoolYears = [
+		`2025-2026`,
+		`${currentYear - 2}-${currentYear - 1}`,
+		`${currentYear - 3}-${currentYear -  2}`,
+	];
+	let selectedYear = '2025-2026';
+
+	$: totalIncident = totalAbsence + totalRetard;
+	$: formations = rawFormations.map((f) => ({
+		...f,
+		progress: totalIncident > 0 ? Math.min(100, Math.round((f.incidents / totalIncident) * 100)) : 0
+	}));
 	$: totalPages = Math.ceil(formations.length / itemsPerPage);
 	$: paginatedFormations = formations.slice(
 		(currentPage - 1) * itemsPerPage,
@@ -17,20 +30,20 @@
 
 	async function getFormationsWithIncident() {
 		try {
-			const response = await fetch('/api/formations/incidents', {
+			const response = await fetch(`/api/formations/incidents?year=${selectedYear}`, {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
 			const data = await response.json();
-			formations = data.formations ?? [];
+			rawFormations = data.formations ?? [];
 		} catch (e) {
-			console.error('getTotalRetard error', e);
+			console.error('getFormationsWithIncident error', e);
 		}
 	}
 
 	async function getTotalAbsence() {
 		try {
-			const response = await fetch('/api/absences/count', {
+			const response = await fetch(`/api/absences/count?year=${selectedYear}`, {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
@@ -43,7 +56,7 @@
 
 	async function getTotalRetard() {
 		try {
-			const response = await fetch('/api/retards/count', {
+			const response = await fetch(`/api/retards/count?year=${selectedYear}`, {
 				method: 'GET',
 				headers: { 'Content-Type': 'application/json' }
 			});
@@ -54,19 +67,15 @@
 		}
 	}
 
-	onMount(() => {
-		//getTotalAbsence();
+	function loadData() {
+		getTotalAbsence();
 		getTotalRetard();
 		getFormationsWithIncident();
-	});
-
-	$: totalIncident = totalAbsence + totalRetard;
-	$: if (totalIncident > 0) {
-		formations = formations.map((f) => ({
-			...f,
-			progress: Math.min(100, Math.round((f.incidents / totalIncident) * 100))
-		}));
 	}
+
+	onMount(() => {
+		loadData();
+	});
 </script>
 
 <section class="rounded-lg bg-white p-5 shadow-sm">
@@ -88,17 +97,29 @@
 			</svg>
 			Statistiques Globales
 		</h4>
-		<button class="rounded bg-gray-100 px-3 py-1 text-sm text-gray-700">2024-2025</button>
+		<select
+			class="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			bind:value={selectedYear}
+			on:change={loadData}
+		>
+			{#each schoolYears as year}
+				<option value={year}>{year}</option>
+			{/each}
+		</select>
 	</div>
 
-	<div class="mb-4 grid grid-cols-2 gap-4">
+	<div class="mb-4 grid grid-cols-3 gap-4">
 		<div class="rounded-lg bg-gray-50 p-4">
 			<div class="text-2xl font-semibold text-gray-800">{totalRetard}</div>
-			<div class="text-sm text-gray-500">Retards ce mois</div>
+			<div class="text-sm text-gray-500">Retards</div>
 		</div>
 		<div class="rounded-lg bg-gray-50 p-4">
 			<div class="text-2xl font-semibold text-gray-800">{totalAbsence}</div>
-			<div class="text-sm text-gray-500">Absences ce mois</div>
+			<div class="text-sm text-gray-500">Absences</div>
+		</div>
+		<div class="rounded-lg bg-gray-50 p-4">
+			<div class="text-2xl font-semibold text-gray-800">{totalIncident}</div>
+			<div class="text-sm text-gray-500">Total incidents</div>
 		</div>
 	</div>
 
@@ -117,21 +138,21 @@
 	</div>
 
 	{#if totalPages > 1}
-		<div class="mt-6 flex items-center justify-center gap-2">
+		<div class="mt-6 flex items-center justify-center gap-4">
 			<button
 				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
 				disabled={currentPage === 1}
-				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 hover:bg-gray-300 disabled:opacity-50"
 			>
 				← Précédent
 			</button>
-			<span class="text-sm text-gray-600">
+			<span class="text-base text-gray-600">
 				Page {currentPage} sur {totalPages}
 			</span>
 			<button
 				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
 				disabled={currentPage === totalPages}
-				class="rounded bg-gray-200 px-3 py-1 text-sm text-gray-700 disabled:opacity-50"
+				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 hover:bg-gray-300 disabled:opacity-50"
 			>
 				Suivant →
 			</button>
