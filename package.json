@@ -30,6 +30,7 @@
 		"@types/jsonwebtoken": "^9.0.10",
 		"@types/node": "^22.19.0",
 		"@types/papaparse": "^5.5.2",
+		"@types/pdfkit": "^0.17.4",
 		"@vitest/browser": "^3.2.4",
 		"bcrypt": "^6.0.0",
 		"eslint": "^9.38.0",
@@ -55,8 +56,9 @@
 	},
 	"dependencies": {
 		"bcryptjs": "^3.0.3",
-		"csv-writer": "^1.6.0",
 		"chart.js": "^4.5.1",
-		"env": "^0.0.2"
+		"csv-writer": "^1.6.0",
+		"env": "^0.0.2",
+		"pdfkit": "^0.17.2"
 	}
 }
