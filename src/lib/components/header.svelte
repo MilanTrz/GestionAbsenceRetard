@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { sessionStore } from '$lib/store/sessionStore';
+	import logo from '$lib/assets/headerImage/Vector.svg';
 	async function logout() {
 		sessionStore.clear();
 		await fetch('/api/logout', { method: 'POST' });
@@ -11,7 +12,7 @@
 {#if $sessionStore?.userRole}
 	<nav class="flex items-center justify-between bg-white px-8 py-4 shadow-sm">
 		<div class="flex items-center gap-3">
-			<img src="/src/lib/assets/headerImage/Vector.svg" alt="logoHeader" width="30" height="24" />
+			<img src={logo} alt="logoHeader" width="30" height="24" />
 			<h4 class="text-xl font-bold text-gray-800">
 				Gestion des Absences - {$sessionStore.userRole}
 			</h4>
