@@ -2,7 +2,7 @@ import pool from '$lib/server/db.js';
 import type { exportUser } from '$lib/models/exportUser.js';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
-import { createObjectCsvWriter } from 'csv-writer';
+import { createObjectCsvStringifier } from 'csv-writer';
 
 export async function POST({ request }: RequestEvent) {
 	try {
@@ -84,8 +84,7 @@ export async function POST({ request }: RequestEvent) {
 			};
 		});
 
-		const csvWriter = createObjectCsvWriter({
-			path: 'src/lib/csvexport/exported_users.csv',
+		const csvWriter = createObjectCsvStringifier({
 			header: [
 				{ id: 'id', title: 'ID' },
 				{ id: 'prenom', title: 'Prenom' },
@@ -99,11 +98,14 @@ export async function POST({ request }: RequestEvent) {
 			]
 		});
 
-		await csvWriter.writeRecords(exportData);
+		const csvContent = csvWriter.getHeaderString() + csvWriter.stringifyRecords(exportData);
 
-		return new Response(JSON.stringify({ message: 'Export successful' }), {
+		return new Response(csvContent, {
 			status: 200,
-			headers: { 'Content-Type': 'application/json' }
+			headers: {
+				'Content-Type': 'text/csv; charset=utf-8',
+				'Content-Disposition': 'attachment; filename="exported_users.csv"'
+			}
 		});
 	} catch (error) {
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {

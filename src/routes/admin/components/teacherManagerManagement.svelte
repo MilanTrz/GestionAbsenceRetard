@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
 	import DropDown from '$lib/components/dropDown.svelte';
+	import logoTeacherManager from '$lib/assets/adminInterface/logoAdminTeacherAndManager.png';
 	let teachers: Teacher[];
 	let isModalAffectManager: boolean = false;
 	let isModalAffectTeacher: boolean = false;
@@ -146,7 +147,7 @@
 	<div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
 		<div class="flex items-center gap-2">
 			<img
-				src="/src/lib/assets/adminInterface/logoAdminTeacherAndManager.png"
+				src={logoTeacherManager}
 				alt="logoGestionUtilisateur"
 				class="h-5 w-5"
 			/>

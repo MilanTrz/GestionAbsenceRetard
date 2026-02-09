@@ -1,6 +1,6 @@
 import pool from '$lib/server/db.js';
 import type { RowDataPacket } from 'mysql2';
-import { createObjectCsvWriter } from 'csv-writer';
+import { createObjectCsvStringifier } from 'csv-writer';
 
 export async function POST({ request }) {
 	const { startDate, endDate } = await request.json();
@@ -39,8 +39,7 @@ export async function POST({ request }) {
 			total_notifications: notificationsResult[0]?.total_notifications || 0
 		};
 
-		const csvWriter = createObjectCsvWriter({
-			path: 'src/lib/csvexport/global_stats.csv',
+		const csvWriter = createObjectCsvStringifier({
 			header: [
 				{ id: 'total_students', title: 'Total Étudiants' },
 				{ id: 'total_absences', title: 'Total Absences' },
@@ -48,10 +47,14 @@ export async function POST({ request }) {
 				{ id: 'total_notifications', title: 'Total Notifications' }
 			]
 		});
-		await csvWriter.writeRecords([result]);
-		return new Response(JSON.stringify({ message: 'Rapport global généré' }), {
+		const csvContent = csvWriter.getHeaderString() + csvWriter.stringifyRecords([result]);
+		
+		return new Response(csvContent, {
 			status: 200,
-			headers: { 'Content-Type': 'application/json' }
+			headers: {
+				'Content-Type': 'text/csv; charset=utf-8',
+				'Content-Disposition': 'attachment; filename="global_stats.csv"'
+			}
 		});
 	} catch (error) {
 		return new Response(JSON.stringify({ message: 'Erreur serveur: ' + error }), {

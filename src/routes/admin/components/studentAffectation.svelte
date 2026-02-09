@@ -5,7 +5,7 @@
 	import type { User } from '$lib/models/User';
 	import DropDown from '$lib/components/dropDown.svelte';
 	import type { Group } from '$lib/models/Group';
-	let userIdGroup: number;
+	import logostudentAffect from '$lib/assets/adminInterface/logoAdminInterfaceStudentAffect.png';
 	let isApprentice: boolean = false;
 	let isModalAffectUser = false;
 	let tabFormations: Formation[] = [];
@@ -104,7 +104,7 @@
 <section class="h-full w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 	<div class="mb-4 flex items-center justify-between">
 		<img
-			src="/src/lib/assets/adminInterface/logoAdminInterfaceStudentAffect.png"
+			src={logostudentAffect}
 			alt="logoStudentAffect"
 		/>
 		<h4 class="text-sm font-semibold text-gray-900">Affectation Etudiants</h4>
