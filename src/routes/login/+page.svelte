@@ -20,6 +20,34 @@
 	};
 	let userRole: string;
 
+	function redirectByRole(role: string) {
+		const roles = role
+			.split(',')
+			.map((item) => item.trim().toUpperCase())
+			.filter(Boolean);
+
+		if (roles.includes('ADMINISTRATEUR')) {
+			goto('/admin');
+			return;
+		}
+		if (roles.includes('SECRETAIRE')) {
+			goto('/secretary');
+			return;
+		}
+		if (roles.includes('RESPONSABLE')) {
+			goto('/manager');
+			return;
+		}
+		if (roles.includes('ENSEIGNANT')) {
+			goto('/teacher');
+			return;
+		}
+		if (roles.includes('ETUDIANT')) {
+			goto('/student');
+			return;
+		}
+	}
+
 	async function sendForm() {
 		let newspecialIdUser: string =
 			specialIdUser.includes('p24') || specialIdUser.includes('p25')
@@ -53,23 +81,7 @@
 			};
 			sessionStore.set(userInfo);
 			window.setTimeout(() => {
-				switch (userRole) {
-					case 'ETUDIANT':
-						goto('/student');
-						break;
-					case 'ENSEIGNANT':
-						goto('/teacher');
-						break;
-					case 'RESPONSABLE':
-						goto('/manager');
-						break;
-					case 'SECRETAIRE':
-						goto('/secretary');
-						break;
-					case 'ADMINISTRATEUR':
-						goto('/admin');
-						break;
-				}
+				redirectByRole(userRole);
 			});
 		} else {
 			isConnected = 1;
@@ -79,26 +91,8 @@
 		const res = await fetch('/api/auth/check');
 		const data = await res.json();
 
-		if (data.user) {
-			if (data.user.userRole) {
-				switch (data.user.userRole) {
-					case 'ETUDIANT':
-						goto('/student');
-						break;
-					case 'ENSEIGNANT':
-						goto('/teacher');
-						break;
-					case 'RESPONSABLE':
-						goto('/manager');
-						break;
-					case 'SECRETAIRE':
-						goto('/secretary');
-						break;
-					case 'ADMINISTRATEUR':
-						goto('/admin');
-						break;
-				}
-			}
+		if (data.user?.userRole) {
+			redirectByRole(data.user.userRole);
 		}
 	});
 </script>
