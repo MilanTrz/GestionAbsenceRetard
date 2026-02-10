@@ -51,7 +51,7 @@
 			const res = await fetch('/secretary', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ studentId })
+				body: JSON.stringify({ action: 'individualStudent', studentId })
 			});
 
 			const data = await res.json();
@@ -75,20 +75,35 @@
 	<!-- Header -->
 	<header class="space-y-1">
 		<h1 class="text-3xl font-bold text-slate-900">
-			Secrétariat pédagogique
+			Secrétariat
 		</h1>
-		<p class="text-slate-600">
-			Vue d’ensemble, recherche étudiant et gestion des absences
-		</p>
+
 	</header>
 
-	<!-- Cartes KPI -->
 	<section>
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-			<Card label="Absences en attente" value={cards.absencesPending} />
-			<Card label="Justificatifs à valider" value={cards.justificatifsToValidate} />
-			<Card label="Étudiants critiques" value={cards.criticalStudents} />
-			<Card label="Retards non régularisés" value={cards.lateUnregularized} />
+
+			<Card label="Absences en attente" value={cards.absencesPending} 
+			iconClass="fa-solid fa-user-minus"
+            iconBg="bg-indigo-50 text-indigo-600"
+            iconRing="ring-indigo-100"/>
+
+			<Card label="Justificatifs à valider" value={cards.justificatifsToValidate} 
+			iconClass="fa-solid fa-file-circle-check"
+            iconBg="bg-emerald-50 text-emerald-600"
+            iconRing="ring-emerald-100"/>
+			
+			
+
+			<Card label="Étudiants critiques" value={cards.criticalStudents} 
+			iconClass="fa-solid fa-circle-exclamation"
+            iconBg="bg-rose-50 text-rose-600"
+            iconRing="ring-rose-100"/>
+
+			<Card label="Retards non régularisés" value={cards.lateUnregularized} 
+			iconClass="fa-solid fa-hourglass-end"
+            iconBg="bg-amber-50 text-amber-600"
+            iconRing="ring-amber-100"/>
 		</div>
 	</section>
 

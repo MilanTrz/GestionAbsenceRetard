@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import StudentSearchBar from '$lib/components/secretary/pagesComponent/StudentSearchBar.svelte';
 
 	type SeanceOption = {
@@ -33,6 +32,7 @@
 		errorMsg = '';
 		seanceId = '';
 		seances = [];
+
 		if (selectedType === 'retard' && date) {
 			loadSeances();
 		}
@@ -51,14 +51,16 @@
 		seanceId = '';
 
 		try {
+			const payload = {
+				action: 'seancesForStudentDate',
+				studentId: selectedStudentId,
+				date
+			};
+
 			const res = await fetch('/secretary', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					action: 'seancesForStudentDate',
-					studentId: selectedStudentId,
-					date
-				})
+				body: JSON.stringify(payload)
 			});
 
 			const data = await res.json().catch(() => ({}));
@@ -118,30 +120,43 @@
 
 		try {
 			if (selectedType === 'absence') {
+				// si ta BDD exige debut/fin non null, décommente ça :
+				// if (!heureDebut || !heureFin) {
+				// 	errorMsg = "Pour une absence, indique heure debut et heure fin.";
+				// 	return;
+				// }
+
 				const debutAbsence = buildTimestamp(date, heureDebut);
 				const finAbsence = buildTimestamp(date, heureFin);
+
+				const payload = {
+					action: 'createAbsence',
+					studentId: selectedStudentId,
+					date,
+					debutAbsence,
+					finAbsence,
+					motif: commentaire
+				};
+
+				console.log('SUBMIT absence payload', payload);
 
 				const res = await fetch('/secretary', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						action: 'createAbsence',
-						studentId: selectedStudentId,
-						date,
-						debutAbsence,
-						finAbsence,
-						motif: commentaire
-					})
+					body: JSON.stringify(payload)
 				});
 
+				console.log('SUBMIT absence status', res.status);
+
 				const data = await res.json().catch(() => ({}));
+				console.log('SUBMIT absence response', data);
 
 				if (!res.ok) {
 					errorMsg = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
 					return;
 				}
 
-				successMsg = 'Absence creee.';
+				successMsg = `Absence creee (id=${data?.insertId ?? '?'}, affected=${data?.affectedRows ?? '?'})`;
 				commentaire = '';
 				heureDebut = '';
 				heureFin = '';
@@ -151,25 +166,32 @@
 					return;
 				}
 
+				const payload = {
+					action: 'createRetard',
+					studentId: selectedStudentId,
+					seanceId,
+					motif: commentaire
+				};
+
+				console.log('SUBMIT retard payload', payload);
+
 				const res = await fetch('/secretary', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						action: 'createRetard',
-						studentId: selectedStudentId,
-						seanceId,
-						motif: commentaire
-					})
+					body: JSON.stringify(payload)
 				});
 
+				console.log('SUBMIT retard status', res.status);
+
 				const data = await res.json().catch(() => ({}));
+				console.log('SUBMIT retard response', data);
 
 				if (!res.ok) {
 					errorMsg = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
 					return;
 				}
 
-				successMsg = 'Retard cree.';
+				successMsg = `Retard cree (id=${data?.insertId ?? '?'}, affected=${data?.affectedRows ?? '?'})`;
 				commentaire = '';
 			}
 		} catch (e: any) {
@@ -178,10 +200,6 @@
 			loadingSubmit = false;
 		}
 	}
-
-	onMount(() => {
-		// rien
-	});
 </script>
 
 <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -312,10 +330,6 @@
 				placeholder="Motif / commentaire..."
 				bind:value={commentaire}
 			/>
-		</div>
-
-		<div class="text-xs text-slate-500">
-			Retard: necessite une seance (table RETARD.ID_SEANCE non null).
 		</div>
 	</div>
 </section>

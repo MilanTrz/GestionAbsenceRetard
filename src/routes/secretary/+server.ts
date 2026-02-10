@@ -191,9 +191,7 @@ async function getDashboardCards() {
 	);
 	const criticalStudents = Number((rowsCritical as any[])?.[0]?.nb ?? 0);
 
-	const [rowsLate] = await pool.query(
-		`SELECT COUNT(*) AS nb FROM RETARD WHERE MOTIF IS NULL OR MOTIF = ''`
-	);
+	const [rowsLate] = await pool.query(`SELECT COUNT(*) AS nb FROM RETARD WHERE MOTIF IS NULL OR MOTIF = ''`);
 	const lateUnregularized = Number((rowsLate as any[])?.[0]?.nb ?? 0);
 
 	return {
@@ -205,35 +203,54 @@ async function getDashboardCards() {
 }
 
 async function getRecentAbsences(limit: number) {
-	const safeLimit = clamp(limit, 1, 200);
+  const safeLimit = clamp(limit, 1, 200);
 
-	const [rows] = await pool.query(
-		`
-		SELECT
-			a.ID AS idAbsence,
-			e.ID AS idEtudiant,
-			e.ID_UTILISATEUR AS idUtilisateur,
-			CONCAT(u.PRENOM, ' ', u.NOM) AS studentName,
-			DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
-			'-' AS module,
-			COALESCE(a.MOTIF, '') AS justificatif,
-			CASE
-				WHEN a.JUSTIFIEE = b'0' THEN 'A verifier'
-				ELSE 'OK'
-			END AS statut,
-			'Valider' AS action
-		FROM ABSENCE a
-		JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
-		JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
-		WHERE a.JUSTIFIEE = b'0'
-		ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
-		LIMIT ?
-		`,
-		[safeLimit]
-	);
+  const [rows] = await pool.query(
+    `
+    SELECT
+      a.ID AS idAbsence,
+      e.ID AS idEtudiant,
+      e.ID_UTILISATEUR AS idUtilisateur,
+      CONCAT(u.PRENOM, ' ', u.NOM) AS studentName,
+      DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
+      '-' AS module,
+      COALESCE(a.MOTIF, '') AS justificatif,
 
-	return rows as any[];
+      -- ✅ dernier justificatif EN ATTENTE uniquement
+      (
+        SELECT j2.ID
+        FROM JUSTIFICATIF j2
+        WHERE j2.ID_ABSENCE = a.ID
+          AND (j2.STATUT_VALIDATION IS NULL OR j2.STATUT_VALIDATION = 0)
+        ORDER BY j2.DATE_DEPOT DESC
+        LIMIT 1
+      ) AS idJustificatif,
+      (
+        SELECT COALESCE(j2.FICHIER_URL, '')
+        FROM JUSTIFICATIF j2
+        WHERE j2.ID_ABSENCE = a.ID
+          AND (j2.STATUT_VALIDATION IS NULL OR j2.STATUT_VALIDATION = 0)
+        ORDER BY j2.DATE_DEPOT DESC
+        LIMIT 1
+      ) AS justificatifUrl,
+
+      CASE
+        WHEN a.JUSTIFIEE = b'0' THEN 'A verifier'
+        ELSE 'OK'
+      END AS statut
+    FROM ABSENCE a
+    JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+    JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+    WHERE a.JUSTIFIEE = b'0'
+    ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
+    LIMIT ?
+    `,
+    [safeLimit]
+  );
+
+  return rows as any[];
 }
+
 
 async function getImportantAlerts() {
 	const alerts: any[] = [];
@@ -329,27 +346,84 @@ async function createAbsence(payload: {
 	const motif = asString(payload.motif).slice(0, 45);
 	const saisiePar = 'secretary';
 
-	await pool.query(
-		`
-		INSERT INTO ABSENCE (ID_ETUDIANT, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF, DEBUT_ABSENCE, FIN_ABSENCE)
+	const sql = `
+		INSERT INTO ABSENCE
+		(ID_ETUDIANT, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF, DEBUT_ABSENCE, FIN_ABSENCE)
 		VALUES (?, b'0', CURRENT_TIMESTAMP(), ?, ?, ?, ?)
-		`,
-		[payload.studentId, saisiePar, motif, payload.debutAbsence, payload.finAbsence]
-	);
+	`;
 
-	return { ok: true };
+	const params = [
+		payload.studentId,
+		saisiePar,
+		motif,
+		payload.debutAbsence,
+		payload.finAbsence
+	];
+
+	// 🔥 DEBUG
+	console.log('SQL createAbsence:', sql.trim());
+	console.log('PARAMS createAbsence:', params);
+
+	const [result] = await pool.query(sql, params);
+	const r: any = result as any;
+
+	return {
+		ok: true,
+		insertId: r?.insertId ?? null,
+		affectedRows: r?.affectedRows ?? null
+	};
 }
+
+
 
 async function createRetard(payload: { studentId: string; seanceId: string; motif: string }) {
 	const motif = asString(payload.motif).slice(0, 50);
 	const saisiePar = 'secretary';
 
-	await pool.query(
+	const [result] = await pool.query(
 		`
 		INSERT INTO RETARD (ID_ETUDIANT, ID_SEANCE, MOTIF, SAISIE_PAR, DATE_SAISIE)
 		VALUES (?, ?, ?, ?, NOW())
 		`,
 		[payload.studentId, payload.seanceId, motif, saisiePar]
+	);
+
+	const r: any = result as any;
+	return { ok: true, insertId: r?.insertId ?? null, affectedRows: r?.affectedRows ?? null };
+}
+
+
+
+async function validateJustificatif(idJustificatif: string, idAbsence: string) {
+	const validePar = 'secretary';
+	await pool.query(
+		`
+		UPDATE JUSTIFICATIF
+		SET STATUT_VALIDATION = 1,
+			VALIDEE_PAR = ?,
+			DATE_VALIDATION = CURRENT_TIMESTAMP()
+		WHERE ID = ?
+		`,
+		[validePar, idJustificatif]
+	);
+
+	// on marque l'absence comme justifiée
+	await pool.query(`UPDATE ABSENCE SET JUSTIFIEE = b'1' WHERE ID = ?`, [idAbsence]);
+
+	return { ok: true };
+}
+
+async function refuseJustificatif(idJustificatif: string) {
+	const validePar = 'secretary';
+	await pool.query(
+		`
+		UPDATE JUSTIFICATIF
+		SET STATUT_VALIDATION = 2,
+			VALIDEE_PAR = ?,
+			DATE_VALIDATION = CURRENT_TIMESTAMP()
+		WHERE ID = ?
+		`,
+		[validePar, idJustificatif]
 	);
 
 	return { ok: true };
@@ -374,17 +448,15 @@ async function buildAttendanceSheetPdf(classId: string) {
 
 	const doc = new PDFDocument({ size: 'A4', margin: 40 });
 
-	// Header
 	doc.fontSize(18).text("Feuille d'appel", { align: 'left' });
 	doc.moveDown(0.5);
 	doc.fontSize(12).text(`Classe : ${classLabel}`);
 	doc.moveDown(0.8);
-
-	// Blank line block
-	doc.fontSize(11).text('Cours : ________________________________    Date : ____ / ____ / ______    Heure : ____ : ____');
+	doc.fontSize(11).text(
+		'Cours : ________________________________    Date : ____ / ____ / ______    Heure : ____ : ____'
+	);
 	doc.moveDown(0.8);
 
-	// Table layout
 	const pageWidth = doc.page.width;
 	const margin = doc.page.margins.left;
 	const usable = pageWidth - doc.page.margins.left - doc.page.margins.right;
@@ -408,26 +480,21 @@ async function buildAttendanceSheetPdf(classId: string) {
 		});
 	}
 
-	// Header row
-	cell(startX, y, colNom, rowH, 'Nom', true);
-	cell(startX + colNom, y, colPrenom, rowH, 'Prenom', true);
-	cell(startX + colNom + colPrenom, y, colGroupe, rowH, 'Numero du groupe', true);
-	cell(startX + colNom + colPrenom + colGroupe, y, colSign, rowH, 'Signature', true);
-	y += rowH;
+	function header() {
+		cell(startX, y, colNom, rowH, 'Nom', true);
+		cell(startX + colNom, y, colPrenom, rowH, 'Prenom', true);
+		cell(startX + colNom + colPrenom, y, colGroupe, rowH, 'Numero du groupe', true);
+		cell(startX + colNom + colPrenom + colGroupe, y, colSign, rowH, 'Signature', true);
+		y += rowH;
+	}
 
-	// Rows
+	header();
+
 	for (const s of students) {
-		// New page if needed
 		if (y + rowH > doc.page.height - doc.page.margins.bottom) {
 			doc.addPage();
 			y = doc.page.margins.top;
-
-			// repeat header
-			cell(startX, y, colNom, rowH, 'Nom', true);
-			cell(startX + colNom, y, colPrenom, rowH, 'Prenom', true);
-			cell(startX + colNom + colPrenom, y, colGroupe, rowH, 'Numero du groupe', true);
-			cell(startX + colNom + colPrenom + colGroupe, y, colSign, rowH, 'Signature', true);
-			y += rowH;
+			header();
 		}
 
 		cell(startX, y, colNom, rowH, s.nom ?? '');
@@ -465,7 +532,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json({ students });
 		}
 
-		// ✅ PDF download
 		if (action === 'attendanceSheetPdf') {
 			const cid = asString(body?.classId);
 			if (!cid) return json({ error: 'Missing classId' }, 400);
@@ -473,10 +539,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			const classLabel = await getClassLabel(cid);
 			const pdf = await buildAttendanceSheetPdf(cid);
 
-			const safeName = classLabel
-				.replace(/[^a-zA-Z0-9_-]+/g, '_')
-				.replace(/^_+|_+$/g, '')
-				.slice(0, 60);
+			const safeName = classLabel.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
 
 			return new Response(new Uint8Array(pdf), {
 				status: 200,
@@ -487,10 +550,29 @@ export const POST: RequestHandler = async ({ request }) => {
 			});
 		}
 
-		if (studentId) {
-			const individualStudent = await getIndividualStudent(studentId);
-			return json({ individualStudent });
+		// ✅ nouveau: valider justificatif
+		if (action === 'validateJustificatif') {
+			const idJustificatif = asString(body?.idJustificatif);
+			const idAbsence = asString(body?.idAbsence);
+			if (!idJustificatif || !idAbsence) return json({ error: 'Missing idJustificatif or idAbsence' }, 400);
+
+			return json(await validateJustificatif(idJustificatif, idAbsence));
 		}
+
+		// ✅ nouveau: refuser justificatif
+		if (action === 'refuseJustificatif') {
+			const idJustificatif = asString(body?.idJustificatif);
+			if (!idJustificatif) return json({ error: 'Missing idJustificatif' }, 400);
+
+			return json(await refuseJustificatif(idJustificatif));
+		}
+
+		if (action === 'individualStudent') {
+  if (!studentId) return json({ error: 'Missing studentId' }, 400);
+  const individualStudent = await getIndividualStudent(studentId);
+  return json({ individualStudent });
+}
+
 
 		if (search.length >= 1) {
 			const studentSearchResults = await searchStudentsGlobal(search, classId);
