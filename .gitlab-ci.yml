@@ -1,0 +1,9 @@
+stages:
+  - restart
+
+restart:
+  stage: restart server
+  image: curlimages/curl:latest
+  script:
+    - |
+      curl -X POST "$PTERO_API_URL/api/client/servers/$PTERO_SERVER_ID/power" -H "Authorization: Bearer $PTERO_API_KEY" -H "Content-Type: application/json" -d '{"signal":"restart"}'
