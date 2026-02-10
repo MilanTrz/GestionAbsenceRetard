@@ -2,7 +2,7 @@ stages:
   - restart
 
 restart:
-  stage: restart server
+  stage: restart
   image: curlimages/curl:latest
   script:
     - |
