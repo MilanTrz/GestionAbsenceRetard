@@ -9,23 +9,26 @@ export async function POST({ request }: RequestEvent) {
 
 		const [students] = await pool.query<RowDataPacket[]>(
 			`
-                SELECT 
-                u.ID AS ID_ETUDIANT,
-            CONCAT(u.PRENOM, ' ', u.NOM) AS ETUDIANT,
+				SELECT 
+				u.ID AS ID_ETUDIANT,
+			u.ID AS ID_UTILISATEUR,
+			u.PRENOM AS PRENOM,
+			u.NOM AS NOM,
+			CONCAT(u.PRENOM, ' ', u.NOM) AS ETUDIANT,
             g.NOM AS GROUPE,
-            ROUND(
-                100 - (
-                    (COUNT(DISTINCT a.ID) * 100.0) / 
-                    NULLIF(COUNT(DISTINCT s.ID), 0)
-                ), 
-            0) AS ASSIDUITE_POURCENT,
+			ROUND(
+				100 - (
+					(LEAST(COUNT(DISTINCT a.ID), COUNT(DISTINCT s.ID)) * 100.0) / 
+					NULLIF(COUNT(DISTINCT s.ID), 0)
+				), 
+			0) AS ASSIDUITE_POURCENT,
             COUNT(DISTINCT a.ID) AS NOMBRE_ABSENCES,
             COUNT(DISTINCT r.ID) AS NOMBRE_RETARDS,
-            CASE 
-                WHEN (100 - ((COUNT(DISTINCT a.ID) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 90 THEN 'Régulier'
-                WHEN (100 - ((COUNT(DISTINCT a.ID) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 85 THEN 'Alerte'
-                ELSE 'Décrochage'
-            END AS STATUT
+			CASE 
+				WHEN (100 - ((LEAST(COUNT(DISTINCT a.ID), COUNT(DISTINCT s.ID)) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 90 THEN 'Régulier'
+				WHEN (100 - ((LEAST(COUNT(DISTINCT a.ID), COUNT(DISTINCT s.ID)) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 85 THEN 'Alerte'
+				ELSE 'Décrochage'
+			END AS STATUT
         FROM 
             ETUDIANT e
             INNER JOIN UTILISATEUR u ON u.ID = e.ID_UTILISATEUR
@@ -46,37 +49,21 @@ export async function POST({ request }: RequestEvent) {
 			[promotionName]
 		);
 
-		const studentList: studentList[] = students.map((student) => {
-			const totalSeances = student.TOTAL_SEANCES;
-			const nombreAbsences = student.NOMBRE_ABSENCES;
-			const nombreAbsencesSeances = student.NOMBRE_ABSENCES_SEANCES;
-			const nombreRetards = student.NOMBRE_RETARDS;
-
-			const assiduitePourcent = totalSeances > 0 
-				? Math.round(((totalSeances - Math.min(nombreAbsencesSeances, totalSeances)) * 100) / totalSeances)
-				: 0;
-
-			let statut = 'Régulier';
-			if (nombreAbsencesSeances >= 4) {
-				statut = 'Décrochage';
-			} else if (assiduitePourcent < 90 && assiduitePourcent >= 85) {
-				statut = 'Alerte';
-			} else if (assiduitePourcent < 85) {
-				statut = 'Décrochage';
-			}
+		const studentList: studentList[] = students.map((student) => {	
+			const assiduitePourcent = Number(student.ASSIDUITE_POURCENT ?? 0);
+			const statut = student.STATUT ?? 'Régulier';
 
 			return {
-				id: student.ID_UTILISATEUR,
+				id: student.ID_UTILISATEUR ,
 				name: student.PRENOM,
 				lastName: student.NOM,
 				groupName: student.GROUPE,
 				attendance: assiduitePourcent,
-				nbAbs: nombreAbsences,
-				nbRetard: nombreRetards,
+				nbAbs: student.NOMBRE_ABSENCES,
+				nbRetard: student.NOMBRE_RETARDS,
 				Statut: statut
 			};
 		});
-
 		studentList.sort((a, b) => {
 			const statusOrder: { [key: string]: number } = { 'Décrochage': 0, 'Alerte': 1, 'Régulier': 2 };
 			const statusCompare = statusOrder[a.Statut] - statusOrder[b.Statut];
