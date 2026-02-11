@@ -97,10 +97,10 @@ export const GET: RequestHandler = async ({ url }) => {
 		const [rows] = await pool.query(selectQuery, selectParams);
 		const justifications = (rows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
-			// Map status from int to string
+			const statusValue = Buffer.isBuffer(r.status) ? r.status.readUInt8(0) : (r.status as number);
 			let statusStr = 'En attente';
-			if (r.status === 1) statusStr = 'Approuvée';
-			else if (r.status === 2) statusStr = 'Rejetée';
+			if (statusValue === 1) statusStr = 'Approuvée';
+			else if (statusValue === 2) statusStr = 'Rejetée';
 
 			return {
 				id: String(r.id),
