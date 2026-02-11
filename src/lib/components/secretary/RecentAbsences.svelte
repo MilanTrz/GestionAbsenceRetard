@@ -1,68 +1,259 @@
 <script lang="ts">
-	// Type pour les absences récentes
-	export type RecentAbsence = {
-		id: string;
+	import { onMount } from 'svelte';
+
+	type RecentAbsence = {
+		idAbsence: string;
+		idEtudiant: string;
+		idUtilisateur: string;
 		studentName: string;
 		date: string;
 		module: string;
 		justificatif: string;
-		statut: 'Urgence' | 'À vérifier' | 'OK';
-		action: 'Valider' | 'Archiver';
+
+		// justificatif en attente uniquement
+		idJustificatif: string | null;
+		justificatifUrl: string;
+
+		statut: string;
 	};
 
-	// Liste des absences injectée depuis la page parent ou fetch API
-	export let absences: RecentAbsence[] = [];
+	let loading = false;
+	let errorMsg = '';
+	let recentAbsences: RecentAbsence[] = [];
 
-	// Couleurs pour les statuts
-	const statutColors = {
-		Urgence: 'red',
-		'À vérifier': 'yellow',
-		OK: 'green'
-	};
+	// état "busy" par ligne
+	let rowBusy: Record<string, boolean> = {};
 
-	// Action clic
-	function handleAction(absence: RecentAbsence) {
-		console.log(absence.action, 'pour', absence.studentName);
-		// Ici tu peux appeler ton API pour valider ou archiver
+	function badgeClasses(statut: string) {
+		if (statut === 'Urgence') return 'bg-red-100 text-red-800';
+		if (statut === 'A verifier') return 'bg-yellow-100 text-yellow-800';
+		return 'bg-green-100 text-green-800';
 	}
+
+	async function loadRecentAbsences() {
+		loading = true;
+		errorMsg = '';
+
+		try {
+			const res = await fetch('/secretary', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ action: 'recentAbsences', limit: 50 })
+			});
+
+			if (!res.ok) {
+				const data = await res.json().catch(() => ({}));
+				errorMsg = data?.error ?? `Erreur serveur (${res.status})`;
+				recentAbsences = [];
+				return;
+			}
+
+			const data = await res.json();
+			recentAbsences = data.recentAbsences ?? [];
+		} catch (e: any) {
+			errorMsg = String(e);
+			recentAbsences = [];
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function validateJustificatif(a: RecentAbsence) {
+		if (!a.idJustificatif) return;
+
+		rowBusy = { ...rowBusy, [a.idAbsence]: true };
+		errorMsg = '';
+
+		try {
+			const res = await fetch('/secretary', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					action: 'validateJustificatif',
+					idJustificatif: a.idJustificatif,
+					idAbsence: a.idAbsence
+				})
+			});
+
+			if (!res.ok) {
+				const data = await res.json().catch(() => ({}));
+				errorMsg = data?.error ?? `Erreur serveur (${res.status})`;
+				return;
+			}
+
+			// refresh liste
+			await loadRecentAbsences();
+		} catch (e: any) {
+			errorMsg = String(e);
+		} finally {
+			rowBusy = { ...rowBusy, [a.idAbsence]: false };
+		}
+	}
+
+	async function refuseJustificatif(a: RecentAbsence) {
+		if (!a.idJustificatif) return;
+
+		rowBusy = { ...rowBusy, [a.idAbsence]: true };
+		errorMsg = '';
+
+		try {
+			const res = await fetch('/secretary', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					action: 'refuseJustificatif',
+					idJustificatif: a.idJustificatif
+				})
+			});
+
+			if (!res.ok) {
+				const data = await res.json().catch(() => ({}));
+				errorMsg = data?.error ?? `Erreur serveur (${res.status})`;
+				return;
+			}
+
+			// refresh liste
+			await loadRecentAbsences();
+		} catch (e: any) {
+			errorMsg = String(e);
+		} finally {
+			rowBusy = { ...rowBusy, [a.idAbsence]: false };
+		}
+	}
+
+	onMount(loadRecentAbsences);
 </script>
 
-<div class="rounded bg-white p-4 shadow">
-	<h2 class="mb-4 font-semibold text-gray-800">Absences récentes à traiter</h2>
+<section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+	<div class="flex items-center justify-between border-b border-slate-200 p-6">
+		<h3 class="text-lg font-semibold text-slate-900">
+			Absences récentes à traiter
+		</h3>
 
-	<table class="w-full border-collapse text-left">
-		<thead class="border-b border-gray-300">
-			<tr class="text-gray-600">
-				<th class="p-2">Étudiant</th>
-				<th class="p-2">Date</th>
-				<th class="p-2">Module</th>
-				<th class="p-2">Justificatif</th>
-				<th class="p-2">Statut</th>
-				<th class="p-2">Action</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each absences as a, i}
-				<tr class={i % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-					<td class="p-2">{a.studentName}</td>
-					<td class="p-2">{a.date}</td>
-					<td class="p-2">{a.module}</td>
-					<td class="p-2">{a.justificatif}</td>
-					<td class="flex items-center space-x-2 p-2">
-						<span class="h-3 w-3 rounded-full" style="background-color: {statutColors[a.statut]}"
-						></span>
-						<span>{a.statut}</span>
-					</td>
-					<td class="p-2">
-						<button
-							class="rounded bg-blue-500 px-3 py-1 text-white hover:bg-blue-600"
-							on:click={() => handleAction(a)}
-						>
-							{a.action}
-						</button>
-					</td>
+		<button
+			type="button"
+			class="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+			on:click={loadRecentAbsences}
+			disabled={loading}
+		>
+			{#if loading}Chargement…{:else}Rafraîchir{/if}
+		</button>
+	</div>
+
+	{#if errorMsg}
+		<div class="p-4 text-sm text-red-700">{errorMsg}</div>
+	{/if}
+
+	<div class="overflow-x-auto">
+		<table class="min-w-full divide-y divide-slate-200">
+			<thead class="bg-slate-50">
+				<tr>
+					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+						Étudiant
+					</th>
+					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+						Date
+					</th>
+					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+						Module
+					</th>
+					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+						Justificatif
+					</th>
+					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+						Statut
+					</th>
+					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+						Action
+					</th>
 				</tr>
-			{/each}
-		</tbody>
-	</table>
-</div>
+			</thead>
+
+			<tbody class="divide-y divide-slate-200 bg-white">
+				{#if loading && recentAbsences.length === 0}
+					<tr>
+						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">
+							Chargement…
+						</td>
+					</tr>
+				{:else if !loading && recentAbsences.length === 0}
+					<tr>
+						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">
+							Aucune absence.
+						</td>
+					</tr>
+				{:else}
+					{#each recentAbsences as a (a.idAbsence)}
+						<tr>
+							<td class="px-6 py-4 text-sm font-medium text-slate-900">
+								{a.studentName}
+								<div class="mt-1 text-xs text-slate-500">
+									idUtilisateur : {a.idUtilisateur}
+								</div>
+							</td>
+
+							<td class="px-6 py-4 text-sm text-slate-600">
+								{a.date}
+							</td>
+
+							<td class="px-6 py-4 text-sm text-slate-600">
+								{a.module || '-'}
+							</td>
+
+							<td class="px-6 py-4 text-sm text-slate-600">
+								{#if a.justificatifUrl}
+									<a
+										href={a.justificatifUrl}
+										target="_blank"
+										rel="noreferrer"
+										class="text-blue-600 hover:underline"
+									>
+										Voir fichier
+									</a>
+								{:else}
+									{a.justificatif || '-'}
+								{/if}
+							</td>
+
+							<td class="px-6 py-4">
+								<span
+									class={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeClasses(
+										a.statut
+									)}`}
+								>
+									{a.statut}
+								</span>
+							</td>
+
+							<td class="px-6 py-4 text-sm">
+								{#if a.idJustificatif}
+									<div class="flex gap-3">
+										<button
+											class="rounded-md bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
+											on:click={() => validateJustificatif(a)}
+											disabled={rowBusy[a.idAbsence]}
+										>
+											Valider
+										</button>
+
+										<button
+											class="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+											on:click={() => refuseJustificatif(a)}
+											disabled={rowBusy[a.idAbsence]}
+										>
+											Refuser
+										</button>
+									</div>
+								{:else}
+									<span class="text-xs text-slate-500">
+										Aucun justificatif
+									</span>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				{/if}
+			</tbody>
+		</table>
+	</div>
+</section>

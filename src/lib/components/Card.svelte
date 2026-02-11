@@ -2,7 +2,7 @@
 	export let label: string;
 	export let value: string | number;
 	export let comparison: string | undefined = undefined;
-	export let iconClass: string;
+	export let iconClass: string = '';
 	export let iconBg = 'bg-slate-50 text-slate-600';
 	export let iconRing = 'ring-slate-100';
 	export let detail: string | undefined = undefined;
