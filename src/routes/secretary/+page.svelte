@@ -5,7 +5,7 @@
 	import RecentAbsences from '$lib/components/secretary/RecentAbsences.svelte';
 	import Alerts from '$lib/components/secretary/Alerts.svelte';
 	import StudentSearchBar from '$lib/components/secretary/StudentSearchBar.svelte';
-	import ImportExportData from '../admin/components/importExportData.svelte';
+	import ImportExportData from '$lib/components/importExportData.svelte';
 	import AddAbsenceRetard from '$lib/components/secretary/AddAbsenceRetard.svelte';
 	import AttendanceSheet from '$lib/components/secretary/AttendanceSheet.svelte';
 
