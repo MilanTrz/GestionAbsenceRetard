@@ -10,7 +10,6 @@
 		module: string;
 		justificatif: string;
 
-		// justificatif en attente uniquement
 		idJustificatif: string | null;
 		justificatifUrl: string;
 
@@ -21,7 +20,6 @@
 	let errorMsg = '';
 	let recentAbsences: RecentAbsence[] = [];
 
-	// état "busy" par ligne
 	let rowBusy: Record<string, boolean> = {};
 
 	function badgeClasses(statut: string) {

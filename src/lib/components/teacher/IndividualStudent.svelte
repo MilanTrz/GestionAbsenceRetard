@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
+  import TeacherStudentSearchBar from '$lib/components/teacher/TeacherStudentSearchBar.svelte';
 
   export let student: any = {
     id: '',
@@ -16,95 +17,20 @@
 
   const dispatch = createEventDispatcher<{ selectStudent: { idEtudiant: string } }>();
 
-  let searchQuery = '';
-  let searchResults: any[] = [];
-  let searchOpen = false;
-  let searchTimer: any = null;
-
-  async function searchStudents(query: string) {
-    const q = query.trim();
-    if (!q || !selectedClass) {
-      searchResults = [];
-      searchOpen = false;
-      return;
-    }
-
-    const res = await fetch('/teacher', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        classId: selectedClass,
-        courseId: selectedCourse || null,
-        seanceId: selectedSeance || null,
-        search: q
-      })
-    });
-
-    if (!res.ok) {
-      console.error('POST /teacher (search) failed', res.status);
-      return;
-    }
-
-    const data = await res.json();
-    searchResults = data.studentSearchResults ?? [];
-    searchOpen = true;
-  }
-
-  function onSearchInput() {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      searchStudents(searchQuery);
-    }, 250);
-  }
-
-  function selectFromSearch(r: any) {
-    searchOpen = false;
-    searchQuery = '';
-    searchResults = [];
-
-    dispatch('selectStudent', { idEtudiant: String(r.idEtudiant) });
+  function onSelectStudent(e: CustomEvent<{ idEtudiant: string }>) {
+    dispatch('selectStudent', { idEtudiant: e.detail.idEtudiant });
   }
 </script>
 
 <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-  <div class="relative rounded-md border border-slate-200 bg-white p-3 shadow-sm">
-    <label class="mb-1 block text-xs font-medium text-slate-600">Rechercher un étudiant</label>
 
-    <input
-      type="text"
-      class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-      placeholder="Rechercher..."
-      bind:value={searchQuery}
-      on:input={onSearchInput}
-      on:focus={() => (searchOpen = true)}
-      disabled={!selectedClass}
-    />
-
-    {#if searchOpen && searchResults.length > 0}
-      <div
-        class="absolute left-3 right-3 top-[72px] z-10 max-h-60 overflow-auto rounded-md border border-slate-200 bg-white shadow-sm"
-      >
-        {#each searchResults as r (`${r.idEtudiant}-${r.idUtilisateur}`)}
-          <button
-            type="button"
-            class="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"
-            on:click={() => selectFromSearch(r)}
-          >
-            <div class="font-medium text-slate-900">{r.name}</div>
-            <div class="text-xs text-slate-500">idUtilisateur: {r.idUtilisateur}</div>
-          </button>
-        {/each}
-      </div>
-    {/if}
-
-    {#if searchOpen && searchQuery.trim().length > 0 && searchResults.length === 0}
-      <div class="mt-2 text-sm text-slate-500">Aucun résultat.</div>
-    {/if}
-
-    {#if !selectedClass}
-      <div class="mt-2 text-xs text-slate-500">Sélectionne une classe pour rechercher.</div>
-    {/if}
-  </div>
+  <!-- 🔥 nouvelle barre -->
+  <TeacherStudentSearchBar
+    selectedClass={selectedClass}
+    selectedCourse={selectedCourse}
+    selectedSeance={selectedSeance}
+    on:selectStudent={onSelectStudent}
+  />
 
   <h2 class="text-lg font-semibold">{student.name || 'Aucun étudiant sélectionné'}</h2>
 
