@@ -104,7 +104,7 @@
 	});
 
 	async function handleExport() {
-		await fetch('/api/export/exportUser', {
+		const response = await fetch('/api/export/exportUser', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -113,10 +113,21 @@
 				endDate
 			})
 		});
+		if (response.ok) {
+			const blob = await response.blob();
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = `rapport_etudiants_${startDate}_${endDate}.csv`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			window.URL.revokeObjectURL(url);
+		}
 	}
 
 	async function handleExportGlobal() {
-		await fetch('/api/export/exportGlobal', {
+		const response = await fetch('/api/export/exportGlobal', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -124,10 +135,21 @@
 				endDate
 			})
 		});
+		if (response.ok) {
+			const blob = await response.blob();
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = `rapport_global_${startDate}_${endDate}.csv`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			window.URL.revokeObjectURL(url);
+		}
 	}
 
 	async function handleExportFormation() {
-		await fetch('/api/export/exportFormation', {
+		const response = await fetch('/api/export/exportFormation', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -136,6 +158,17 @@
 				endDate
 			})
 		});
+		if (response.ok) {
+			const blob = await response.blob();
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = `rapport_formation_${selectedFormation || 'toutes'}_${startDate}_${endDate}.csv`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			window.URL.revokeObjectURL(url);
+		}
 	}
 </script>
 

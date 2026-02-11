@@ -1,6 +1,7 @@
 import { createObjectCsvWriter } from 'csv-writer';
+import type { RequestHandler } from './$types';
 
-export async function GET({ url }) {
+export const GET: RequestHandler = async ({ url }) => {
 	const type = url.searchParams.get('type');
 	let headers = [];
 

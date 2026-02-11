@@ -28,7 +28,7 @@ export async function POST({ request }) {
 		const csvWriter = createObjectCsvStringifier({
 			header: [
 				{ id: 'formation_name', title: 'Formation' },
-				{ id: 'total_students', title: 'Total Étudiants' },
+				{ id: 'total_students', title: 'Total Etudiants' },
 				{ id: 'total_absences', title: 'Total Absences' },
 				{ id: 'total_retards', title: 'Total Retards' },
 				{ id: 'total_notifications', title: 'Total Notifications' }
