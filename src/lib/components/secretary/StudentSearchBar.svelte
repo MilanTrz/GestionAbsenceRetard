@@ -4,7 +4,9 @@
 	export let selectedClass: string = '';
 	export let requireClass: boolean = false;
 
-	const dispatch = createEventDispatcher<{ selectStudent: { idEtudiant: string } }>();
+	const dispatch = createEventDispatcher<{
+		selectStudent: { idEtudiant: string; name: string; classe?: string };
+	}>();
 
 	let searchQuery = '';
 	let searchResults: any[] = [];
@@ -70,7 +72,11 @@
 		searchQuery = '';
 		searchResults = [];
 
-		dispatch('selectStudent', { idEtudiant: String(r.idEtudiant) });
+		dispatch('selectStudent', {
+			idEtudiant: String(r.idEtudiant),
+			name: String(r.name ?? ''),
+			classe: r.classe ? String(r.classe) : undefined
+		});
 	}
 
 	function closeLater() {
@@ -111,33 +117,32 @@
 				>
 					<div class="font-medium text-slate-900">{r.name}</div>
 
-<div class="text-xs text-slate-500">
-	idEtudiant: {r.idEtudiant} — idUtilisateur: {r.idUtilisateur}
-	{#if r.classe}
-		— {r.classe}
-		{#if r.numeroAnnee}
-			(A{r.numeroAnnee})
-		{/if}
-		{#if r.anneeUniversitaire}
-			— {r.anneeUniversitaire}
-		{/if}
-	{/if}
-</div>
+					<div class="text-xs text-slate-500">
+						idEtudiant: {r.idEtudiant} — idUtilisateur: {r.idUtilisateur}
+						{#if r.classe}
+							— {r.classe}
+							{#if r.numeroAnnee}
+								(A{r.numeroAnnee})
+							{/if}
+							{#if r.anneeUniversitaire}
+								— {r.anneeUniversitaire}
+							{/if}
+						{/if}
+					</div>
 
-<div class="text-xs text-slate-500">
-	{#if r.email}
-		{r.email}
-	{:else}
-		email: -
-	{/if}
-	{#if r.telephone}
-		— {r.telephone}
-	{/if}
-	{#if r.enAlternance !== null}
-		— alternance: {r.enAlternance ? 'Oui' : 'Non'}
-	{/if}
-</div>
-
+					<div class="text-xs text-slate-500">
+						{#if r.email}
+							{r.email}
+						{:else}
+							email: -
+						{/if}
+						{#if r.telephone}
+							— {r.telephone}
+						{/if}
+						{#if r.enAlternance !== null}
+							— alternance: {r.enAlternance ? 'Oui' : 'Non'}
+						{/if}
+					</div>
 				</button>
 			{/each}
 		</div>

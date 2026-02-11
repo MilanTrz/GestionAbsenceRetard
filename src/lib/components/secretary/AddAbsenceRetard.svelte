@@ -1,5 +1,5 @@
 <script lang="ts">
-	import StudentSearchBar from '$lib/components/secretary/pagesComponent/StudentSearchBar.svelte';
+	import StudentSearchBar from '$lib/components/secretary/StudentSearchBar.svelte';
 
 	type SeanceOption = {
 		idSeance: string;
@@ -9,7 +9,13 @@
 		heureFin: string;
 	};
 
-	let selectedStudentId = '';
+	type SelectedStudent = {
+		idEtudiant: string;
+		name: string;
+		classe?: string;
+	};
+
+	let selectedStudent: SelectedStudent | null = null;
 	let selectedType: 'absence' | 'retard' = 'absence';
 
 	let date = '';
@@ -26,8 +32,13 @@
 	let errorMsg = '';
 	let successMsg = '';
 
-	function onSelectStudent(e: CustomEvent<{ idEtudiant: string }>) {
-		selectedStudentId = e.detail.idEtudiant;
+	function onSelectStudent(e: CustomEvent<{ idEtudiant: string; name: string; classe?: string }>) {
+		selectedStudent = {
+			idEtudiant: e.detail.idEtudiant,
+			name: e.detail.name,
+			classe: e.detail.classe
+		};
+
 		successMsg = '';
 		errorMsg = '';
 		seanceId = '';
@@ -39,7 +50,7 @@
 	}
 
 	async function loadSeances() {
-		if (!selectedStudentId || !date) {
+		if (!selectedStudent || !date) {
 			seances = [];
 			seanceId = '';
 			return;
@@ -53,7 +64,7 @@
 		try {
 			const payload = {
 				action: 'seancesForStudentDate',
-				studentId: selectedStudentId,
+				studentId: selectedStudent.idEtudiant,
 				date
 			};
 
@@ -87,7 +98,7 @@
 		if (selectedType === 'retard') {
 			heureDebut = '';
 			heureFin = '';
-			if (selectedStudentId && date) loadSeances();
+			if (selectedStudent && date) loadSeances();
 		} else {
 			seances = [];
 			seanceId = '';
@@ -106,7 +117,7 @@
 		successMsg = '';
 		errorMsg = '';
 
-		if (!selectedStudentId) {
+		if (!selectedStudent) {
 			errorMsg = 'Selectionne un etudiant.';
 			return;
 		}
@@ -120,18 +131,12 @@
 
 		try {
 			if (selectedType === 'absence') {
-				// si ta BDD exige debut/fin non null, décommente ça :
-				// if (!heureDebut || !heureFin) {
-				// 	errorMsg = "Pour une absence, indique heure debut et heure fin.";
-				// 	return;
-				// }
-
 				const debutAbsence = buildTimestamp(date, heureDebut);
 				const finAbsence = buildTimestamp(date, heureFin);
 
 				const payload = {
 					action: 'createAbsence',
-					studentId: selectedStudentId,
+					studentId: selectedStudent.idEtudiant,
 					date,
 					debutAbsence,
 					finAbsence,
@@ -168,7 +173,7 @@
 
 				const payload = {
 					action: 'createRetard',
-					studentId: selectedStudentId,
+					studentId: selectedStudent.idEtudiant,
 					seanceId,
 					motif: commentaire
 				};
@@ -228,9 +233,17 @@
 		<div class="grid gap-4 lg:grid-cols-2">
 			<div>
 				<StudentSearchBar on:selectStudent={onSelectStudent} />
-				{#if selectedStudentId}
-					<div class="mt-2 text-xs text-slate-500">Etudiant selectionne: {selectedStudentId}</div>
+
+				{#if selectedStudent}
+					<div class="mt-2 text-sm text-slate-700">
+						<span class="font-medium">Étudiant sélectionné :</span>
+						{selectedStudent.name}
+						{#if selectedStudent.classe}
+							<span class="text-slate-500"> — {selectedStudent.classe}</span>
+						{/if}
+					</div>
 				{/if}
+
 			</div>
 
 			<div class="space-y-3">
@@ -299,7 +312,7 @@
 				<div>
 					<label class="mb-1 block text-xs font-medium text-slate-600">Seance</label>
 
-					{#if !selectedStudentId || !date}
+					{#if !selectedStudent || !date}
 						<div class="text-sm text-slate-500">Selectionne un etudiant et une date.</div>
 					{:else if loadingSeances}
 						<div class="text-sm text-slate-500">Chargement des seances...</div>
