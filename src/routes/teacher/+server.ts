@@ -42,14 +42,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
     // Classes
     const [rowsClasses] = await pool.query(`
-      SELECT ID, NOM, NUMERO_ANNEE, ANNEE_UNIVERSITAIRE
+      SELECT ID, NOM, NUMERO_ANNEE
       FROM GROUPE
-      ORDER BY ANNEE_UNIVERSITAIRE DESC, NUMERO_ANNEE ASC, NOM ASC
+      ORDER BY NUMERO_ANNEE ASC, NOM ASC
     `);
 
     const classes = (rowsClasses as any[]).map((r) => ({
       id: String(r.ID),
-      label: [r.NOM, r.NUMERO_ANNEE ? `A${r.NUMERO_ANNEE}` : '', r.ANNEE_UNIVERSITAIRE]
+      label: [r.NOM, r.NUMERO_ANNEE ? `A${r.NUMERO_ANNEE}` : '']
         .filter(Boolean)
         .join(' - ')
     }));
@@ -320,43 +320,44 @@ export const POST: RequestHandler = async ({ request }) => {
       dsNextAbsentsStudents = isNextEval ? nextAbsentsStudents : [];
     }
 
-    // Search (sur toute la base)
-    let studentSearchResults: any[] = [];
+   // Search
+let studentSearchResults: any[] = [];
 
-    if (search.length >= 1) {
-      const like = `%${search}%`;
+if (search.length >= 1) {
+  const like = `%${search}%`;
 
-      const [rows] = await pool.query(
-        `
-        SELECT
-          e.ID AS idEtudiant,
-          e.ID_UTILISATEUR AS idUtilisateur,
-          CONCAT(u.PRENOM, ' ', u.NOM) AS name,
-          g.NOM AS groupe
-        FROM ETUDIANT e
-        JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
-        LEFT JOIN GROUPE g ON g.ID = e.ID_GROUPE
-        WHERE
-          u.PRENOM LIKE ?
-          OR u.NOM LIKE ?
-          OR CONCAT(u.PRENOM, ' ', u.NOM) LIKE ?
-          OR CAST(e.ID AS CHAR) LIKE ?
-          OR CAST(u.ID AS CHAR) LIKE ?
-          OR CAST(e.ID_UTILISATEUR AS CHAR) LIKE ?
-        ORDER BY u.NOM ASC, u.PRENOM ASC
-        LIMIT 10
-        `,
-        [like, like, like, like, like, like]
-      );
+  const [rows] = await pool.query(
+    `
+    SELECT
+      e.ID AS idEtudiant,
+      e.ID_UTILISATEUR AS idUtilisateur,
+      CONCAT(u.PRENOM, ' ', u.NOM) AS name,
+      g.NOM AS classe
+    FROM ETUDIANT e
+    JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+    LEFT JOIN GROUPE g ON g.ID = e.ID_GROUPE
+    WHERE
+      u.PRENOM LIKE ?
+      OR u.NOM LIKE ?
+      OR CONCAT(u.PRENOM, ' ', u.NOM) LIKE ?
+      OR CAST(e.ID AS CHAR) LIKE ?
+      OR CAST(u.ID AS CHAR) LIKE ?
+      OR CAST(e.ID_UTILISATEUR AS CHAR) LIKE ?
+    ORDER BY u.NOM ASC, u.PRENOM ASC
+    LIMIT 10
+    `,
+    [like, like, like, like, like, like]
+  );
 
-      studentSearchResults = (rows as any[]).map((r) => ({
-        idEtudiant: String(r.idEtudiant),
-        idUtilisateur: String(r.idUtilisateur),
-        name: r.name,
-        groupe: r.groupe ?? ''
-      }));
-    }
-	// 🔥 DS GLOBAL — tous les étudiants absents à un DS (toutes classes)
+  studentSearchResults = (rows as any[]).map((r) => ({
+    idEtudiant: String(r.idEtudiant),
+    idUtilisateur: String(r.idUtilisateur),
+    name: r.name,
+    classe: r.classe ?? ''
+  }));
+}
+
+	// DS GLOBAL — tous les étudiants absents à un DS (toutes classes)
 let dsGlobalAbsentsStudents: any[] = [];
 
 const [rowsDsGlobal] = await pool.query(

@@ -5,7 +5,7 @@
 	import RecentAbsences from '$lib/components/secretary/RecentAbsences.svelte';
 	import Alerts from '$lib/components/secretary/Alerts.svelte';
 	import StudentSearchBar from '$lib/components/secretary/StudentSearchBar.svelte';
-	import ImportExportData from '$lib/components/importExportData.svelte';
+	import ImportExportData from '../admin/components/importExportData.svelte';
 	import AddAbsenceRetard from '$lib/components/secretary/AddAbsenceRetard.svelte';
 	import AttendanceSheet from '$lib/components/secretary/AttendanceSheet.svelte';
 
@@ -88,121 +88,186 @@
 	onMount(loadDashboardCards);
 </script>
 
-<section class="p-8 space-y-10 bg-slate-50 min-h-screen">
-	<header class="space-y-1">
-		<h1 class="text-3xl font-bold text-slate-900">Secrétariat</h1>
+<!-- Layout inspiré du design exemple (visuel uniquement) -->
+<div class="min-h-screen bg-gray-50">
+	<!-- Header -->
+	<header class="border-b bg-white shadow-sm">
+		<div class="px-6 py-4 lg:px-8">
+			<div class="flex items-center justify-between gap-4">
+				<div>
+					<h1 class="text-2xl font-semibold text-gray-900">Tableau de bord - Secrétariat</h1>
+					<p class="mt-1 text-sm text-gray-500">Gestion des absences, justificatifs, alertes et outils</p>
+				</div>
+
+				<div class="flex items-center gap-3">
+					<div class="hidden text-right sm:block">
+						<p class="text-sm font-medium text-gray-900">Secrétariat</p>
+						<p class="text-xs text-gray-500">Espace administratif</p>
+					</div>
+					<div class="h-10 w-10 rounded-full bg-gray-200"></div>
+				</div>
+			</div>
+		</div>
 	</header>
 
-	<section>
-		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-			<Card
-				label="Absences en attente"
-				value={cards.absencesPending}
-				iconClass="fa-solid fa-user-minus"
-				iconBg="bg-indigo-50 text-indigo-600"
-				iconRing="ring-indigo-100"
-			/>
+	<main class="space-y-8 p-6 lg:p-8">
+		<!-- Cards -->
+		<section class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+			<div class="rounded-lg border bg-white p-6 shadow-sm">
+				<Card
+					label="Absences en attente"
+					value={cards.absencesPending}
+					iconClass="fa-solid fa-user-minus"
+					iconBg="bg-indigo-50 text-indigo-600"
+					iconRing="ring-indigo-100"
+				/>
+			</div>
 
-			<Card
-				label="Justificatifs à valider"
-				value={cards.justificatifsToValidate}
-				iconClass="fa-solid fa-file-circle-check"
-				iconBg="bg-emerald-50 text-emerald-600"
-				iconRing="ring-emerald-100"
-			/>
+			<div class="rounded-lg border bg-white p-6 shadow-sm">
+				<Card
+					label="Justificatifs à valider"
+					value={cards.justificatifsToValidate}
+					iconClass="fa-solid fa-file-circle-check"
+					iconBg="bg-emerald-50 text-emerald-600"
+					iconRing="ring-emerald-100"
+				/>
+			</div>
 
-			<Card
-				label="Étudiants critiques"
-				value={cards.criticalStudents}
-				iconClass="fa-solid fa-circle-exclamation"
-				iconBg="bg-rose-50 text-rose-600"
-				iconRing="ring-rose-100"
-			/>
+			<div class="rounded-lg border bg-white p-6 shadow-sm">
+				<Card
+					label="Étudiants critiques"
+					value={cards.criticalStudents}
+					iconClass="fa-solid fa-circle-exclamation"
+					iconBg="bg-rose-50 text-rose-600"
+					iconRing="ring-rose-100"
+				/>
+			</div>
 
-			<Card
-				label="Retards non régularisés"
-				value={cards.lateUnregularized}
-				iconClass="fa-solid fa-hourglass-end"
-				iconBg="bg-amber-50 text-amber-600"
-				iconRing="ring-amber-100"
-			/>
-		</div>
+			<div class="rounded-lg border bg-white p-6 shadow-sm">
+				<Card
+					label="Retards non régularisés"
+					value={cards.lateUnregularized}
+					iconClass="fa-solid fa-hourglass-end"
+					iconBg="bg-amber-50 text-amber-600"
+					iconRing="ring-amber-100"
+				/>
+			</div>
+		</section>
 
 		{#if errorCards}
-			<div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+			<div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
 				{errorCards}
 			</div>
 		{/if}
-	</section>
 
-	<section class="grid gap-6 lg:grid-cols-3">
-		<div class="lg:col-span-1">
-			<div class="rounded-xl border bg-white p-4 space-y-4">
-				<h2 class="font-semibold text-lg">Rechercher un étudiant</h2>
-				<StudentSearchBar on:selectStudent={onSelectStudent} />
+		<!-- Recherche + fiche étudiant -->
+		<section class="grid gap-6 lg:grid-cols-3">
+			<div class="rounded-lg border bg-white shadow-sm lg:col-span-1">
+				<div class="border-b p-6">
+					<h2 class="text-lg font-semibold text-gray-900">Rechercher un étudiant</h2>
+					<p class="mt-1 text-sm text-gray-500">Trouver rapidement un étudiant</p>
+				</div>
+				<div class="p-6 space-y-4">
+					<StudentSearchBar on:selectStudent={onSelectStudent} />
 
-				{#if selectedStudent}
-					<div class="text-sm text-slate-700">
-						<span class="font-medium">Sélection :</span>
-						{selectedStudent.name}
-						{#if selectedStudent.classe}
-							<span class="text-slate-500"> — {selectedStudent.classe}</span>
-						{/if}
-					</div>
-				{/if}
-			</div>
-		</div>
-
-		<div class="lg:col-span-2">
-			<div class="rounded-xl border bg-white p-4 min-h-[120px]">
-				{#if !selectedStudent}
-					<p class="text-slate-500">Sélectionnez un étudiant pour afficher ses informations.</p>
-				{:else if loadingStudent}
-					<p>Chargement…</p>
-				{:else if errorStudent}
-					<p class="text-red-600">{errorStudent}</p>
-				{:else if studentDetails}
-					<div class="space-y-1">
-						<div class="text-xl font-semibold">{studentDetails.name}</div>
-						<div class="text-sm text-slate-600">
-							ID étudiant: {studentDetails.id} — ID utilisateur: {studentDetails.userId}
+					{#if selectedStudent}
+						<div class="rounded-md bg-gray-50 p-3 text-sm text-gray-700">
+							<span class="font-medium">Sélection :</span>
+							{selectedStudent.name}
+							{#if selectedStudent.classe}
+								<span class="text-gray-500"> — {selectedStudent.classe}</span>
+							{/if}
 						</div>
-						<div class="text-sm">
-							Classe: {studentDetails.classe ?? '-'} • Alternance:
-							{studentDetails.enAlternance ? 'Oui' : 'Non'}
-						</div>
-					</div>
-				{/if}
+					{/if}
+				</div>
 			</div>
-		</div>
-	</section>
 
-	<section class="grid gap-6 lg:grid-cols-2">
-		<div class="rounded-xl border bg-white p-4 space-y-4">
-			<h2 class="font-semibold text-lg">Feuille d’émargement</h2>
-			<AttendanceSheet />
-		</div>
+			<div class="rounded-lg border bg-white shadow-sm lg:col-span-2">
+				<div class="border-b p-6">
+					<h2 class="text-lg font-semibold text-gray-900">Informations étudiant</h2>
+					<p class="mt-1 text-sm text-gray-500">Détails et statut</p>
+				</div>
 
-		<div class="rounded-xl border bg-white p-4 space-y-4">
-			<h2 class="font-semibold text-lg">Ajouter une absence / un retard</h2>
-			<AddAbsenceRetard />
-		</div>
-	</section>
+				<div class="p-6 min-h-[140px]">
+					{#if !selectedStudent}
+						<div class="rounded-md border border-dashed bg-gray-50 p-4 text-sm text-gray-500">
+							Sélectionnez un étudiant pour afficher ses informations.
+						</div>
+					{:else if loadingStudent}
+						<p class="text-sm text-gray-600">Chargement…</p>
+					{:else if errorStudent}
+						<p class="text-sm text-red-600">{errorStudent}</p>
+					{:else if studentDetails}
+						<div class="space-y-1">
+							<div class="text-xl font-semibold text-gray-900">{studentDetails.name}</div>
+							<div class="text-sm text-gray-600">
+								ID étudiant: {studentDetails.id} — ID utilisateur: {studentDetails.userId}
+							</div>
+							<div class="text-sm text-gray-700">
+								Classe: {studentDetails.classe ?? '-'} • Alternance:
+								{studentDetails.enAlternance ? 'Oui' : 'Non'}
+							</div>
+						</div>
+					{/if}
+				</div>
+			</div>
+		</section>
 
-	<section class="grid gap-6 lg:grid-cols-2">
-		<div class="rounded-xl border bg-white p-4 space-y-4">
-			<h2 class="font-semibold text-lg">Absences récentes</h2>
-			<RecentAbsences />
-		</div>
+		<!-- Outils -->
+		<section class="grid gap-6 lg:grid-cols-2">
+			<div class="rounded-lg border bg-white shadow-sm">
+				<div class="border-b p-6">
+					<h2 class="text-lg font-semibold text-gray-900">Feuille d’émargement</h2>
+					<p class="mt-1 text-sm text-gray-500">Génération / consultation</p>
+				</div>
+				<div class="p-6">
+					<AttendanceSheet />
+				</div>
+			</div>
 
-		<div class="rounded-xl border bg-white p-4 space-y-4">
-			<h2 class="font-semibold text-lg">Alertes</h2>
-			<Alerts />
-		</div>
-	</section>
+			<div class="rounded-lg border bg-white shadow-sm">
+				<div class="border-b p-6">
+					<h2 class="text-lg font-semibold text-gray-900">Ajouter une absence / un retard</h2>
+					<p class="mt-1 text-sm text-gray-500">Saisie manuelle</p>
+				</div>
+				<div class="p-6">
+					<AddAbsenceRetard />
+				</div>
+			</div>
+		</section>
 
-	<section class="rounded-xl border bg-white p-4 space-y-4">
-		<h2 class="font-semibold text-lg">Import / Export des données</h2>
-		<ImportExportData />
-	</section>
-</section>
+		<!-- Absences + alertes -->
+		<section class="grid gap-6 lg:grid-cols-2">
+			<div class="rounded-lg border bg-white shadow-sm">
+				<div class="border-b p-6">
+					<h2 class="text-lg font-semibold text-gray-900">Absences récentes</h2>
+					<p class="mt-1 text-sm text-gray-500">À traiter en priorité</p>
+				</div>
+				<div class="p-6">
+					<RecentAbsences />
+				</div>
+			</div>
+
+			<div class="rounded-lg border bg-white shadow-sm">
+				<div class="border-b p-6">
+					<h2 class="text-lg font-semibold text-gray-900">Alertes</h2>
+					<p class="mt-1 text-sm text-gray-500">Points de vigilance</p>
+				</div>
+				<div class="p-6">
+					<Alerts />
+				</div>
+			</div>
+		</section>
+
+		<!-- Import / Export -->
+		<section class="rounded-lg border bg-white shadow-sm">
+			<div class="border-b p-6">
+				<h2 class="text-lg font-semibold text-gray-900">Import / Export des données</h2>
+				<p class="mt-1 text-sm text-gray-500">Sauvegarde, migration, échanges</p>
+			</div>
+			<div class="p-6">
+				<ImportExportData />
+			</div>
+		</section>
+	</main>
+</div>
