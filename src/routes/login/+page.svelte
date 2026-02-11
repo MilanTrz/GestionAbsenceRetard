@@ -79,7 +79,7 @@
 				userPhoneNumber,
 				userRole
 			};
-			sessionStore.set(userInfo);
+			sessionStore.set(userInfo, { remember: isChecked });
 			window.setTimeout(() => {
 				redirectByRole(userRole);
 			});
