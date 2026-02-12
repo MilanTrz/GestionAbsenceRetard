@@ -96,7 +96,6 @@
 			<div class="flex items-center justify-between gap-4">
 				<div>
 					<h1 class="text-2xl font-semibold text-gray-900">Tableau de bord - Secrétariat</h1>
-					<p class="mt-1 text-sm text-gray-500">Gestion des absences, justificatifs, alertes et outils</p>
 				</div>
 
 				<div class="flex items-center gap-3">
