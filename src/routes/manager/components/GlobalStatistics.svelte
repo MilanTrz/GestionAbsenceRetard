@@ -30,7 +30,6 @@
 				body: JSON.stringify({ promotionName: selectedPromotion })
 			});
 			const data = await response.json();
-			console.log('Global statistics data:', data);
 			globalStatistics = {
 				totalAbsences: Number(data.totalAbsences) || 0,
 				totalLatenesses: Number(data.totalLatenesses) || 0,

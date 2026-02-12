@@ -14,7 +14,6 @@
 	export let rowClass: ((row: TableRow, index: number) => string) | undefined = undefined;
 	export let footerClass = 'px-6 py-4';
 
-	// Renderer functions - optional alternatives to slots
 	export let cellRenderer:
 		| ((row: TableRow, column: TableColumn, value: unknown, index: number) => string)
 		| undefined = undefined;

@@ -53,7 +53,6 @@
 				body: JSON.stringify({ yearsChoose: selectedYear })
 			});
 			const data = await response.json();
-			console.log('Stats for all promotion data:', data);
 			tauxAbandon = data.tauxAbandon ?? 0;
 			moyenneAbsence = data.moyenneAbsence ?? 0;
 			moyenneRetard = data.moyenneRetard ?? 0;

@@ -143,19 +143,13 @@
 					motif: commentaire
 				};
 
-				console.log('SUBMIT absence payload', payload);
-
 				const res = await fetch('/secretary', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify(payload)
 				});
 
-				console.log('SUBMIT absence status', res.status);
-
 				const data = await res.json().catch(() => ({}));
-				console.log('SUBMIT absence response', data);
-
 				if (!res.ok) {
 					errorMsg = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
 					return;
@@ -178,19 +172,13 @@
 					motif: commentaire
 				};
 
-				console.log('SUBMIT retard payload', payload);
-
 				const res = await fetch('/secretary', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify(payload)
 				});
 
-				console.log('SUBMIT retard status', res.status);
-
 				const data = await res.json().catch(() => ({}));
-				console.log('SUBMIT retard response', data);
-
 				if (!res.ok) {
 					errorMsg = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
 					return;

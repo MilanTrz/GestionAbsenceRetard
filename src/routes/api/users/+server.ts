@@ -7,9 +7,7 @@ import type { RequestEvent } from '@sveltejs/kit';
 export async function GET({ request }: RequestEvent) {
 	try {
 		const action = request.headers.get('X-Action');
-		console.log('Action received:', action);
 		if (action === 'getAllStudents') {
-			console.log('Fetching all students...');
 			const [rows] = await pool.query<RowDataPacket[] & User[]>(
 				"SELECT u.ID, u.PRENOM, u.NOM, u.MOT_DE_PASSE, u.TELEPHONE, u.EMAIL_UNIVERSITAIRE, u.ROLES FROM UTILISATEUR u  LEFT JOIN ETUDIANT e ON u.ID = e.ID_UTILISATEUR WHERE ROLES = 'ETUDIANT'"
 			);

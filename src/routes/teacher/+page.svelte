@@ -24,7 +24,7 @@
   let dsNextAbsentsStudents: any[] = [];
   let dsGlobalAbsentsStudents: any[] = [];
 
-  // 🔹 FUSION DES DS
+  // FUSION DES DS
   $: dsToCatchUpStudents = Array.from(
     new Map(
       [...(dsAbsentsStudents ?? []), ...(dsNextAbsentsStudents ?? [])].map((s) => [s.idEtudiant, s])

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
 
-  // 🔥 endpoint configurable
   export let endpoint: string = '/secretary';
   export let selectedClass: string | null = null;
   export let requireClass: boolean = false;

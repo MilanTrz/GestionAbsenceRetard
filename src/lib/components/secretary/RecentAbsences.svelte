@@ -79,7 +79,6 @@
 				return;
 			}
 
-			// refresh liste
 			await loadRecentAbsences();
 		} catch (e: any) {
 			errorMsg = String(e);
@@ -110,7 +109,6 @@
 				return;
 			}
 
-			// refresh liste
 			await loadRecentAbsences();
 		} catch (e: any) {
 			errorMsg = String(e);

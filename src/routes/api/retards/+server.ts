@@ -13,7 +13,6 @@ export const GET: RequestHandler = async ({ url }) => {
 			return json({ error: 'studentId is required' }, { status: 400 });
 		}
 
-		// Get total count for pagination
 		const countQuery = `
 			SELECT COUNT(*) as count 
 			FROM RETARD r

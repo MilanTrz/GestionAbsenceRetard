@@ -357,7 +357,6 @@ if (search.length >= 1) {
   }));
 }
 
-	// DS GLOBAL — tous les étudiants absents à un DS (toutes classes)
 let dsGlobalAbsentsStudents: any[] = [];
 
 const [rowsDsGlobal] = await pool.query(

@@ -33,7 +33,6 @@
 
 			classes = (data.classes ?? []) as Classe[];
 
-			// ✅ auto-select la 1ère classe
 			if (classes.length > 0) {
 				if (!selectedClassId || !classes.some((c) => c.id === selectedClassId)) {
 					selectedClassId = classes[0].id;
@@ -67,7 +66,6 @@
 				body: JSON.stringify({ action: 'attendanceSheetPdf', classId: selectedClassId })
 			});
 
-			// ✅ si erreur: afficher le message serveur
 			if (!res.ok) {
 				const data = await res.json().catch(() => ({}));
 				errorDownload = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
@@ -76,7 +74,6 @@
 
 			const blob = await res.blob();
 
-			// récup filename du header
 			const cd = res.headers.get('content-disposition') || '';
 			const match = /filename="([^"]+)"/i.exec(cd);
 			const filename = match?.[1] ?? 'feuille_appel.pdf';

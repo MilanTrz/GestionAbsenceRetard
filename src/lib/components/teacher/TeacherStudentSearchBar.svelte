@@ -66,7 +66,6 @@
   }
 
  function selectFromSearch(r: any) {
-  console.log('TeacherStudentSearchBar click ->', r);
 
   searchOpen = false;
   searchQuery = '';

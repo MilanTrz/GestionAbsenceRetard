@@ -360,10 +360,6 @@ async function createAbsence(payload: {
 		payload.finAbsence
 	];
 
-	// 🔥 DEBUG
-	console.log('SQL createAbsence:', sql.trim());
-	console.log('PARAMS createAbsence:', params);
-
 	const [result] = await pool.query(sql, params);
 	const r: any = result as any;
 
@@ -550,7 +546,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			});
 		}
 
-		// ✅ nouveau: valider justificatif
 		if (action === 'validateJustificatif') {
 			const idJustificatif = asString(body?.idJustificatif);
 			const idAbsence = asString(body?.idAbsence);
@@ -559,7 +554,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json(await validateJustificatif(idJustificatif, idAbsence));
 		}
 
-		// ✅ nouveau: refuser justificatif
 		if (action === 'refuseJustificatif') {
 			const idJustificatif = asString(body?.idJustificatif);
 			if (!idJustificatif) return json({ error: 'Missing idJustificatif' }, 400);
