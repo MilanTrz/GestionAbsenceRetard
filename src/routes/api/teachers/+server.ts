@@ -10,22 +10,11 @@ export async function GET() {
 			LEFT JOIN ENSEIGNANT e ON e.ID_UTILISATEUR = u.ID 
 			WHERE u.ROLES IN ('ENSEIGNANT', 'RESPONSABLE')`
 		);
-
-		/*const [rowsIsManager] = await pool.query<RowDataPacket[]>(`
-            SELECT r.ID_UTILISATEUR, a.NOM AS NOM_FORMATION FROM RESPONSABLE_ANNEE r
-            JOIN ANNEE_FORMATION a on a.ID_RESPONSABLE_ANNEE = r.ID
-            `);
-*/
 		if (rowsTeacher.length == 0) {
 			return new Response(JSON.stringify({ message: 'Table Vide' }), {
 				status: 400
 			});
 		}
-
-		/*const managerMap = new Map<string, string>(
-			rowsIsManager.map((r) => [r.ID_UTILISATEUR, r.NOM_FORMATION])
-		);
-		*/
 
 		const teachers: Teacher[] = rowsTeacher.map((row) => ({
 			name: row.PRENOM,
