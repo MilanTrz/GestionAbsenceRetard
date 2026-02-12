@@ -202,55 +202,68 @@ async function getDashboardCards() {
 	};
 }
 
-async function getRecentAbsences(limit: number) {
-  const safeLimit = clamp(limit, 1, 200);
 
-  const [rows] = await pool.query(
-    `
-    SELECT
-      a.ID AS idAbsence,
-      e.ID AS idEtudiant,
-      e.ID_UTILISATEUR AS idUtilisateur,
-      CONCAT(u.PRENOM, ' ', u.NOM) AS studentName,
-      DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
-      '-' AS module,
-      COALESCE(a.MOTIF, '') AS justificatif,
+async function getRecentAbsencesPaged(page: number, pageSize: number) {
+	const safePageSize = clamp(pageSize, 1, 200);
 
-      -- ✅ dernier justificatif EN ATTENTE uniquement
-      (
-        SELECT j2.ID
-        FROM JUSTIFICATIF j2
-        WHERE j2.ID_ABSENCE = a.ID
-          AND (j2.STATUT_VALIDATION IS NULL OR j2.STATUT_VALIDATION = 0)
-        ORDER BY j2.DATE_DEPOT DESC
-        LIMIT 1
-      ) AS idJustificatif,
-      (
-        SELECT COALESCE(j2.FICHIER_URL, '')
-        FROM JUSTIFICATIF j2
-        WHERE j2.ID_ABSENCE = a.ID
-          AND (j2.STATUT_VALIDATION IS NULL OR j2.STATUT_VALIDATION = 0)
-        ORDER BY j2.DATE_DEPOT DESC
-        LIMIT 1
-      ) AS justificatifUrl,
+	const [rowsCount] = await pool.query(
+		`
+		SELECT COUNT(*) AS total
+		FROM ABSENCE a
+		WHERE a.JUSTIFIEE = b'0'
+		`
+	);
 
-      CASE
-        WHEN a.JUSTIFIEE = b'0' THEN 'A verifier'
-        ELSE 'OK'
-      END AS statut
-    FROM ABSENCE a
-    JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
-    JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
-    WHERE a.JUSTIFIEE = b'0'
-    ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
-    LIMIT ?
-    `,
-    [safeLimit]
-  );
+	const totalRows = Number((rowsCount as any[])?.[0]?.total ?? 0);
+	const totalPages = Math.max(1, Math.ceil(totalRows / safePageSize));
+	const safePage = clamp(Math.max(1, page), 1, totalPages);
+	const offset = (safePage - 1) * safePageSize;
 
-  return rows as any[];
+	const [rows] = await pool.query(
+		`
+		SELECT
+			a.ID AS idAbsence,
+			e.ID AS idEtudiant,
+			e.ID_UTILISATEUR AS idUtilisateur,
+			CONCAT(u.PRENOM, ' ', u.NOM) AS studentName,
+			DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
+			'-' AS module,
+			COALESCE(a.MOTIF, '') AS justificatif,
+
+			(
+				SELECT j2.ID
+				FROM JUSTIFICATIF j2
+				WHERE j2.ID_ABSENCE = a.ID
+				ORDER BY j2.DATE_DEPOT DESC
+				LIMIT 1
+			) AS idJustificatif,
+			(
+				SELECT COALESCE(j2.FICHIER_URL, '')
+				FROM JUSTIFICATIF j2
+				WHERE j2.ID_ABSENCE = a.ID
+				ORDER BY j2.DATE_DEPOT DESC
+				LIMIT 1
+			) AS justificatifUrl,
+
+			CASE
+				WHEN a.JUSTIFIEE = b'0' THEN 'A verifier'
+				ELSE 'OK'
+			END AS statut
+		FROM ABSENCE a
+		JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
+		JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+		WHERE a.JUSTIFIEE = b'0'
+		ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
+		LIMIT ? OFFSET ?
+		`,
+		[safePageSize, offset]
+	);
+
+	return {
+		rows: rows as any[],
+		pagination: { page: safePage, pageSize: safePageSize, totalRows, totalPages }
+	};
 }
-
 
 async function getImportantAlerts() {
 	const alerts: any[] = [];
@@ -346,31 +359,19 @@ async function createAbsence(payload: {
 	const motif = asString(payload.motif).slice(0, 45);
 	const saisiePar = 'secretary';
 
-	const sql = `
-		INSERT INTO ABSENCE
-		(ID_ETUDIANT, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF, DEBUT_ABSENCE, FIN_ABSENCE)
+	const [result] = await pool.query(
+		`
+		INSERT INTO ABSENCE (ID_ETUDIANT, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF, DEBUT_ABSENCE, FIN_ABSENCE)
 		VALUES (?, b'0', CURRENT_TIMESTAMP(), ?, ?, ?, ?)
-	`;
+		`,
+		[payload.studentId, saisiePar, motif, payload.debutAbsence, payload.finAbsence]
+	);
 
-	const params = [
-		payload.studentId,
-		saisiePar,
-		motif,
-		payload.debutAbsence,
-		payload.finAbsence
-	];
+	const insertId = (result as any)?.insertId ?? null;
+	const affectedRows = (result as any)?.affectedRows ?? null;
 
-	const [result] = await pool.query(sql, params);
-	const r: any = result as any;
-
-	return {
-		ok: true,
-		insertId: r?.insertId ?? null,
-		affectedRows: r?.affectedRows ?? null
-	};
+	return { ok: true, insertId, affectedRows };
 }
-
-
 
 async function createRetard(payload: { studentId: string; seanceId: string; motif: string }) {
 	const motif = asString(payload.motif).slice(0, 50);
@@ -384,10 +385,11 @@ async function createRetard(payload: { studentId: string; seanceId: string; moti
 		[payload.studentId, payload.seanceId, motif, saisiePar]
 	);
 
-	const r: any = result as any;
-	return { ok: true, insertId: r?.insertId ?? null, affectedRows: r?.affectedRows ?? null };
-}
+	const insertId = (result as any)?.insertId ?? null;
+	const affectedRows = (result as any)?.affectedRows ?? null;
 
+	return { ok: true, insertId, affectedRows };
+}
 
 
 async function validateJustificatif(idJustificatif: string, idAbsence: string) {
@@ -403,7 +405,6 @@ async function validateJustificatif(idJustificatif: string, idAbsence: string) {
 		[validePar, idJustificatif]
 	);
 
-	// on marque l'absence comme justifiée
 	await pool.query(`UPDATE ABSENCE SET JUSTIFIEE = b'1' WHERE ID = ?`, [idAbsence]);
 
 	return { ok: true };
@@ -425,9 +426,7 @@ async function refuseJustificatif(idJustificatif: string) {
 	return { ok: true };
 }
 
-/* =========================
-   PDF: attendance sheet
-========================= */
+
 function docToBuffer(doc: InstanceType<typeof PDFDocument>): Promise<Buffer> {
 	return new Promise((resolve, reject) => {
 		const chunks: Buffer[] = [];
@@ -503,9 +502,7 @@ async function buildAttendanceSheetPdf(classId: string) {
 	return docToBuffer(doc);
 }
 
-/* =========================
-   POST HANDLER
-========================= */
+
 export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const body = await request.json().catch(() => ({} as any));
@@ -562,11 +559,12 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		if (action === 'individualStudent') {
-  if (!studentId) return json({ error: 'Missing studentId' }, 400);
-  const individualStudent = await getIndividualStudent(studentId);
-  return json({ individualStudent });
-}
+			const sid = asString(body?.studentId);
+			if (!sid) return json({ error: 'Missing studentId' }, 400);
 
+			const individualStudent = await getIndividualStudent(sid);
+			return json({ individualStudent });
+		}
 
 		if (search.length >= 1) {
 			const studentSearchResults = await searchStudentsGlobal(search, classId);
@@ -579,9 +577,11 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		if (action === 'recentAbsences') {
-			const limit = asNumber(body?.limit, 50);
-			const recentAbsences = await getRecentAbsences(limit);
-			return json({ recentAbsences });
+			const page = asNumber(body?.page, 1);
+			const pageSize = asNumber(body?.pageSize, 10);
+
+			const { rows, pagination } = await getRecentAbsencesPaged(page, pageSize);
+			return json({ recentAbsences: rows, pagination });
 		}
 
 		if (action === 'importantAlerts') {

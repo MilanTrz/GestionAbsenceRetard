@@ -155,7 +155,7 @@
 					return;
 				}
 
-				successMsg = `Absence creee (id=${data?.insertId ?? '?'}, affected=${data?.affectedRows ?? '?'})`;
+				successMsg = `Absence créée`;
 				commentaire = '';
 				heureDebut = '';
 				heureFin = '';

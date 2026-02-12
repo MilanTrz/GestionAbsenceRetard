@@ -19,12 +19,10 @@
   let nextSeance: { id: string; label: string } | null = null;
   let nextAbsentsStudents: any[] = [];
 
-  // DS
   let dsAbsentsStudents: any[] = [];
   let dsNextAbsentsStudents: any[] = [];
   let dsGlobalAbsentsStudents: any[] = [];
 
-  // FUSION DES DS
   $: dsToCatchUpStudents = Array.from(
     new Map(
       [...(dsAbsentsStudents ?? []), ...(dsNextAbsentsStudents ?? [])].map((s) => [s.idEtudiant, s])
@@ -95,27 +93,33 @@
   onMount(() => loadTeacher());
 </script>
 
-<!-- LAYOUT "dashboard" (visuel seulement) -->
 <div class="min-h-screen bg-gray-50">
-  <!-- Header -->
   <header class="border-b bg-white shadow-sm">
     <div class="px-6 py-4 lg:px-8">
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-semibold text-gray-900">Tableau de bord — Enseignant</h2>
+          <h1 class="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
+          <p class="mt-1 text-sm text-gray-500">Enseignant — suivi des absences, séances et DS à rattraper.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden text-right sm:block">
+            <p class="text-sm font-medium text-gray-900">Enseignant</p>
+            <p class="text-xs text-gray-500">Gestion des absences</p>
+          </div>
+          <div class="h-10 w-10 rounded-full bg-gray-200"></div>
         </div>
       </div>
     </div>
   </header>
 
   <main class="space-y-8 p-6 lg:p-8">
-    <!-- Filtres (dans une carte comme sur le design exemple) -->
-    <section class="rounded-lg border bg-white shadow-sm">
-      <div class="border-b p-6">
-        <h3 class="text-lg font-semibold text-gray-900">Filtres</h3>
-        <p class="mt-1 text-sm text-gray-500">Sélectionne une classe, un module et une séance</p>
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-lg font-semibold text-slate-900">Filtres</h2>
+        <p class="text-sm text-slate-500">Sélectionne une classe, un module et une séance</p>
       </div>
-      <div class="p-6">
+      <div class="px-6 py-4">
         <SelectFilters
           {classes}
           {courses}
@@ -130,14 +134,13 @@
       </div>
     </section>
 
-    <!-- 2 colonnes : absents séance + prochaine séance -->
     <section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div class="rounded-lg border bg-white shadow-sm">
-        <div class="border-b p-6">
-          <h3 class="text-lg font-semibold text-gray-900">Absents sur la séance</h3>
-          <p class="mt-1 text-sm text-gray-500">Liste des étudiants absents sur la séance sélectionnée</p>
+      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-6 py-4">
+          <h2 class="text-lg font-semibold text-slate-900">Absents sur la séance</h2>
+          <p class="text-sm text-slate-500">Liste des étudiants absents sur la séance sélectionnée</p>
         </div>
-        <div class="p-6">
+        <div class="px-6 py-4">
           <AbsentsStudents
             absentsStudent={absentsStudents}
             {selectedStudentId}
@@ -146,10 +149,10 @@
         </div>
       </div>
 
-      <div class="rounded-lg border bg-white shadow-sm">
-        <div class="border-b p-6">
-          <h3 class="text-lg font-semibold text-gray-900">Prochaine séance</h3>
-          <p class="mt-1 text-sm text-gray-500">
+      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-6 py-4">
+          <h2 class="text-lg font-semibold text-slate-900">Prochaine séance</h2>
+          <p class="text-sm text-slate-500">
             {#if nextSeance}
               {nextSeance.label}
             {:else}
@@ -158,7 +161,7 @@
           </p>
         </div>
 
-        <div class="p-6">
+        <div class="px-6 py-4">
           {#if nextSeance}
             <AbsentsStudents
               absentsStudent={nextAbsentsStudents}
@@ -166,7 +169,7 @@
               on:selectStudent={(e) => loadIndividualStudent(e.detail)}
             />
           {:else}
-            <div class="rounded-md border border-dashed bg-gray-50 p-4 text-sm text-gray-500">
+            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
               Aucune prochaine séance.
             </div>
           {/if}
@@ -174,16 +177,15 @@
       </div>
     </section>
 
-    <!-- DS à rattraper (plein largeur) -->
-    <section class="rounded-lg border bg-white shadow-sm">
-      <div class="border-b p-6">
-        <h3 class="text-lg font-semibold text-gray-900">DS à rattraper — tous groupes</h3>
-        <p class="mt-1 text-sm text-gray-500">Étudiants à reprogrammer, indépendamment du groupe</p>
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-lg font-semibold text-slate-900">DS à rattraper — tous groupes</h2>
+        <p class="text-sm text-slate-500">Étudiants à reprogrammer, indépendamment du groupe</p>
       </div>
 
-      <div class="p-6">
+      <div class="px-6 py-4">
         {#if dsGlobalAbsentsStudents.length === 0}
-          <div class="rounded-md border border-dashed bg-gray-50 p-4 text-sm text-gray-500">
+          <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
             Aucun DS à rattraper.
           </div>
         {:else}
@@ -196,20 +198,13 @@
       </div>
     </section>
 
-    <!-- Détails étudiant (plein largeur) -->
-    <section class="rounded-lg border bg-white shadow-sm">
-      <div class="border-b p-6">
-        <h3 class="text-lg font-semibold text-gray-900">Détails étudiant</h3>
-        <p class="mt-1 text-sm text-gray-500">Historique et statistiques</p>
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-lg font-semibold text-slate-900">Détails étudiant</h2>
+        <p class="text-sm text-slate-500">Historique et statistiques</p>
       </div>
-      <div class="p-6">
-        <IndividualStudent
-          student={individualStudent}
-          {selectedClass}
-          {selectedCourse}
-          {selectedSeance}
-          on:selectStudent={(e) => loadIndividualStudent(e.detail)}
-        />
+      <div class="px-6 py-4">
+        <IndividualStudent student={individualStudent} {selectedClass} {selectedCourse} {selectedSeance} />
       </div>
     </section>
   </main>

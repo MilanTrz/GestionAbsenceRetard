@@ -16,11 +16,19 @@
 		statut: string;
 	};
 
+	type Pagination = {
+		page: number;
+		pageSize: number;
+		totalRows: number;
+		totalPages: number;
+	};
+
 	let loading = false;
 	let errorMsg = '';
 	let recentAbsences: RecentAbsence[] = [];
-
 	let rowBusy: Record<string, boolean> = {};
+
+	let pagination: Pagination = { page: 1, pageSize: 10, totalRows: 0, totalPages: 1 };
 
 	function badgeClasses(statut: string) {
 		if (statut === 'Urgence') return 'bg-red-100 text-red-800';
@@ -28,7 +36,7 @@
 		return 'bg-green-100 text-green-800';
 	}
 
-	async function loadRecentAbsences() {
+	async function loadRecentAbsences(page = pagination.page) {
 		loading = true;
 		errorMsg = '';
 
@@ -36,18 +44,23 @@
 			const res = await fetch('/secretary', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ action: 'recentAbsences', limit: 50 })
+				body: JSON.stringify({
+					action: 'recentAbsences',
+					page,
+					pageSize: pagination.pageSize
+				})
 			});
 
+			const data = await res.json().catch(() => ({}));
+
 			if (!res.ok) {
-				const data = await res.json().catch(() => ({}));
 				errorMsg = data?.error ?? `Erreur serveur (${res.status})`;
 				recentAbsences = [];
 				return;
 			}
 
-			const data = await res.json();
 			recentAbsences = data.recentAbsences ?? [];
+			pagination = data.pagination ?? pagination;
 		} catch (e: any) {
 			errorMsg = String(e);
 			recentAbsences = [];
@@ -73,13 +86,14 @@
 				})
 			});
 
+			const data = await res.json().catch(() => ({}));
+
 			if (!res.ok) {
-				const data = await res.json().catch(() => ({}));
 				errorMsg = data?.error ?? `Erreur serveur (${res.status})`;
 				return;
 			}
 
-			await loadRecentAbsences();
+			await loadRecentAbsences(pagination.page);
 		} catch (e: any) {
 			errorMsg = String(e);
 		} finally {
@@ -103,13 +117,14 @@
 				})
 			});
 
+			const data = await res.json().catch(() => ({}));
+
 			if (!res.ok) {
-				const data = await res.json().catch(() => ({}));
 				errorMsg = data?.error ?? `Erreur serveur (${res.status})`;
 				return;
 			}
 
-			await loadRecentAbsences();
+			await loadRecentAbsences(pagination.page);
 		} catch (e: any) {
 			errorMsg = String(e);
 		} finally {
@@ -117,19 +132,27 @@
 		}
 	}
 
-	onMount(loadRecentAbsences);
+	function goPrev() {
+		if (pagination.page <= 1) return;
+		loadRecentAbsences(pagination.page - 1);
+	}
+
+	function goNext() {
+		if (pagination.page >= pagination.totalPages) return;
+		loadRecentAbsences(pagination.page + 1);
+	}
+
+	onMount(() => loadRecentAbsences(1));
 </script>
 
 <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
 	<div class="flex items-center justify-between border-b border-slate-200 p-6">
-		<h3 class="text-lg font-semibold text-slate-900">
-			Absences récentes à traiter
-		</h3>
+		<h3 class="text-lg font-semibold text-slate-900">Absences récentes à traiter</h3>
 
 		<button
 			type="button"
 			class="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-			on:click={loadRecentAbsences}
+			on:click={() => loadRecentAbsences(1)}
 			disabled={loading}
 		>
 			{#if loading}Chargement…{:else}Rafraîchir{/if}
@@ -168,33 +191,22 @@
 			<tbody class="divide-y divide-slate-200 bg-white">
 				{#if loading && recentAbsences.length === 0}
 					<tr>
-						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">
-							Chargement…
-						</td>
+						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">Chargement…</td>
 					</tr>
 				{:else if !loading && recentAbsences.length === 0}
 					<tr>
-						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">
-							Aucune absence.
-						</td>
+						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">Aucune absence.</td>
 					</tr>
 				{:else}
 					{#each recentAbsences as a (a.idAbsence)}
 						<tr>
 							<td class="px-6 py-4 text-sm font-medium text-slate-900">
 								{a.studentName}
-								<div class="mt-1 text-xs text-slate-500">
-									idUtilisateur : {a.idUtilisateur}
-								</div>
+								<div class="mt-1 text-xs text-slate-500">idUtilisateur : {a.idUtilisateur}</div>
 							</td>
 
-							<td class="px-6 py-4 text-sm text-slate-600">
-								{a.date}
-							</td>
-
-							<td class="px-6 py-4 text-sm text-slate-600">
-								{a.module || '-'}
-							</td>
+							<td class="px-6 py-4 text-sm text-slate-600">{a.date}</td>
+							<td class="px-6 py-4 text-sm text-slate-600">{a.module || '-'}</td>
 
 							<td class="px-6 py-4 text-sm text-slate-600">
 								{#if a.justificatifUrl}
@@ -241,9 +253,7 @@
 										</button>
 									</div>
 								{:else}
-									<span class="text-xs text-slate-500">
-										Aucun justificatif
-									</span>
+									<span class="text-xs text-slate-500">Aucun justificatif</span>
 								{/if}
 							</td>
 						</tr>
@@ -251,5 +261,31 @@
 				{/if}
 			</tbody>
 		</table>
+	</div>
+
+	<div class="flex items-center justify-between border-t border-slate-200 p-4">
+		<div class="text-sm text-slate-600">
+			Page {pagination.page} / {pagination.totalPages} — {pagination.totalRows} élément(s)
+		</div>
+
+		<div class="flex items-center gap-2">
+			<button
+				type="button"
+				class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
+				on:click={goPrev}
+				disabled={loading || pagination.page <= 1}
+			>
+				Précédent
+			</button>
+
+			<button
+				type="button"
+				class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
+				on:click={goNext}
+				disabled={loading || pagination.page >= pagination.totalPages}
+			>
+				Suivant
+			</button>
+		</div>
 	</div>
 </section>

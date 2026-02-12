@@ -88,113 +88,110 @@
 	onMount(loadDashboardCards);
 </script>
 
-<!-- Layout inspiré du design exemple (visuel uniquement) -->
 <div class="min-h-screen bg-gray-50">
-	<!-- Header -->
 	<header class="border-b bg-white shadow-sm">
 		<div class="px-6 py-4 lg:px-8">
 			<div class="flex items-center justify-between gap-4">
 				<div>
-					<h1 class="text-2xl font-semibold text-gray-900">Tableau de bord - Secrétariat</h1>
+					<h1 class="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
+					<p class="mt-1 text-sm text-gray-500">Secrétariat — vue d’ensemble et actions.</p>
+				</div>
+
+				<div class="flex items-center gap-3">
+					<div class="hidden text-right sm:block">
+						<p class="text-sm font-medium text-gray-900">Secrétariat</p>
+						<p class="text-xs text-gray-500">Gestion des absences</p>
+					</div>
+					<div class="h-10 w-10 rounded-full bg-gray-200"></div>
 				</div>
 			</div>
 		</div>
 	</header>
 
 	<main class="space-y-8 p-6 lg:p-8">
-		<!-- Cards -->
-		<section class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-			<div class="rounded-lg border bg-white p-6 shadow-sm">
-				<Card
-					label="Absences en attente"
-					value={cards.absencesPending}
-					iconClass="fa-solid fa-user-minus"
-					iconBg="bg-indigo-50 text-indigo-600"
-					iconRing="ring-indigo-100"
-				/>
-			</div>
+		<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+			<Card
+				label="Absences en attente"
+				value={cards.absencesPending}
+				iconClass="fa-solid fa-user-minus"
+				iconBg="bg-indigo-50 text-indigo-600"
+				iconRing="ring-indigo-100"
+			/>
 
-			<div class="rounded-lg border bg-white p-6 shadow-sm">
-				<Card
-					label="Justificatifs à valider"
-					value={cards.justificatifsToValidate}
-					iconClass="fa-solid fa-file-circle-check"
-					iconBg="bg-emerald-50 text-emerald-600"
-					iconRing="ring-emerald-100"
-				/>
-			</div>
+			<Card
+				label="Justificatifs à valider"
+				value={cards.justificatifsToValidate}
+				iconClass="fa-solid fa-file-circle-check"
+				iconBg="bg-emerald-50 text-emerald-600"
+				iconRing="ring-emerald-100"
+			/>
 
-			<div class="rounded-lg border bg-white p-6 shadow-sm">
-				<Card
-					label="Étudiants critiques"
-					value={cards.criticalStudents}
-					iconClass="fa-solid fa-circle-exclamation"
-					iconBg="bg-rose-50 text-rose-600"
-					iconRing="ring-rose-100"
-				/>
-			</div>
+			<Card
+				label="Étudiants critiques"
+				value={cards.criticalStudents}
+				iconClass="fa-solid fa-circle-exclamation"
+				iconBg="bg-rose-50 text-rose-600"
+				iconRing="ring-rose-100"
+			/>
 
-			<div class="rounded-lg border bg-white p-6 shadow-sm">
-				<Card
-					label="Retards non régularisés"
-					value={cards.lateUnregularized}
-					iconClass="fa-solid fa-hourglass-end"
-					iconBg="bg-amber-50 text-amber-600"
-					iconRing="ring-amber-100"
-				/>
-			</div>
+			<Card
+				label="Retards non régularisés"
+				value={cards.lateUnregularized}
+				iconClass="fa-solid fa-hourglass-end"
+				iconBg="bg-amber-50 text-amber-600"
+				iconRing="ring-amber-100"
+			/>
 		</section>
 
 		{#if errorCards}
-			<div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+			<div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
 				{errorCards}
 			</div>
 		{/if}
 
-		<!-- Recherche + fiche étudiant -->
 		<section class="grid gap-6 lg:grid-cols-3">
-			<div class="rounded-lg border bg-white shadow-sm lg:col-span-1">
-				<div class="border-b p-6">
-					<h2 class="text-lg font-semibold text-gray-900">Rechercher un étudiant</h2>
-					<p class="mt-1 text-sm text-gray-500">Trouver rapidement un étudiant</p>
+			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-1">
+				<div class="border-b border-slate-100 px-6 py-4">
+					<h2 class="text-lg font-semibold text-slate-900">Rechercher un étudiant</h2>
+					<p class="text-sm text-slate-500">Trouver rapidement un étudiant</p>
 				</div>
-				<div class="p-6 space-y-4">
+				<div class="px-6 py-4 space-y-4">
 					<StudentSearchBar on:selectStudent={onSelectStudent} />
 
 					{#if selectedStudent}
-						<div class="rounded-md bg-gray-50 p-3 text-sm text-gray-700">
-							<span class="font-medium">Sélection :</span>
-							{selectedStudent.name}
+						<div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+							<span class="font-semibold text-slate-900">Sélection :</span>
+							<span class="ml-2">{selectedStudent.name}</span>
 							{#if selectedStudent.classe}
-								<span class="text-gray-500"> — {selectedStudent.classe}</span>
+								<span class="text-slate-500"> — {selectedStudent.classe}</span>
 							{/if}
 						</div>
 					{/if}
 				</div>
 			</div>
 
-			<div class="rounded-lg border bg-white shadow-sm lg:col-span-2">
-				<div class="border-b p-6">
-					<h2 class="text-lg font-semibold text-gray-900">Informations étudiant</h2>
-					<p class="mt-1 text-sm text-gray-500">Détails et statut</p>
+			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
+				<div class="border-b border-slate-100 px-6 py-4">
+					<h2 class="text-lg font-semibold text-slate-900">Informations étudiant</h2>
+					<p class="text-sm text-slate-500">Détails et statut</p>
 				</div>
 
-				<div class="p-6 min-h-[140px]">
+				<div class="px-6 py-4 min-h-[140px]">
 					{#if !selectedStudent}
-						<div class="rounded-md border border-dashed bg-gray-50 p-4 text-sm text-gray-500">
+						<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
 							Sélectionnez un étudiant pour afficher ses informations.
 						</div>
 					{:else if loadingStudent}
-						<p class="text-sm text-gray-600">Chargement…</p>
+						<p class="text-sm text-slate-500">Chargement...</p>
 					{:else if errorStudent}
-						<p class="text-sm text-red-600">{errorStudent}</p>
+						<p class="text-sm text-red-600">Erreur : {errorStudent}</p>
 					{:else if studentDetails}
 						<div class="space-y-1">
-							<div class="text-xl font-semibold text-gray-900">{studentDetails.name}</div>
-							<div class="text-sm text-gray-600">
+							<div class="text-xl font-semibold text-slate-900">{studentDetails.name}</div>
+							<div class="text-sm text-slate-600">
 								ID étudiant: {studentDetails.id} — ID utilisateur: {studentDetails.userId}
 							</div>
-							<div class="text-sm text-gray-700">
+							<div class="text-sm text-slate-700">
 								Classe: {studentDetails.classe ?? '-'} • Alternance:
 								{studentDetails.enAlternance ? 'Oui' : 'Non'}
 							</div>
@@ -204,59 +201,56 @@
 			</div>
 		</section>
 
-		<!-- Outils -->
 		<section class="grid gap-6 lg:grid-cols-2">
-			<div class="rounded-lg border bg-white shadow-sm">
-				<div class="border-b p-6">
-					<h2 class="text-lg font-semibold text-gray-900">Feuille d’émargement</h2>
-					<p class="mt-1 text-sm text-gray-500">Génération / consultation</p>
+			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+				<div class="border-b border-slate-100 px-6 py-4">
+					<h2 class="text-lg font-semibold text-slate-900">Feuille d’émargement</h2>
+					<p class="text-sm text-slate-500">Génération / consultation</p>
 				</div>
-				<div class="p-6">
+				<div class="px-6 py-4">
 					<AttendanceSheet />
 				</div>
 			</div>
 
-			<div class="rounded-lg border bg-white shadow-sm">
-				<div class="border-b p-6">
-					<h2 class="text-lg font-semibold text-gray-900">Ajouter une absence / un retard</h2>
-					<p class="mt-1 text-sm text-gray-500">Saisie manuelle</p>
+			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+				<div class="border-b border-slate-100 px-6 py-4">
+					<h2 class="text-lg font-semibold text-slate-900">Ajouter une absence / un retard</h2>
+					<p class="text-sm text-slate-500">Saisie manuelle</p>
 				</div>
-				<div class="p-6">
+				<div class="px-6 py-4">
 					<AddAbsenceRetard />
 				</div>
 			</div>
 		</section>
 
-		<!-- Absences + alertes -->
 		<section class="grid gap-6 lg:grid-cols-2">
-			<div class="rounded-lg border bg-white shadow-sm">
-				<div class="border-b p-6">
-					<h2 class="text-lg font-semibold text-gray-900">Absences récentes</h2>
-					<p class="mt-1 text-sm text-gray-500">À traiter en priorité</p>
+			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+				<div class="border-b border-slate-100 px-6 py-4">
+					<h2 class="text-lg font-semibold text-slate-900">Absences récentes</h2>
+					<p class="text-sm text-slate-500">À traiter en priorité</p>
 				</div>
-				<div class="p-6">
+				<div class="px-6 py-4">
 					<RecentAbsences />
 				</div>
 			</div>
 
-			<div class="rounded-lg border bg-white shadow-sm">
-				<div class="border-b p-6">
-					<h2 class="text-lg font-semibold text-gray-900">Alertes</h2>
-					<p class="mt-1 text-sm text-gray-500">Points de vigilance</p>
+			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+				<div class="border-b border-slate-100 px-6 py-4">
+					<h2 class="text-lg font-semibold text-slate-900">Alertes</h2>
+					<p class="text-sm text-slate-500">Points de vigilance</p>
 				</div>
-				<div class="p-6">
+				<div class="px-6 py-4">
 					<Alerts />
 				</div>
 			</div>
 		</section>
 
-		<!-- Import / Export -->
-		<section class="rounded-lg border bg-white shadow-sm">
-			<div class="border-b p-6">
-				<h2 class="text-lg font-semibold text-gray-900">Import / Export des données</h2>
-				<p class="mt-1 text-sm text-gray-500">Sauvegarde, migration, échanges</p>
+		<section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+			<div class="border-b border-slate-100 px-6 py-4">
+				<h2 class="text-lg font-semibold text-slate-900">Import / Export des données</h2>
+				<p class="text-sm text-slate-500">Sauvegarde, migration, échanges</p>
 			</div>
-			<div class="p-6">
+			<div class="px-6 py-4">
 				<ImportExportData />
 			</div>
 		</section>

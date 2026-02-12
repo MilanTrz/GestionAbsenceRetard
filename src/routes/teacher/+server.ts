@@ -40,7 +40,6 @@ export const POST: RequestHandler = async ({ request }) => {
 
     const search = body?.search ? String(body.search).trim() : '';
 
-    // Classes
     const [rowsClasses] = await pool.query(`
       SELECT ID, NOM, NUMERO_ANNEE
       FROM GROUPE
@@ -57,7 +56,6 @@ export const POST: RequestHandler = async ({ request }) => {
     const isValidClass = classes.some((c) => c.id === classId);
     const effectiveClassId = isValidClass ? classId : (classes[0]?.id || '');
 
-    // Courses + Seances
     let courses: any[] = [];
     let seances: any[] = [];
 
@@ -105,7 +103,6 @@ export const POST: RequestHandler = async ({ request }) => {
       }));
     }
 
-    // Absents (liste principale)
     let absentsStudents: any[] = [];
     if (effectiveClassId) {
       const params: any[] = [];
@@ -157,7 +154,6 @@ export const POST: RequestHandler = async ({ request }) => {
       absentsStudents = rowsAbsences as any[];
     }
 
-    // Individual student (seulement si studentId fourni)
     let individualStudent = null;
     const studentId = requestedStudentId;
 
@@ -236,11 +232,9 @@ export const POST: RequestHandler = async ({ request }) => {
       }
     }
 
-    // Next seance + next absents
     let nextSeance: any = null;
     let nextAbsentsStudents: any[] = [];
 
-    // DS lists
     let dsAbsentsStudents: any[] = [];
     let dsNextAbsentsStudents: any[] = [];
 
@@ -298,7 +292,6 @@ export const POST: RequestHandler = async ({ request }) => {
       }
     }
 
-    // DS sur la séance sélectionnée (si evaluation)
     if (requestedSeanceId) {
       const [rowsSeanceEval] = await pool.query(
         `SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
@@ -309,7 +302,6 @@ export const POST: RequestHandler = async ({ request }) => {
       dsAbsentsStudents = isEval ? absentsStudents : [];
     }
 
-    // DS sur la prochaine séance (si evaluation)
     if (nextSeance?.id) {
       const [rowsNextEval] = await pool.query(
         `SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
@@ -320,7 +312,6 @@ export const POST: RequestHandler = async ({ request }) => {
       dsNextAbsentsStudents = isNextEval ? nextAbsentsStudents : [];
     }
 
-   // Search
 let studentSearchResults: any[] = [];
 
 if (search.length >= 1) {

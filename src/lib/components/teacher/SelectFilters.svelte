@@ -35,7 +35,6 @@
 <div class="mb-4 rounded-md border border-slate-200 bg-white p-3 shadow-sm">
   <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 
-    <!-- Groupe -->
     <div>
       <label class="mb-1 block text-xs font-medium text-slate-600">
         Groupe
@@ -51,7 +50,6 @@
       </select>
     </div>
 
-    <!-- Cours -->
     <div>
       <label class="mb-1 block text-xs font-medium text-slate-600">
         Cours
@@ -69,7 +67,6 @@
       </select>
     </div>
 
-    <!-- Séance -->
     <div>
       <label class="mb-1 block text-xs font-medium text-slate-600">
         Séance
