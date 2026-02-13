@@ -94,7 +94,7 @@
 			<div class="flex items-center justify-between gap-4">
 				<div>
 					<h1 class="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
-					<p class="mt-1 text-sm text-gray-500">Secrétariat — vue d’ensemble et actions.</p>
+					<p class="mt-1 text-sm text-gray-500">Vue d'ensemble et actions.</p>
 				</div>
 			</div>
 		</div>
