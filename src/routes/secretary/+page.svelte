@@ -96,14 +96,6 @@
 					<h1 class="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
 					<p class="mt-1 text-sm text-gray-500">Secrétariat — vue d’ensemble et actions.</p>
 				</div>
-
-				<div class="flex items-center gap-3">
-					<div class="hidden text-right sm:block">
-						<p class="text-sm font-medium text-gray-900">Secrétariat</p>
-						<p class="text-xs text-gray-500">Gestion des absences</p>
-					</div>
-					<div class="h-10 w-10 rounded-full bg-gray-200"></div>
-				</div>
 			</div>
 		</div>
 	</header>
