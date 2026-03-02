@@ -49,10 +49,20 @@
 	}
 
 	async function sendForm() {
-		let newspecialIdUser: string =
-			specialIdUser.includes('p24') || specialIdUser.includes('p25')
-				? specialIdUser.replace('p', '1')
-				: specialIdUser;
+		let newspecialIdUser: string;
+		
+	
+		if (specialIdUser.includes('.')) {
+			newspecialIdUser = specialIdUser;
+		} else if (specialIdUser.includes('p')){
+			newspecialIdUser =
+				specialIdUser.includes('p24') || specialIdUser.includes('p25')
+					? specialIdUser.replace('p', '1')
+					: specialIdUser;
+		} else {
+			newspecialIdUser = specialIdUser;
+		}
+	
 		const response = await fetch('/login', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },

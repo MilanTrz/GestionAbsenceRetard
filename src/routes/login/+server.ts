@@ -8,10 +8,33 @@ export async function POST({ request, cookies }: RequestEvent) {
 	const { idUser, passwordUser, isChecked } = await request.json();
 	const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
 	try {
-		const [rows] = await pool.query<RowDataPacket[]>(
-			'SELECT ID,MOT_DE_PASSE FROM UTILISATEUR WHERE ID = ?',
-			[idUser]
-		);
+		let rows: RowDataPacket[];
+		let userId: string = '';
+		
+	
+		if (idUser.includes('.')) {
+			let identifiant = idUser;
+			if (idUser.includes('@')) {
+				identifiant = idUser.split('@')[0];
+			}
+			const [prenom, nom] = identifiant.split('.');
+			const [queryRows] = await pool.query<RowDataPacket[]>(
+				'SELECT ID,MOT_DE_PASSE FROM UTILISATEUR WHERE LOWER(PRENOM) = LOWER(?) AND LOWER(NOM) = LOWER(?)',
+				[prenom, nom]
+			);
+			rows = queryRows;
+			if (queryRows.length > 0) {
+				userId = queryRows[0].ID;
+			}
+		} else {
+			const [queryRows] = await pool.query<RowDataPacket[]>(
+				'SELECT ID,MOT_DE_PASSE FROM UTILISATEUR WHERE ID = ?',
+				[idUser]
+			);
+			rows = queryRows;
+			userId = idUser;
+		}
+		
 		if (rows.length == 0) {
 			return new Response(JSON.stringify({ message: "Le compte n'exsite pas" }), { status: 400 });
 		}
@@ -25,7 +48,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 
 		const [rows_id] = (await pool.query(
 			'SELECT ID, PRENOM,NOM, TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES FROM UTILISATEUR WHERE ID = ? ',
-			[idUser]
+			[userId]
 		)) as [
 			Array<{
 				ID: string;
@@ -46,9 +69,9 @@ export async function POST({ request, cookies }: RequestEvent) {
 			INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION 
 			INNER JOIN ETUDIANT e ON e.ID_GROUPE = g.ID 
 			WHERE e.ID_UTILISATEUR = ?`,
-			[idUser]
+			[userId]
 		)) as [Array<{ NOMGROUPE: string; NOMFORMATION: string }>, unknown];
-		const userId = rows_id[0].ID;
+		
 		const userName = rows_id[0].PRENOM + ' ' + rows_id[0].NOM;
 		const userEmail = rows_id[0].EMAIL_UNIVERSITAIRE;
 		let userStudentClass = '';
