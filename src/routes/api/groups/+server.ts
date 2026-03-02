@@ -1,6 +1,7 @@
 import pool from '$lib/server/db.js';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Group } from '$lib/models/Group';
+import {Logger} from '$lib/server/logger';
 
 export async function GET({ request }: RequestEvent) {
 	try {
@@ -11,7 +12,7 @@ export async function GET({ request }: RequestEvent) {
 				id: row.ID,
 				nom: row.NOM
 			}));
-
+			Logger.info(`Groups retrieved successfully: ${groupNames.length} groups found.`);
 			return new Response(
 				JSON.stringify({
 					message: 'Groupes récupérés avec succès',
@@ -22,7 +23,7 @@ export async function GET({ request }: RequestEvent) {
 		}
 		const [rowsGroup] = await pool.query(`SELECT NOM FROM GROUPE`);
 		const groupNames = (rowsGroup as Array<{ NOM: string }>).map((row) => row.NOM);
-
+		Logger.info(`Groups retrieved successfully: ${groupNames.length} groups found.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Groupes récupérés avec succès',
@@ -31,6 +32,7 @@ export async function GET({ request }: RequestEvent) {
 			{ status: 201 }
 		);
 	} catch (error) {
+		Logger.error(`Error retrieving groups: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

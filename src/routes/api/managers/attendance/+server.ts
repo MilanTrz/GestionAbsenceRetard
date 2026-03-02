@@ -2,6 +2,7 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { attendanceGroupRow } from '$lib/models/attendanceGroupRow';
+import {Logger} from '$lib/server/logger';
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
@@ -49,10 +50,12 @@ export async function POST({ request }: RequestEvent) {
 			});
 		}
 		attendanceGroup.sort((a, b) => b.attendanceRate - a.attendanceRate);
+		Logger.info(`Attendance data retrieved successfully for promotion ${promotionName} with ${attendanceGroup.length} groups.`);
 		return new Response(JSON.stringify({ attendanceGroup }), {
 			status: 200
 		});
 	} catch (error) {
+		Logger.error(`Error retrieving attendance data for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

@@ -1,5 +1,6 @@
 import { createObjectCsvWriter } from 'csv-writer';
 import type { RequestHandler } from './$types';
+import {Logger} from '$lib/server/logger';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const type = url.searchParams.get('type');
@@ -36,6 +37,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			{ id: 'saisi_par', title: 'Saisi_Par' }
 		];
 	} else {
+		Logger.error(`Invalid export type requested: ${type}`);
 		return new Response('Type invalide', { status: 400 });
 	}
 
@@ -48,7 +50,7 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	const fs = await import('fs');
 	const fileContent = fs.readFileSync('src/lib/csvexport/template.csv');
-
+	Logger.info(`Template CSV generated successfully for type ${type}`);
 	return new Response(fileContent, {
 		headers: {
 			'Content-Type': 'text/csv',

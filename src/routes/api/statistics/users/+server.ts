@@ -1,6 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-
+import {Logger} from '$lib/server/logger';
 export async function GET() {
 	try {
 		const [rowsStudent] = await pool.query<RowDataPacket[]>(
@@ -15,7 +15,7 @@ export async function GET() {
 		const totalStudent = rowsStudent[0].NBETUDIANT ?? 0;
 		const totalTeacher = rowsTeacher[0].NBENSEIGNANT ?? 0;
 		const totalManager = rowsManager[0].NBRESPONSABLE ?? 0;
-
+		Logger.info(`User statistics retrieved successfully. Total students: ${totalStudent}, Total teachers: ${totalTeacher}, Total managers: ${totalManager}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur récupérer avec succès',
@@ -25,6 +25,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
+		Logger.error(`Error fetching user statistics: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
+import {Logger} from '$lib/server/logger';
 
 export async function GET({ url }: { url: URL }) {
     try {
@@ -19,6 +20,7 @@ export async function GET({ url }: { url: URL }) {
 
         const totalAbsence = rowsAbsence[0].NBABSENCES ?? 0;
 
+        Logger.info(`Absence count retrieved successfully${yearParam ? ` for year ${yearParam}` : ''}: ${totalAbsence} absences.`);
         return new Response(
             JSON.stringify({
                 message: 'Nombre d\'absences récupéré avec succès',
@@ -26,6 +28,7 @@ export async function GET({ url }: { url: URL }) {
             })
         );
     } catch (error) {
+        Logger.error(`Error retrieving absence count: ${error}`);
         return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
             status: 500
         });

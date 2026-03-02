@@ -1,6 +1,7 @@
 import type { FormationResult } from '$lib/models/Formation';
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db.js';
+import {Logger} from '$lib/server/logger';
 
 export async function GET({ url }: { url: URL }) {
 	try {
@@ -41,6 +42,7 @@ export async function GET({ url }: { url: URL }) {
 			incidents: Number(formation.incidents ?? 0),
 			progress: 0
 		}));
+		Logger.info(`Incidents retrieved successfully for year ${yearParam}`);
 		return new Response(
 			JSON.stringify({
 				message: 'Récupération avec succès',
@@ -49,6 +51,7 @@ export async function GET({ url }: { url: URL }) {
 			{ headers: { 'Content-Type': 'application/json' } }
 		);
 	} catch (error) {
+		Logger.error(`Error retrieving incidents  ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur. ' + error }), {
 			status: 500,
 			headers: { 'Content-Type': 'application/json' }

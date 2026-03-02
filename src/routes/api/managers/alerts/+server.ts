@@ -2,6 +2,7 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { alertsGroupRow } from '$lib/models/alertsGroupRow';
+import {Logger} from '$lib/server/logger';
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
@@ -36,8 +37,10 @@ export async function POST({ request }: RequestEvent) {
 			motif: r.motif,
 			typeAlert: r.typeAlert
 		}));
+		Logger.info(`Alerts retrieved successfully for promotion ${promotionName} with ${alertsGroup.length} records.`);
 		return new Response(JSON.stringify({ alertsGroup }), { status: 200 });
 	} catch (error) {
+		Logger.error(`Error retrieving alerts for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

@@ -1,6 +1,7 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db.js';
 import type { datachartModel } from '$lib/models/datachartModel';
+import {Logger} from '$lib/server/logger';
 
 export async function POST({request}){
     try{
@@ -66,6 +67,7 @@ export async function POST({request}){
 			[yearStart, yearEnd, promotionName]
 		);
         if (!rowsDataChart || rowsDataChart.length === 0) {
+            Logger.warn(`No data found for promotion ${promotionName} between ${yearStart} and ${yearEnd}`);
 			return new Response(
 				JSON.stringify({
 					message: 'Aucune donnée trouvée pour cette formation et cette période'
@@ -88,6 +90,7 @@ export async function POST({request}){
 			total_retards: Number(statsRow.total_retards ?? 0),
 			pourcentage_presence: Number(statsRow.pourcentage_presence ?? 0)
 		};
+        Logger.info(`Data chart stats retrieved successfully for promotion ${promotionName} between ${yearStart} and ${yearEnd}: ${JSON.stringify(stats)}`);
         return new Response(
 			JSON.stringify({
 				message: 'Récupération avec succès',
@@ -97,6 +100,7 @@ export async function POST({request}){
 		);
 
     }catch (error) {
+        Logger.error(`Error retrieving data chart stats  ${error}`);
             return new Response(JSON.stringify({ message: 'Erreur serveur. ' + error }), {
                 status: 500,
                 headers: { 'Content-Type': 'application/json' }

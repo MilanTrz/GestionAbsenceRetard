@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from './$types';
 import jwt from 'jsonwebtoken';
+import { Logger } from '$lib/server/logger';
 
 export async function POST({ request, cookies }: RequestEvent) {
 	const { idUser, passwordUser, isChecked } = await request.json();
@@ -36,11 +37,13 @@ export async function POST({ request, cookies }: RequestEvent) {
 		}
 		
 		if (rows.length == 0) {
+			Logger.warn(`Login attempt with non-existent account: ${idUser}`);
 			return new Response(JSON.stringify({ message: "Le compte n'exsite pas" }), { status: 400 });
 		}
 
 		const hashedPasswordFromBD = rows[0].MOT_DE_PASSE;
 		if (!(await bcrypt.compare(passwordUser, hashedPasswordFromBD))) {
+			Logger.warn(`Failed login attempt for user ID ${userId}: Incorrect password`);
 			return new Response(JSON.stringify({ message: "Le mdp n'est pas lié au compte" }), {
 				status: 400
 			});
@@ -97,7 +100,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 		}
 
 		cookies.set('session', token, cookieOptions);
-
+		Logger.info(`User ${userName} logged in.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Connexion établie. Redirection...',
@@ -111,6 +114,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 			{ status: 201 }
 		);
 	} catch (error) {
+		Logger.error(`Login error: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

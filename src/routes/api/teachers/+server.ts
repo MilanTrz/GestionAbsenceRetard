@@ -1,6 +1,7 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
 import type { Teacher } from '$lib/models/Teacher';
+import {Logger} from '$lib/server/logger';
 
 export async function GET() {
 	try {
@@ -11,6 +12,7 @@ export async function GET() {
 			WHERE u.ROLES IN ('ENSEIGNANT', 'RESPONSABLE')`
 		);
 		if (rowsTeacher.length == 0) {
+			Logger.info('No teachers found in the database.');
 			return new Response(JSON.stringify({ message: 'Table Vide' }), {
 				status: 400
 			});
@@ -22,7 +24,7 @@ export async function GET() {
 			domain: row.DOMAINE || 'Non spécifié',
 			responsable_annee: row.ROLES || 'Enseignant'
 		}));
-
+		Logger.info(`Teacher statistics retrieved successfully. Total teachers: ${teachers.length}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Enseignant récupérer avec succès',
@@ -30,6 +32,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
+		Logger.error(`Error fetching teacher statistics: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

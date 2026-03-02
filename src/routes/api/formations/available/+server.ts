@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
+import {Logger} from '$lib/server/logger';
 
 export async function GET() {
 	try {
@@ -16,7 +17,7 @@ export async function GET() {
 			code: row.CODE,
 			label: `${row.NOM} (ID: ${row.ID})`
 		}));
-
+		Logger.info(`Formations retrieved successfully: ${formations.length} formations found.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Formations récupérées avec succès',
@@ -24,6 +25,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
+		Logger.error(`Error retrieving formations: ${error}`);
 		console.error('Erreur récupération formations:', error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500

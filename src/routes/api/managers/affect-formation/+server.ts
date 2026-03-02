@@ -1,5 +1,5 @@
 import pool from '$lib/server/db.js';
-
+import {Logger} from '$lib/server/logger';
 export async function POST({ request }) {
 	const { managerId, className, yearLevel, formationId } = await request.json();
 	const univYear = getAnneeUniversitaire();
@@ -8,6 +8,7 @@ export async function POST({ request }) {
 			'INSERT INTO ANNEE_FORMATION (ID_FORMATION,NUMERO_ANNEE,NOM,ANNEE_UNIVERSITAIRE,ID_RESPONSABLE_ANNEE) VALUES (?,?,?,?,?)',
 			[formationId, yearLevel, className, univYear, managerId]
 		);
+		Logger.info(`Manager with ID ${managerId} assigned to class ${className} for formation ${formationId} successfully.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Affectation avec succès'
@@ -15,6 +16,7 @@ export async function POST({ request }) {
 			{ status: 201 }
 		);
 	} catch (error) {
+		Logger.error(`Error assigning manager to class: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

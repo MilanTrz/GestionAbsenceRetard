@@ -1,6 +1,7 @@
 import pool from '$lib/server/db';
 import type { Formation } from '$lib/models/Formation';
 import type { FormationRow } from '$lib/models/FormationRow';
+import {Logger} from '$lib/server/logger';
 
 export async function GET() {
 	try {
@@ -38,7 +39,7 @@ export async function GET() {
 		}, {});
 
 		const formationsArray: Formation[] = Object.values(formations);
-
+		Logger.info(`Formations statistics retrieved successfully. Total formations: ${formationsArray.length}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur récupérer avec succès',
@@ -46,6 +47,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
+		Logger.error(`Error fetching formations statistics: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

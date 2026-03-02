@@ -1,6 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-
+import {Logger} from '$lib/server/logger';
 export async function GET() {
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
@@ -20,7 +20,7 @@ export async function GET() {
 			lastName: row.NOM,
 			label: `${row.PRENOM} ${row.NOM} (${row.ID})`
 		}));
-
+		Logger.info(`Unaffected managers retrieved successfully. Total managers: ${managers.length}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Enseignants non responsables récupérés avec succès',
@@ -28,6 +28,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
+		Logger.error(`Error retrieving unaffected managers: ${error}`);
 		console.error('Erreur récupération enseignants non responsables:', error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
