@@ -10,6 +10,25 @@ function normalizeBooleanToNumber(value: unknown): 0 | 1 {
         return value[0] === 1 ? 1 : 0;
     }
 
+    if (typeof value === 'string') {
+        const normalized = value.trim();
+        if (normalized === '1' || normalized.toLowerCase() === 'true') {
+            return 1;
+        }
+        if (normalized === '0' || normalized.toLowerCase() === 'false') {
+            return 0;
+        }
+
+        try {
+            const parsed = JSON.parse(normalized) as { type?: string; data?: unknown };
+            if (parsed?.type === 'Buffer' && Array.isArray(parsed.data) && parsed.data.length > 0) {
+                return parsed.data[0] === 1 ? 1 : 0;
+            }
+        } catch {
+            return 0;
+        }
+    }
+
     if (typeof value === 'number') {
         return value === 1 ? 1 : 0;
     }
@@ -23,6 +42,17 @@ function normalizeBooleanToNumber(value: unknown): 0 | 1 {
         return first === 1 ? 1 : 0;
     }
 
+    if (value && typeof value === 'object') {
+        const maybeBufferLike = value as { type?: string; data?: unknown };
+        if (
+            maybeBufferLike.type === 'Buffer' &&
+            Array.isArray(maybeBufferLike.data) &&
+            maybeBufferLike.data.length > 0
+        ) {
+            return maybeBufferLike.data[0] === 1 ? 1 : 0;
+        }
+    }
+
     return 0;
 }
 
@@ -33,7 +63,7 @@ export async function GET(event: RequestEvent) {
             SELECT
                 a.ID,
                 a.ID_ETUDIANT,
-                CAST(a.JUSTIFIEE AS UNSIGNED) AS JUSTIFIEE,
+                CASE WHEN a.JUSTIFIEE = b'1' THEN 1 ELSE 0 END AS JUSTIFIEE,
                 a.MOTIF,
                 a.SAISIE_PAR,
                 a.DEBUT_ABSENCE,
@@ -67,11 +97,18 @@ export async function GET(event: RequestEvent) {
 
       
         rows.forEach((row) => {
-            const formattedRow = {
-                ...row,
-                JUSTIFIEE: normalizeBooleanToNumber(row.JUSTIFIEE)
-            };
-            worksheet.addRow(formattedRow);
+            const justifiee = normalizeBooleanToNumber(row.JUSTIFIEE);
+            worksheet.addRow({
+                ID: row.ID,
+                ID_ETUDIANT: row.ID_ETUDIANT,
+                JUSTIFIEE: justifiee,
+                MOTIF: row.MOTIF,
+                SAISIE_PAR: row.SAISIE_PAR,
+                DEBUT_ABSENCE: row.DEBUT_ABSENCE,
+                FIN_ABSENCE: row.FIN_ABSENCE,
+                PRENOM: row.PRENOM,
+                NOM: row.NOM
+            });
         });
 
        
