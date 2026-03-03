@@ -49,7 +49,10 @@ function isPublicAsset(pathname: string) {
 }
 
 function canAccessExportAbsentWithPassword(event: Parameters<Handle>[0]['event']) {
-	if (event.url.pathname !== '/api/exports/exportAbsent') {
+	const normalizedPathname = event.url.pathname.replace(/\/+$/, '') || '/';
+	const isExportAbsentRoute = normalizedPathname === '/api/export/exportAbsent';
+
+	if (!isExportAbsentRoute) {
 		return false;
 	}
 
@@ -58,7 +61,6 @@ function canAccessExportAbsentWithPassword(event: Parameters<Handle>[0]['event']
 	}
 
 	const providedPassword = event.url.searchParams.get('token');
-
 	return providedPassword === EXPORT_ABSENT_PASSWORD;
 }
 
