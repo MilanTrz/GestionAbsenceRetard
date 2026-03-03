@@ -1,9 +1,11 @@
 import type { FormationResult } from '$lib/models/Formation';
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db.js';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
 
-export async function GET({ url }: { url: URL }) {
+export async function GET(event: RequestEvent) {
+	const { url } = event;
 	try {
 		const yearParam = url.searchParams.get('year');
 		const params: string[] = [];
@@ -42,7 +44,7 @@ export async function GET({ url }: { url: URL }) {
 			incidents: Number(formation.incidents ?? 0),
 			progress: 0
 		}));
-		Logger.info(`Incidents retrieved successfully for year ${yearParam}`);
+		logWithUser(event, 'info', `Incidents retrieved successfully for year ${yearParam}`);
 		return new Response(
 			JSON.stringify({
 				message: 'Récupération avec succès',
@@ -51,7 +53,7 @@ export async function GET({ url }: { url: URL }) {
 			{ headers: { 'Content-Type': 'application/json' } }
 		);
 	} catch (error) {
-		Logger.error(`Error retrieving incidents  ${error}`);
+		logWithUser(event, 'error', `Error retrieving incidents  ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur. ' + error }), {
 			status: 500,
 			headers: { 'Content-Type': 'application/json' }

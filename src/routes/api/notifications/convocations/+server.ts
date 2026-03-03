@@ -1,8 +1,8 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
-import {Logger} from '$lib/server/logger';
-export async function POST({ request }: RequestEvent) {
+import { logWithUser } from '$lib/server/logger';
+export async function POST({ request, ...event }: RequestEvent) {
 	const { userId, reasonConvocation, createdBy } = await request.json();
 	try {
 		const [studentRows] = await pool.query<RowDataPacket[]>(
@@ -23,10 +23,10 @@ export async function POST({ request }: RequestEvent) {
             `,
 			[studentId, createdBy, reasonConvocation]
 		);
-		Logger.info(`Convocation created successfully for student ID ${studentId} by user ID ${createdBy}. Reason: ${reasonConvocation}`);
+		logWithUser(event as RequestEvent, 'info', `Convocation created successfully for student ID ${studentId} by user ID ${createdBy}. Reason: ${reasonConvocation}`);
 		return new Response(JSON.stringify({ message: 'Convocation créée' }), { status: 200 });
 	} catch (error) {
-		Logger.error(`Error creating convocation for student ID ${userId} by user ID ${createdBy}: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error creating convocation for student ID ${userId} by user ID ${createdBy}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

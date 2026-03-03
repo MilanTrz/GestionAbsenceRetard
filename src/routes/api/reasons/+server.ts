@@ -1,10 +1,10 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
 
-export async function GET() {
+export async function GET(event: RequestEvent) {
     try{
         const [rows] = await pool.query<RowDataPacket[]>(
             `
@@ -22,7 +22,7 @@ export async function GET() {
         }
         
         const uniqueReasons = [...new Set(reasons)];
-        Logger.info(`Motifs retrieved successfully. Total unique motifs: ${uniqueReasons.length}.`);
+        logWithUser(event, 'info', `Motifs retrieved successfully. Total unique motifs: ${uniqueReasons.length}.`);
         return new Response(
             JSON.stringify({
              reasons: uniqueReasons
@@ -33,7 +33,7 @@ export async function GET() {
             }
         );
     } catch (error) {
-        Logger.error(`Error retrieving motifs: ${error}`);
+        logWithUser(event, 'error', `Error retrieving motifs: ${error}`);
         const msg = error instanceof Error ? error.message : String(error);
         return new Response(JSON.stringify({ message: 'Erreur serveur. ' + msg }), {
             status: 500,
@@ -42,9 +42,9 @@ export async function GET() {
     }
 }
 
-export async function POST({ request }: RequestEvent) {
+export async function POST(event: RequestEvent) {
     try {
-        const { reason } = await request.json();
+        const { reason } = await event.request.json();
         
         if (!reason || typeof reason !== 'string') {
             return new Response(JSON.stringify({ message: 'Motif requis' }), {
@@ -83,13 +83,13 @@ export async function POST({ request }: RequestEvent) {
                 [newReasonsString]
             );
         }
-        Logger.info(`Motif "${reason}" added successfully. Total motifs now: ${currentReasons.length}.`);
+        logWithUser(event, 'info', `Motif "${reason}" added successfully. Total motifs now: ${currentReasons.length}.`);
         return new Response(JSON.stringify({ message: 'Motif ajouté avec succès' }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' }
         });
     } catch (error) {
-        Logger.error(`Error adding motif: ${error}`);
+        logWithUser(event, 'error', `Error adding motif: ${error}`);
         const msg = error instanceof Error ? error.message : String(error);
         return new Response(JSON.stringify({ message: 'Erreur serveur. ' + msg }), {
             status: 500,

@@ -2,14 +2,14 @@ import type { User } from '$lib/models/User.ts';
 import pool from '$lib/server/db';
 import Papa from 'papaparse';
 import bcrypt from 'bcryptjs';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
 export async function POST({ request }) {
 	try {
 		const { file } = await request.json();
 
 		if (!file) {
-			Logger.warn('No file provided in the request body.');
+			logWithUser(event as RequestEvent, 'warn', 'No file provided in the request body.');
 			return new Response(JSON.stringify({ message: 'Aucun fichier fourni.' }), {
 				status: 400
 			});
@@ -22,7 +22,7 @@ export async function POST({ request }) {
 			skipEmptyLines: true,
 			transformHeader: (header: string) => header.trim()
 		});
-		Logger.info(`CSV file parsed successfully with ${results.data.length} records.`);
+		logWithUser(event as RequestEvent, 'info', `CSV file parsed successfully with ${results.data.length} records.`);
 
 		if (results.errors.length > 0) {
 			return new Response(
@@ -77,7 +77,7 @@ export async function POST({ request }) {
 			}
 			insertedCount = insertedCount + 1;
 		}
-		Logger.info(`Inserted ${insertedCount} users into the database successfully.`);
+		logWithUser(event as RequestEvent, 'info', `Inserted ${insertedCount} users into the database successfully.`);
 		return new Response(
 			JSON.stringify({ message: `${insertedCount} utilisateurs insérés avec succès` }),
 			{
@@ -86,7 +86,7 @@ export async function POST({ request }) {
 		);
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : String(error);
-		Logger.error(`Error processing CSV import: ${errorMessage}`);
+		logWithUser(event as RequestEvent, 'error', `Error processing CSV import: ${errorMessage}`);
 		console.error('Erreur import utilisateurs:', error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur: ' + errorMessage }), {
 			status: 500

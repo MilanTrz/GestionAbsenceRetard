@@ -1,7 +1,9 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
-import {Logger} from '$lib/server/logger';
-export async function GET() {
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
+
+export async function GET(event: RequestEvent) {
 	try {
 		const [rowsPromotion] = await pool.query<RowDataPacket[]>(
 			`
@@ -22,7 +24,7 @@ export async function GET() {
 			annee_universitaire: String(row.annee_universitaire ?? ''),
 			numero_annee: String(row.numero_annee ?? '')
 		}));
-		Logger.info(`Promotions statistics retrieved successfully. Total promotions: ${promotions.length}.`);
+		logWithUser(event, 'info', `Promotions statistics retrieved successfully. Total promotions: ${promotions.length}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Récupération avec succès',
@@ -31,7 +33,7 @@ export async function GET() {
 			{ headers: { 'Content-Type': 'application/json' } }
 		);
 	} catch (error) {
-		Logger.error(`Error fetching promotions statistics: ${error}`);
+		logWithUser(event, 'error', `Error fetching promotions statistics: ${error}`);
 		const msg = error instanceof Error ? error.message : String(error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur. ' + msg }), {
 			status: 500,

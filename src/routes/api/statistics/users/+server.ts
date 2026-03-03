@@ -1,7 +1,9 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-import {Logger} from '$lib/server/logger';
-export async function GET() {
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
+
+export async function GET(event: RequestEvent) {
 	try {
 		const [rowsStudent] = await pool.query<RowDataPacket[]>(
 			"SELECT count(ID) AS NBETUDIANT FROM UTILISATEUR WHERE ROLES = 'ETUDIANT'"
@@ -15,7 +17,7 @@ export async function GET() {
 		const totalStudent = rowsStudent[0].NBETUDIANT ?? 0;
 		const totalTeacher = rowsTeacher[0].NBENSEIGNANT ?? 0;
 		const totalManager = rowsManager[0].NBRESPONSABLE ?? 0;
-		Logger.info(`User statistics retrieved successfully. Total students: ${totalStudent}, Total teachers: ${totalTeacher}, Total managers: ${totalManager}.`);
+		logWithUser(event, 'info', `User statistics retrieved successfully. Total students: ${totalStudent}, Total teachers: ${totalTeacher}, Total managers: ${totalManager}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur récupérer avec succès',
@@ -25,7 +27,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
-		Logger.error(`Error fetching user statistics: ${error}`);
+		logWithUser(event, 'error', `Error fetching user statistics: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

@@ -58,6 +58,7 @@
 		"csv-writer": "^1.6.0",
 		"env": "^0.0.2",
 		"pdfkit": "^0.17.2",
-		"winston": "^3.19.0"
+		"winston": "^3.19.0",
+		"winston-daily-rotate-file": "^5.0.0"
 	}
 }

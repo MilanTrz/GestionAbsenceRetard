@@ -2,9 +2,10 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { type ResultSetHeader, type RowDataPacket } from 'mysql2';
-import { Logger } from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async (event) => {
+	const { request } = event;
 	try {
 		// Get form data
 		const formData = await request.formData();
@@ -64,7 +65,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				[absenceId, fileUrl, currentDate, 0, null]
 			);
 		}
-		Logger.info('Absence declared successfully');
+		logWithUser(event, 'info', 'Absence declared successfully');
 		return json(
 			{
 				success: true,
@@ -82,7 +83,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			{ status: 201 }
 		);
 	} catch (error) {
-		Logger.error('Failed to declare absence', { error });
+		logWithUser(event, 'error', 'Failed to declare absence | ' + JSON.stringify({ error }));
 		const message = error instanceof Error ? error.message : String(error);
 		console.error('API Error in /student/api/declare:', message);
 		return json({ error: `Failed to declare absence. ${message}` }, { status: 500 });

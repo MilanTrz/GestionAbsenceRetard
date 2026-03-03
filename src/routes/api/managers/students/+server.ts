@@ -2,9 +2,9 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { studentList } from '$lib/models/studentList';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
-export async function POST({ request }: RequestEvent) {
+export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
 
@@ -73,12 +73,12 @@ export async function POST({ request }: RequestEvent) {
 			if (statusCompare !== 0) return statusCompare;
 			return b.attendance - a.attendance;
 		});
-		Logger.info(`Student list for promotion ${promotionName} retrieved successfully. Total students: ${studentList.length}.`);
+		logWithUser(event as RequestEvent, 'info', `Student list for promotion ${promotionName} retrieved successfully. Total students: ${studentList.length}.`);
 		return new Response(JSON.stringify({ studentList }), {
 			status: 200
 		});
 	} catch (error) {
-		Logger.error(`Error retrieving student list for promotion ${promotionName}: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error retrieving student list for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

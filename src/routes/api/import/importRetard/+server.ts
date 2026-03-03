@@ -1,6 +1,6 @@
 import pool from '$lib/server/db';
 import Papa from 'papaparse';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
 interface RetardData {
 	id_etudiant: string;
@@ -15,7 +15,7 @@ export async function POST({ request }) {
 		const { file } = await request.json();
 
 		if (!file) {
-			Logger.warn('No file provided in the request body.');
+			logWithUser(event as RequestEvent, 'warn', 'No file provided in the request body.');
 			return new Response(JSON.stringify({ message: 'Aucun fichier fourni.' }), {
 				status: 400
 			});
@@ -30,7 +30,7 @@ export async function POST({ request }) {
 		});
 
 		if (results.errors.length > 0) {
-			Logger.error(`CSV parsing errors: ${JSON.stringify(results.errors)}`);
+			logWithUser(event as RequestEvent, 'error', `CSV parsing errors: ${JSON.stringify(results.errors)}`);
 			return new Response(
 				JSON.stringify({
 					message: 'Erreur de parsing CSV.',
@@ -58,7 +58,7 @@ export async function POST({ request }) {
 			);
 			insertedCount++;
 		}
-		Logger.info(`Inserted ${insertedCount} retards into the database successfully.`);
+		logWithUser(event as RequestEvent, 'info', `Inserted ${insertedCount} retards into the database successfully.`);
 		return new Response(
 			JSON.stringify({ message: `${insertedCount} retards insérés avec succès` }),
 			{
@@ -66,7 +66,7 @@ export async function POST({ request }) {
 			}
 		);
 	} catch (error) {
-		Logger.error(`Error processing CSV import: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error processing CSV import: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

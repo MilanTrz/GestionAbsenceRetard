@@ -1,7 +1,7 @@
 import pool from '$lib/server/db.js';
 import type { RowDataPacket } from 'mysql2';
 import { createObjectCsvStringifier } from 'csv-writer';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
 export async function POST({ request }) {
 	const { startDate, endDate } = await request.json();
@@ -49,7 +49,7 @@ export async function POST({ request }) {
 			]
 		});
 		const csvContent = csvWriter.getHeaderString() + csvWriter.stringifyRecords([result]);
-		Logger.info(`CSV export generated successfully for global stats between ${startDate} and ${endDate}`);
+		logWithUser(event as RequestEvent, 'info', `CSV export generated successfully for global stats between ${startDate} and ${endDate}`);
 		return new Response(csvContent, {
 			status: 200,
 			headers: {
@@ -58,7 +58,7 @@ export async function POST({ request }) {
 			}
 		});
 	} catch (error) {
-		Logger.error(`Error generating CSV export for global stats between ${startDate} and ${endDate}: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error generating CSV export for global stats between ${startDate} and ${endDate}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur: ' + error }), {
 			status: 500
 		});

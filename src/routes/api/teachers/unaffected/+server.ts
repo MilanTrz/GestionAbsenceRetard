@@ -1,7 +1,9 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-import {Logger} from '$lib/server/logger';
-export async function GET() {
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
+
+export async function GET(event: RequestEvent) {
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
 			`SELECT u.ID, u.PRENOM, u.NOM 
@@ -17,7 +19,7 @@ export async function GET() {
 			lastName: row.NOM,
 			label: `${row.PRENOM} ${row.NOM} (${row.ID})`
 		}));
-		Logger.info(`Unaffected users retrieved successfully. Total users: ${users.length}.`);
+		logWithUser(event, 'info', `Unaffected users retrieved successfully. Total users: ${users.length}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateurs non affectés récupérés avec succès',
@@ -25,7 +27,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
-		Logger.error(`Error retrieving unaffected users: ${error}`);
+		logWithUser(event, 'error', `Error retrieving unaffected users: ${error}`);
 		console.error('Erreur récupération utilisateurs non affectés:', error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500

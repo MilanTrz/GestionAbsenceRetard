@@ -1,8 +1,8 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
-import {Logger} from '$lib/server/logger';
-export async function POST({ request }: RequestEvent) {
+import { logWithUser } from '$lib/server/logger';
+export async function POST({ request, ...event }: RequestEvent) {
 	const { yearsChoose } = await request.json();
 	
 	const startYear = yearsChoose.split('-')[0];
@@ -78,7 +78,7 @@ export async function POST({ request }: RequestEvent) {
 			`,
 			[startYear, startYear, endYear, startYear]
 		);
-		Logger.info(`Statistics for promotion ${yearsChoose} retrieved successfully.`);
+		logWithUser(event as RequestEvent, 'info', `Statistics for promotion ${yearsChoose} retrieved successfully.`);
 		return new Response(
 			JSON.stringify({
 				tauxAbandon: rowsAbandonment[0]?.taux_abandon || 0,
@@ -91,7 +91,7 @@ export async function POST({ request }: RequestEvent) {
 			}
 		);
 	} catch (error) {
-		Logger.error(`Error fetching statistics for promotion ${yearsChoose}: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error fetching statistics for promotion ${yearsChoose}: ${error}`);
 		const msg = error instanceof Error ? error.message : String(error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur. ' + msg }), {
 			status: 500,

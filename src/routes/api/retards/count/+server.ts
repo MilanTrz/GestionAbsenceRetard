@@ -1,8 +1,10 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
 
-export async function GET({ url }: { url: URL }) {
+export async function GET(event: RequestEvent) {
+	const { url } = event;
 	try {
 		const yearParam = url.searchParams.get('year');
 		let query = 'SELECT count(ID) AS NBRETARD FROM RETARD';
@@ -19,7 +21,7 @@ export async function GET({ url }: { url: URL }) {
 		const [rowsRetard] = await pool.query<RowDataPacket[]>(query, params);
 
 		const totalRetard = rowsRetard[0].NBRETARD ?? 0;
-		Logger.info(`Nombre de retard récupéré avec succès. Total: ${totalRetard}.`);
+		logWithUser(event, 'info', `Nombre de retard récupéré avec succès. Total: ${totalRetard}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Nombre de retard recupérer avec succès',
@@ -27,7 +29,7 @@ export async function GET({ url }: { url: URL }) {
 			})
 		);
 	} catch (error) {
-		Logger.error(`Error fetching retard count: ${error}`);
+		logWithUser(event, 'error', `Error fetching retard count: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

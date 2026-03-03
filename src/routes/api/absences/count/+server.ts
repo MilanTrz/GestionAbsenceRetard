@@ -1,8 +1,10 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-import {Logger} from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
+import { logWithUser } from '$lib/server/logger';
 
-export async function GET({ url }: { url: URL }) {
+export async function GET(event: RequestEvent) {
+	const { url } = event;
     try {
         const yearParam = url.searchParams.get('year');
         let query = 'SELECT count(ID) AS NBABSENCES FROM ABSENCE';
@@ -20,7 +22,7 @@ export async function GET({ url }: { url: URL }) {
 
         const totalAbsence = rowsAbsence[0].NBABSENCES ?? 0;
 
-        Logger.info(`Absence count retrieved successfully${yearParam ? ` for year ${yearParam}` : ''}: ${totalAbsence} absences.`);
+        logWithUser(event, 'info', `Absence count retrieved successfully${yearParam ? ` for year ${yearParam}` : ''}: ${totalAbsence} absences.`);
         return new Response(
             JSON.stringify({
                 message: 'Nombre d\'absences récupéré avec succès',
@@ -28,7 +30,7 @@ export async function GET({ url }: { url: URL }) {
             })
         );
     } catch (error) {
-        Logger.error(`Error retrieving absence count: ${error}`);
+        logWithUser(event, 'error', `Error retrieving absence count: ${error}`);
         return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
             status: 500
         });

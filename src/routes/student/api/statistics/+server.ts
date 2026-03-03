@@ -3,9 +3,10 @@ import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
 import { getCurrentAcademicYear, calculateAttendancePercent } from '$lib/server/attendance-helpers';
-import { Logger } from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event;
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -21,7 +22,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
 
 		if (!student?.ID) {
-			Logger.warn('Student record not found when fetching statistics', { studentId: validation.value });
+			logWithUser(event, 'warn', 'Student record not found when fetching statistics | ' + JSON.stringify({ studentId: validation.value }));
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -80,14 +81,14 @@ export const GET: RequestHandler = async ({ url }) => {
 					courseCode: row.courseCode as string | undefined
 				});
 				acc.set(absenceId, current);
-				Logger.info('Mapped course to absence', { absenceId, courseName: row.courseName, courseCode: row.courseCode });
+				logWithUser(event, 'info', 'Mapped course to absence | ' + JSON.stringify({ absenceId, courseName: row.courseName, courseCode: row.courseCode }));
 				return acc;
 			}, new Map<number, Array<{ courseName?: string; courseCode?: string }>>());
 		}
 
 		const recentAbsences = absenceRecords.map((r) => {
 			const courses = courseByAbsence.get(r.id as number) || [];
-			Logger.info('Mapping recent absence record', { record: r, courses });
+			logWithUser(event, 'info', 'Mapping recent absence record | ' + JSON.stringify({ record: r, courses }));
 			return {
 				id: r.id,
 				type: r.type,
@@ -123,7 +124,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			const totalSessions = (r.totalSessions as number) || 1;
 			const missedSessions = (r.missedSessions as number) || 0;
 			const percent = calculateAttendancePercent(totalSessions, missedSessions);
-			Logger.info('Mapped subject statistics', { courseName: r.courseName, totalSessions, missedSessions, percent });
+			logWithUser(event, 'info', 'Mapped subject statistics | ' + JSON.stringify({ courseName: r.courseName, totalSessions, missedSessions, percent }));
 			return {
 				courseName: r.courseName,
 				percent,
@@ -154,20 +155,20 @@ export const GET: RequestHandler = async ({ url }) => {
 			const totalSessions = (r.totalSessions as number) || 1;
 			const missedSessions = (r.missedSessions as number) || 0;
 			const attendancePercent = calculateAttendancePercent(totalSessions, missedSessions);
-			Logger.info('Mapped monthly evolution record', { month: r.month, totalSessions, missedSessions, attendancePercent });
+			logWithUser(event, 'info', 'Mapped monthly evolution record | ' + JSON.stringify({ month: r.month, totalSessions, missedSessions, attendancePercent }));
 			return {
 				month: r.month,
 				attendancePercent
 			};
 		});
-		Logger.info('Fetched statistics data', { recentAbsencesCount: recentAbsences.length, subjectStatsCount: subjectStats.length, monthlyEvolutionCount: monthlyEvolution.length });
+		logWithUser(event, 'info', 'Fetched statistics data | ' + JSON.stringify({ recentAbsencesCount: recentAbsences.length, subjectStatsCount: subjectStats.length, monthlyEvolutionCount: monthlyEvolution.length }));
 		return json({
 			recentAbsences,
 			subjectStats,
 			monthlyEvolution
 		});
 	} catch (error) {
-		Logger.error('Failed to fetch statistics', { error });
+		logWithUser(event, 'error', 'Failed to fetch statistics | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to fetch statistics');
 	}
 };

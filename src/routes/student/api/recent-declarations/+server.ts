@@ -2,14 +2,15 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
-import { Logger } from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event;
 	try {
 		const studentIdParam = url.searchParams.get('studentId');
 
 		if (!studentIdParam) {
-			Logger.warn('Missing studentId parameter in recent declarations request');
+			logWithUser(event, 'warn', 'Missing studentId parameter in recent declarations request');
 			return json({ error: 'studentId is required' }, { status: 400 });
 		}
 
@@ -19,7 +20,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		);
 
 		if (studentRows.length === 0) {
-			Logger.warn('Student record not found for recent declarations request', { studentIdParam });
+			logWithUser(event, 'warn', 'Student record not found for recent declarations request | ' + JSON.stringify({ studentIdParam }));
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -46,13 +47,13 @@ export const GET: RequestHandler = async ({ url }) => {
 			LIMIT 10`,
 			[studentId]
 		);
-		Logger.info('Fetched recent declarations', { studentId, count: declarations.length });
+		logWithUser(event, 'info', 'Fetched recent declarations | ' + JSON.stringify({ studentId, count: declarations.length }));
 		return json({
 			success: true,
 			data: declarations
 		});
 	} catch (error) {
-		Logger.error('Failed to fetch recent declarations', { error });
+		logWithUser(event, 'error', 'Failed to fetch recent declarations | ' + JSON.stringify({ error }));
 		const message = error instanceof Error ? error.message : String(error);
 		console.error('API Error in /student/api/recent-declarations:', message);
 		return json({ error: `Failed to fetch recent declarations. ${message}` }, { status: 500 });

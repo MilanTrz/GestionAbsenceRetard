@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
-import {Logger} from '$lib/server/logger';
+import { logWithUser } from '$lib/server/logger';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -42,13 +42,13 @@ export const GET: RequestHandler = async ({ url }) => {
 				type: r.TYPE
 			};
 		});
-		Logger.info(`Notifications for student ID ${validation.value} retrieved successfully. Total notifications: ${notifications.length}.`);
+		logWithUser(event as RequestEvent, 'info', `Notifications for student ID ${validation.value} retrieved successfully. Total notifications: ${notifications.length}.`);
 		return json({
 			notifications,
 			total: notifications.length
 		});
 	} catch (error) {
-		Logger.error(`Error fetching notifications: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error fetching notifications: ${error}`);
 		return createErrorResponse(error, 'Failed to fetch notifications');
 	}
 };

@@ -2,8 +2,8 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { absenceHistory } from '$lib/models/absenceHistory';
-import {Logger} from '$lib/server/logger';
-export async function POST({ request }: RequestEvent) {
+import { logWithUser } from '$lib/server/logger';
+export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
@@ -42,12 +42,12 @@ export async function POST({ request }: RequestEvent) {
 			nbAbsence: r.NOMBRE_ABSENTS,
 			totalStudent: r.NOMBRE_ETUDIANTS
 		}));
-		Logger.info(`Absence history data retrieved successfully for promotion ${promotionName} with ${absenceHistory.length} records.`);
+		logWithUser(event as RequestEvent, 'info', `Absence history data retrieved successfully for promotion ${promotionName} with ${absenceHistory.length} records.`);
 		return new Response(JSON.stringify({ absenceHistory }), {
 			status: 200
 		});
 	} catch (error) {
-		Logger.error(`Error retrieving absence history for promotion ${promotionName}: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error retrieving absence history for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

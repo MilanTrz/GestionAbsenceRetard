@@ -1,8 +1,8 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
-import {Logger} from '$lib/server/logger';
-export async function POST({ request }: RequestEvent) {
+import { logWithUser } from '$lib/server/logger';
+export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
 		const [rowsTotalStudent] = await pool.query<RowDataPacket[]>(
@@ -78,7 +78,7 @@ export async function POST({ request }: RequestEvent) {
 		const attendanceRate = expectedSessions
 			? Number((((expectedSessions - totalAbsences) * 100) / expectedSessions).toFixed(2))
 			: 0;
-			Logger.info(`Overview data retrieved successfully for promotion ${promotionName}. Total students: ${totalStudents}, Total alertes: ${totalAlertes}, Total convocations: ${totalConvocations}, Attendance rate: ${attendanceRate}%.`);
+			logWithUser(event as RequestEvent, 'info', `Overview data retrieved successfully for promotion ${promotionName}. Total students: ${totalStudents}, Total alertes: ${totalAlertes}, Total convocations: ${totalConvocations}, Attendance rate: ${attendanceRate}%.`);
 		return new Response(
 			JSON.stringify({
 				totalStudents,
@@ -89,7 +89,7 @@ export async function POST({ request }: RequestEvent) {
 			{ status: 200 }
 		);
 	} catch (error) {
-		Logger.error(`Error retrieving overview data for promotion ${promotionName}: ${error}`);
+		logWithUser(event as RequestEvent, 'error', `Error retrieving overview data for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});
