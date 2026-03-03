@@ -11,7 +11,8 @@ export async function GET(event: RequestEvent) {
         const [rows] = await pool.query<RowDataPacket[]>(`
             SELECT a.ID,a.ID_ETUDIANT,a.JUSTIFIEE,a.MOTIF,a.SAISIE_PAR,a.DEBUT_ABSENCE,a.FIN_ABSENCE,u.PRENOM,u.NOM
             FROM ABSENCE a
-            INNER JOIN UTILISATEUR u ON a.ID_UTILISATEUR = u.ID
+            INNER JOIN ETUDIANT e ON a.ID_ETUDIANT = e.ID
+            INNER JOIN UTILISATEUR u ON e.ID_UTILISATEUR = u.ID
         `);
 
         const workbook = new ExcelJS.Workbook();
