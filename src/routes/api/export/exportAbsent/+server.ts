@@ -30,7 +30,16 @@ export async function GET(event: RequestEvent) {
     try {
         const mode = event.url.searchParams.get('mode') ?? 'download';
         const [rows] = await pool.query<RowDataPacket[]>(`
-            SELECT a.ID,a.ID_ETUDIANT,a.JUSTIFIEE,a.MOTIF,a.SAISIE_PAR,a.DEBUT_ABSENCE,a.FIN_ABSENCE,u.PRENOM,u.NOM
+            SELECT
+                a.ID,
+                a.ID_ETUDIANT,
+                CAST(a.JUSTIFIEE AS UNSIGNED) AS JUSTIFIEE,
+                a.MOTIF,
+                a.SAISIE_PAR,
+                a.DEBUT_ABSENCE,
+                a.FIN_ABSENCE,
+                u.PRENOM,
+                u.NOM
             FROM ABSENCE a
             INNER JOIN ETUDIANT e ON a.ID_ETUDIANT = e.ID
             INNER JOIN UTILISATEUR u ON e.ID_UTILISATEUR = u.ID
