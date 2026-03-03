@@ -3,6 +3,8 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
+import { Logger } from '$lib/server/logger';
+
 
 export const POST: RequestHandler = async ({ request }) => {
 	try {
@@ -11,6 +13,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const prefix = formData.get('prefix') as string | null;
 
 		if (!file || file.size === 0) {
+			Logger.warn('No file provided in upload request');
 			return json({ error: 'No file provided' }, { status: 400 });
 		}
 
@@ -35,13 +38,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		// Return the URL path
 		const fileUrl = `/uploads/${filename}`;
-
+		Logger.info('File uploaded successfully', { filename, fileUrl });
 		return json({
 			success: true,
 			fileUrl,
 			filename
 		});
 	} catch (error) {
+		Logger.error('Error uploading file', { error });
 		const message = error instanceof Error ? error.message : String(error);
 		console.error('API Error in /student/api/upload:', message);
 		return json({ error: `Failed to upload file. ${message}` }, { status: 500 });

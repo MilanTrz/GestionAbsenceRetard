@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
+import { Logger } from '$lib/server/logger';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -19,6 +20,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
 
 		if (!student?.ID) {
+			Logger.warn('Student record not found when fetching notifications', { studentId: validation.value });
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -46,6 +48,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		// Format response
 		const notifications = (rows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
+			Logger.info('Fetched notification', { notificationId: r.ID, studentId: r.ID_ETUDIANT, type: r.TYPE });
 			return {
 				id: r.ID,
 				studentId: r.ID_ETUDIANT,
@@ -57,12 +60,13 @@ export const GET: RequestHandler = async ({ url }) => {
 				type: r.TYPE
 			};
 		});
-
+		Logger.info('Total notifications fetched', { count: notifications.length, studentId: actualStudentId });
 		return json({
 			notifications,
 			total: notifications.length
 		});
 	} catch (error) {
+		Logger.error('Failed to fetch notifications', { error });
 		return createErrorResponse(error, 'Failed to fetch notifications');
 	}
 };

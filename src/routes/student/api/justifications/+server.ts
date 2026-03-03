@@ -7,6 +7,7 @@ import {
 	createErrorResponse
 } from '$lib/server/api-helpers';
 import { json } from '@sveltejs/kit';
+import { Logger } from '$lib/server/logger';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -101,7 +102,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			let statusStr = 'En attente';
 			if (statusValue === 1) statusStr = 'Approuvée';
 			else if (statusValue === 2) statusStr = 'Rejetée';
-
+			Logger.info('Mapping justification record', { record: r, statusValue, statusStr });
 			return {
 				id: String(r.id),
 				absenceId: String(r.absenceId),
@@ -116,9 +117,10 @@ export const GET: RequestHandler = async ({ url }) => {
 				validationDate: r.validationDate ?? null
 			};
 		});
-
+		Logger.info('Fetched justifications', { justifications, count, page, limit });
 		return createPaginatedResponse(justifications, count, page, limit);
 	} catch (error) {
+		Logger.error('Failed to fetch justifications', { error });
 		return createErrorResponse(error, 'Failed to fetch justifications');
 	}
 };
@@ -131,10 +133,12 @@ export const POST: RequestHandler = async ({ request }) => {
 		const fileUrl = formData.get('fileUrl') as string | null;
 
 		if (!studentIdParam || !absenceId) {
+			Logger.warn('Missing required fields in justification submission', { studentIdParam, absenceId });
 			return json({ error: 'studentId and absenceId are required' }, { status: 400 });
 		}
 
 		if (!fileUrl) {
+			Logger.warn('Missing fileUrl in justification submission', { studentIdParam, absenceId });
 			return json({ error: 'fileUrl is required' }, { status: 400 });
 		}
 
@@ -148,6 +152,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
 
 		if (!student?.ID) {
+			Logger.warn('Student record not found for justification submission', { studentIdParam });
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -160,6 +165,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 		const absence = (absenceRows as unknown[])[0] as Record<string, unknown> | undefined;
 		if (!absence?.id) {
+			Logger.warn('Absence record not found for justification submission', { absenceId, actualStudentId });
 			return json({ error: 'Absence not found for this student' }, { status: 404 });
 		}
 
@@ -169,6 +175,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			[absenceId]
 		);
 		if ((existingRows as unknown[]).length > 0) {
+			Logger.warn('Justification already exists for this absence', { absenceId });
 			return json({ error: 'Justification already exists for this absence' }, { status: 409 });
 		}
 
@@ -179,7 +186,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			 VALUES (?, ?, ?, ?)`,
 			[absenceId, fileUrl, currentDate, 0]
 		);
-
+		Logger.info('Justification submitted successfully', { absenceId, studentId: actualStudentId });
 		return json(
 			{
 				success: true,
@@ -195,6 +202,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			{ status: 201 }
 		);
 	} catch (error) {
+		Logger.error('Failed to submit justification', { error });
 		return createErrorResponse(error, 'Failed to submit justification');
 	}
 };
