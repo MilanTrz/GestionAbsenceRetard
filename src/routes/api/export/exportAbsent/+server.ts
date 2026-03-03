@@ -5,6 +5,27 @@ import ExcelJS from 'exceljs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+function normalizeBooleanToNumber(value: unknown): 0 | 1 {
+    if (Buffer.isBuffer(value)) {
+        return value[0] === 1 ? 1 : 0;
+    }
+
+    if (typeof value === 'number') {
+        return value === 1 ? 1 : 0;
+    }
+
+    if (typeof value === 'boolean') {
+        return value ? 1 : 0;
+    }
+
+    if (Array.isArray(value) && value.length > 0) {
+        const first = value[0];
+        return first === 1 ? 1 : 0;
+    }
+
+    return 0;
+}
+
 export async function GET(event: RequestEvent) {
     try {
         const mode = event.url.searchParams.get('mode') ?? 'download';
@@ -36,8 +57,12 @@ export async function GET(event: RequestEvent) {
         worksheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4472C4' } };
 
       
-        rows.forEach(row => {
-            worksheet.addRow(row);
+        rows.forEach((row) => {
+            const formattedRow = {
+                ...row,
+                JUSTIFIEE: normalizeBooleanToNumber(row.JUSTIFIEE)
+            };
+            worksheet.addRow(formattedRow);
         });
 
        
