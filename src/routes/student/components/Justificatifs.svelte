@@ -60,7 +60,7 @@
 				page: String(currentPage),
 				limit: String(pageSize)
 			});
-			const response = await fetch(`/student/api/justifications?${params.toString()}`);
+			const response = await fetch(`/api/students/justifications?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch justifications');
 			const data = await response.json();
 			justifications = data.data;
@@ -82,7 +82,7 @@
 				page: '1',
 				limit: '100'
 			});
-			const response = await fetch(`/student/api/absences?${params.toString()}`);
+			const response = await fetch(`/api/students/absences?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch absences');
 			const data = await response.json();
 			absenceOptions = (data.data || []).filter((absence: LackRecord) => !absence.hasJustification);

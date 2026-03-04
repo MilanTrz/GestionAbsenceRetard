@@ -2,11 +2,13 @@ import pool from '$lib/server/db';
 import bcrypt from 'bcryptjs';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from './$types';
+import { env } from '$env/dynamic/private';
 import jwt from 'jsonwebtoken';
+
 
 export async function POST({ request, cookies }: RequestEvent) {
 	const { idUser, passwordUser, isChecked } = await request.json();
-	const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
+	const SECRET = env.JWT_SECRET || 'mon_super_secret_pour_jwt';
 	try {
 		let rows: RowDataPacket[];
 		let userId: string = '';
@@ -87,7 +89,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 		const token = jwt.sign({ id: userId, userRole: userRole }, SECRET, { expiresIn: '7d' });
 		const cookieOptions: Parameters<typeof cookies.set>[2] = {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === 'production',
+			secure: env.NODE_ENV === 'production',
 			sameSite: 'lax',
 			path: '/'
 		};

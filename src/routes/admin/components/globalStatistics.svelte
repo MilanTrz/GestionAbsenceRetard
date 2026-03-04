@@ -78,8 +78,8 @@
 	});
 </script>
 
-<section class="rounded-lg bg-white p-5 shadow-sm">
-	<div class="mb-4 flex items-start justify-between">
+<section class="rounded-lg bg-white p-4 shadow-sm sm:p-5">
+	<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 		<h4 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
 			<svg
 				class="h-5 w-5 text-gray-500"
@@ -108,7 +108,7 @@
 		</select>
 	</div>
 
-	<div class="mb-4 grid grid-cols-3 gap-4">
+	<div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
 		<div class="rounded-lg bg-gray-50 p-4">
 			<div class="text-2xl font-semibold text-gray-800">{totalRetard}</div>
 			<div class="text-sm text-gray-500">Retards</div>
@@ -138,11 +138,11 @@
 	</div>
 
 	{#if totalPages > 1}
-		<div class="mt-6 flex items-center justify-center gap-4">
+		<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
 			<button
 				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
 				disabled={currentPage === 1}
-				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 transition-opacity hover:bg-gray-300 disabled:opacity-50"
 			>
 				← Précédent
 			</button>
@@ -152,7 +152,7 @@
 			<button
 				on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
 				disabled={currentPage === totalPages}
-				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+				class="rounded-lg bg-gray-200 px-5 py-2 text-base font-medium text-gray-700 transition-opacity hover:bg-gray-300 disabled:opacity-50"
 			>
 				Suivant →
 			</button>
