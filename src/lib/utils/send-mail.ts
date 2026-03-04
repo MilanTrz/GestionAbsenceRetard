@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 import type { SendMailOptions } from "$lib/types/mail";
 import { env } from '$env/dynamic/private';
 
-export const MAIL_FROM_EMAIL = "nepasrepondre@tiakin.fr";
+export const MAIL_FROM_EMAIL = "noreply@tiakin.fr";
 export const MAIL_FROM_NAME = "nexus";
 
 function escapeHtml(value: string) {
