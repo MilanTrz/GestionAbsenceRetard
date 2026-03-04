@@ -5,10 +5,11 @@ import type { Teacher } from '$lib/models/Teacher';
 export async function GET() {
 	try {
 		const [rowsTeacher] = await pool.query<RowDataPacket[]>(
-			`SELECT DISTINCT u.ID, u.PRENOM, u.NOM, e.DOMAINE, u.ROLES
+			`SELECT u.ID, u.PRENOM, u.NOM, e.DOMAINE, u.ROLES
 			FROM UTILISATEUR u 
 			LEFT JOIN ENSEIGNANT e ON e.ID_UTILISATEUR = u.ID 
-			WHERE u.ROLES IN ('ENSEIGNANT', 'RESPONSABLE')`
+			WHERE u.ROLES LIKE '%ENSEIGNANT%' OR u.ROLES LIKE '%RESPONSABLE%'
+			GROUP BY u.ID`
 		);
 		if (rowsTeacher.length == 0) {
 			return new Response(JSON.stringify({ message: 'Table Vide' }), {
