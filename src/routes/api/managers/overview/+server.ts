@@ -1,6 +1,12 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
+/**
+ * Fetches global statistics for a specific promotion, including the total number of students, total number of alerts, total number of convocations, and attendance rate.
+ * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
+ * @return {Response} A response containing the global statistics for the specified promotion, or an error message if the operation fails.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {

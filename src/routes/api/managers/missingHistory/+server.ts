@@ -2,6 +2,12 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { absenceHistory } from '$lib/models/absenceHistory';
+/**
+ * Fetches the absence history for a specific promotion, including the date of the session, course name, number of absences, total number of students, and percentage of absences.
+ * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
+ * @return {Response} A response containing the absence history for the specified promotion, or an error message if the operation fails.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {

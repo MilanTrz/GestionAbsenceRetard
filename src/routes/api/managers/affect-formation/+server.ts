@@ -1,4 +1,10 @@
 import pool from '$lib/server/db.js';
+/**
+ * Affect a formation to a manager for a specific year level and class name.
+ * @param {Request} request - The incoming request containing the manager's ID, class name, year level, and formation ID in the JSON body.
+ * @returns {Response} A response indicating the success or failure of the operation.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
 
 export async function POST({ request }) {
 	const { managerId, className, yearLevel, formationId } = await request.json();

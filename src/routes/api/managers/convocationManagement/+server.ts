@@ -2,6 +2,12 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { convocationManagement } from '$lib/models/convocationManagement';
+/**
+ * Fetches convocation management data for students in a specific promotion, including their name, notification type, date, motif, status, and compte rendu.
+ * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
+ * @return {Response} A response containing the list of convocation management data for students in the specified promotion, or an error message if the operation fails.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
 export async function POST({ request }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
