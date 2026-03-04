@@ -1,0 +1,34 @@
+import nodemailer from "nodemailer";
+import type { SendMailOptions } from "$lib/types/mail";
+import { env } from '$env/dynamic/private';
+
+export const MAIL_FROM_EMAIL = "nepasrepondre@tiakin.fr";
+export const MAIL_FROM_NAME = "nexus";
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll('&', "&amp;")
+    .replaceAll('<', "&lt;")
+    .replaceAll('>', "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+export async function sendMail(options: SendMailOptions): Promise<void> {
+  const transporter = nodemailer.createTransport({
+    host: env.MAIL_HOST,
+    port: Number(env.MAIL_PORT),
+    secure: false
+});
+
+  await transporter.sendMail({
+    from: {
+      name: MAIL_FROM_NAME,
+      address: MAIL_FROM_EMAIL
+    },
+    to: options.toEmail,
+    subject: options.subject,
+    text: options.title,
+    html: `<p>${escapeHtml(options.title)}</p>`
+  });
+}
