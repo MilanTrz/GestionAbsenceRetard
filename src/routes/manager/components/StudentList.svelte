@@ -6,7 +6,7 @@
 
 	let selectedPromotion: string = '';
 	let studentsList: studentList[] = [];
-	let searchTerm = '';
+	let searchTerm: string = '';
 	let currentPage: number = 1;
 	let studentsPerPage: number = 10;
 
