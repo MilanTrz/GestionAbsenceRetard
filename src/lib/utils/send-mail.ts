@@ -15,10 +15,17 @@ function escapeHtml(value: string) {
 }
 
 export async function sendMail(options: SendMailOptions): Promise<void> {
+  if (!env.MAIL_HOST || !env.MAIL_PORT) {
+    throw new Error("Missing MAIL_HOST or MAIL_PORT configuration");
+  }
+
   const transporter = nodemailer.createTransport({
     host: env.MAIL_HOST,
     port: Number(env.MAIL_PORT),
-    secure: false
+    secure: false,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000
 });
 
   try {
