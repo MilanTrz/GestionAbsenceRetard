@@ -21,14 +21,18 @@ export async function sendMail(options: SendMailOptions): Promise<void> {
     secure: false
 });
 
-  await transporter.sendMail({
-    from: {
-      name: MAIL_FROM_NAME,
-      address: MAIL_FROM_EMAIL
-    },
-    to: options.toEmail,
-    subject: options.subject,
-    text: options.text,
-    html: `<p>${escapeHtml(options.text)}</p>`
-  });
+  try {
+    await transporter.sendMail({
+      from: {
+        name: MAIL_FROM_NAME,
+        address: MAIL_FROM_EMAIL
+      },
+      to: options.toEmail,
+      subject: options.subject,
+      text: options.text,
+      html: `<p>${escapeHtml(options.text)}</p>`
+    });
+  } catch (error) {
+    throw new Error("Email send failed", { cause: error });
+  }
 }
