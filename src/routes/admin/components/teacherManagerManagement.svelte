@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
 	import DropDown from '$lib/components/dropDown.svelte';
-	import logoTeacherManager from '$lib/assets/adminInterface/logoAdminTeacherAndManager.png';
+	import logoTeacherManager from '$lib/assets/adminInterface/logoAdminTeacherAndManager.png'; 
 	let teachers: Teacher[];
 	let isModalAffectManager: boolean = false;
 	let isModalAffectTeacher: boolean = false;
