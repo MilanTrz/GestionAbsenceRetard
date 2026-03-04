@@ -1,5 +1,5 @@
 export type SendMailOptions = {
   toEmail: string;
-  title: string;
+  text: string;
   subject: string;
 };
