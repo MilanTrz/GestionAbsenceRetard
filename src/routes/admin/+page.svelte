@@ -5,22 +5,22 @@
 	import UserManagement from './components/userManagement.svelte';
 	import SettingsSystem from './components/settingsSystem.svelte';
 	import GlobalStatistics from './components/globalStatistics.svelte';
-	import ImportExportData from '$lib/components/importExportData.svelte';
+	import ImportExportData from './components/importExportData.svelte';
 </script>
 
 <section class="overflow-x-hidden">
-	<div class="min-h-screen bg-gray-50 p-6">
-		<div class="flex flex-col gap-6 lg:flex-row lg:flex-nowrap overflow-hidden">
-			<div class="w-full lg:w-[30%] min-w-0">
+	<div class="min-h-screen bg-gray-50 p-4 sm:p-6">
+		<div class="flex flex-col gap-6 md:grid md:grid-cols-2 lg:flex lg:flex-row lg:flex-nowrap overflow-hidden">
+			<div class="w-full md:col-span-2 lg:w-[30%] lg:col-auto min-w-0">
 				<MultiYearTracking />
 			</div>
-			<div class="w-full lg:w-[20%] min-w-0">
+			<div class="w-full md:col-span-1 lg:w-[20%] lg:col-auto min-w-0">
 				<SettingsSystem />
 			</div>
-			<div class="w-full lg:w-[25%] min-w-0">
+			<div class="w-full md:col-span-1 lg:w-[25%] lg:col-auto min-w-0">
 				<UserManagement />
 			</div>
-			<div class="w-full lg:w-[25%] min-w-0">
+			<div class="w-full md:col-span-1 lg:w-[25%] lg:col-auto min-w-0">
 				<StudentAffectation />
 			</div>
 		</div>

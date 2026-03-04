@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import type { Formation } from '$lib/models/Formation';
 
+
 	let totalUser = 0;
 	let totalTeacher = 0;
 	let totalManager = 0;
@@ -103,6 +104,7 @@
 			headers: { 'Content-Type': 'application/json' }
 		});
 		if (response.ok) {
+			
 			await getAllUser();
 			await getStatsUserCount();
 		}
