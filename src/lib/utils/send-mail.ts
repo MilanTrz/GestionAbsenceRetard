@@ -28,7 +28,7 @@ export async function sendMail(options: SendMailOptions): Promise<void> {
     },
     to: options.toEmail,
     subject: options.subject,
-    text: options.title,
-    html: `<p>${escapeHtml(options.title)}</p>`
+    text: options.text,
+    html: `<p>${escapeHtml(options.text)}</p>`
   });
 }
