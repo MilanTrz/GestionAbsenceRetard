@@ -25,7 +25,10 @@ export async function sendMail(options: SendMailOptions): Promise<void> {
     secure: false,
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
-    socketTimeout: 20_000
+    socketTimeout: 20_000,
+    tls: {
+      rejectUnauthorized: false
+    }
 });
 
   try {
