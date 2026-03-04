@@ -81,7 +81,7 @@ export async function POST({ request }: RequestEvent) {
 			'INSERT INTO UTILISATEUR (ID,PRENOM, NOM, MOT_DE_PASSE,TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES) VALUES (?, ?, ?, ?, ?,?,?)',
 			[user.id, user.name, user.lastName, hashedPassword, user.phone, user.univEmail, user.role]
 		);
-		await sendMail({ toEmail: user.univEmail, title: 'Votre compte a été créé avec succès.', subject: 'Création de compte' });
+		await sendMail({ toEmail: user.univEmail, text: 'Votre compte a été créé avec succès.', subject: 'Création de compte' });
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur créé avec succès. Redirection...'
@@ -101,7 +101,7 @@ export async function DELETE({ url }: RequestEvent) {
 			'SELECT EMAIL_UNIVERSITAIRE FROM UTILISATEUR WHERE ID = ?',
 			[userId]);
 		const userEmail = rows[0].EMAIL_UNIVERSITAIRE;
-		await sendMail({ toEmail: userEmail, title: 'Votre compte a été supprimé.', subject: 'Suppression de compte' });
+		await sendMail({ toEmail: userEmail, text: 'Votre compte a été supprimé.', subject: 'Suppression de compte' });
 		await pool.query('DELETE FROM UTILISATEUR WHERE ID = ?', [userId]);
 		return new Response(
 			JSON.stringify({
@@ -129,7 +129,7 @@ export async function PUT({ request }: RequestEvent) {
 			user.role,
 			user.id
 		]);
-		await sendMail({ toEmail: user.univEmail, title: 'Votre compte a été mis à jour avec succès.', subject: 'Mise à jour de compte' });
+		await sendMail({ toEmail: user.univEmail, text: 'Votre compte a été mis à jour avec succès.', subject: 'Mise à jour de compte' });
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur mis à jour avec succès.'
