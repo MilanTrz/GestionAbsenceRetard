@@ -1,5 +1,6 @@
 import pool from '$lib/server/db.js';
 
+
 export async function POST({ request }) {
 	const { teacherId } = await request.json();
 	try {

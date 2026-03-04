@@ -31,8 +31,12 @@
 	$: if (selectedPromotion) {
 		getStudentListByPromotion();
 	}
-
-	async function getStudentListByPromotion() {
+	/**
+	 * Fetches the list of students for the selected promotion group and updates the component state with the retrieved data.
+	 * @return {Promise<void>} A promise that resolves when the student list has been successfully fetched and the component state has been updated.
+	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+	 */
+	async function getStudentListByPromotion(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/students', {
 				method: 'POST',
@@ -49,7 +53,7 @@
 		}
 	}
 
-	// Définition des colonnes pour le composant Table
+
 	const studentsColumns = [
 		{ key: 'id', label: 'Identifiant', align: 'left' },
 		{ key: 'name', label: 'Étudiant', align: 'left' },
@@ -58,8 +62,13 @@
 		{ key: 'nbAbs', label: 'Retard', align: 'left' },
 		{ key: 'Statut', label: 'Statut', align: 'left' }
 	] satisfies TableColumn<studentList>[];
-
-	// Fonction de rendu personnalisée pour les cellules
+	/**
+	 * 
+	 * @param row
+	 * @param column
+	 * @param value
+	 * @param index
+	 */
 	const cellRenderer = (
 		row: TableRow,
 		column: TableColumn,
