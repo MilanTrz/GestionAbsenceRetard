@@ -81,7 +81,15 @@ export async function POST({ request }: RequestEvent) {
 			'INSERT INTO UTILISATEUR (ID,PRENOM, NOM, MOT_DE_PASSE,TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES) VALUES (?, ?, ?, ?, ?,?,?)',
 			[user.id, user.name, user.lastName, hashedPassword, user.phone, user.univEmail, user.role]
 		);
-		await sendMail({ toEmail: user.univEmail, text: 'Votre compte a été créé avec succès.', subject: 'Création de compte' });
+		try {
+			await sendMail({
+				toEmail: user.univEmail,
+				text: 'Votre compte a été créé avec succès.',
+				subject: 'Création de compte'
+			});
+		} catch (mailError) {
+			console.error('Erreur envoi email création compte', mailError);
+		}
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur créé avec succès. Redirection...'
@@ -101,7 +109,15 @@ export async function DELETE({ url }: RequestEvent) {
 			'SELECT EMAIL_UNIVERSITAIRE FROM UTILISATEUR WHERE ID = ?',
 			[userId]);
 		const userEmail = rows[0].EMAIL_UNIVERSITAIRE;
-		await sendMail({ toEmail: userEmail, text: 'Votre compte a été supprimé.', subject: 'Suppression de compte' });
+		try {
+			await sendMail({
+				toEmail: userEmail,
+				text: 'Votre compte a été supprimé.',
+				subject: 'Suppression de compte'
+			});
+		} catch (mailError) {
+			console.error('Erreur envoi email suppression compte', mailError);
+		}
 		await pool.query('DELETE FROM UTILISATEUR WHERE ID = ?', [userId]);
 		return new Response(
 			JSON.stringify({
@@ -129,7 +145,15 @@ export async function PUT({ request }: RequestEvent) {
 			user.role,
 			user.id
 		]);
-		await sendMail({ toEmail: user.univEmail, text: 'Votre compte a été mis à jour avec succès.', subject: 'Mise à jour de compte' });
+		try {
+			await sendMail({
+				toEmail: user.univEmail,
+				text: 'Votre compte a été mis à jour avec succès.',
+				subject: 'Mise à jour de compte'
+			});
+		} catch (mailError) {
+			console.error('Erreur envoi email mise à jour compte', mailError);
+		}
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur mis à jour avec succès.'
