@@ -84,7 +84,7 @@
 				params.set('semesterNum', selectedSemester.semester.toString());
 			}
 			
-			const response = await fetch(`/student/api/dashboard?${params.toString()}`);
+			const response = await fetch(`/api/students/dashboard?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch dashboard data');
 			const data = await response.json();
 			absencesHistory = data.absenceHistory;
@@ -97,7 +97,7 @@
 			await fetchCardStats();
 
 			// Fetch notifications
-			const notifResponse = await fetch(`/student/api/notifications?studentId=${studentId}`);
+			const notifResponse = await fetch(`/api/students/notifications?studentId=${studentId}`);
 			if (notifResponse.ok) {
 				const notifData = await notifResponse.json();
 				notifications = formatNotifications(notifData.notifications);

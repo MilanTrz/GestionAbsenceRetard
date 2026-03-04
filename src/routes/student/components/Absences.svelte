@@ -99,7 +99,7 @@
 				params.set('startDate', range.startDate.toISOString());
 				params.set('endDate', range.endDate.toISOString());
 			}
-			const response = await fetch(`/student/api/absences?${params.toString()}`);
+			const response = await fetch(`/api/students/absences?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch absences');
 			const data = await response.json();
 			absenceRows = data.data;
