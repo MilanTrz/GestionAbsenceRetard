@@ -44,7 +44,7 @@
 			uploadFormData.append('file', file);
 			uploadFormData.append('prefix', `justification-${selectedAbsenceId}`);
 
-			const uploadRes = await fetch('/student/api/upload', {
+			const uploadRes = await fetch('/api/students/upload', {
 				method: 'POST',
 				body: uploadFormData
 			});
@@ -61,7 +61,7 @@
 			formData.append('absenceId', selectedAbsenceId);
 			formData.append('fileUrl', uploadData.fileUrl);
 
-			const res = await fetch('/student/api/justifications', {
+			const res = await fetch('/api/students/justifications', {
 				method: 'POST',
 				body: formData
 			});

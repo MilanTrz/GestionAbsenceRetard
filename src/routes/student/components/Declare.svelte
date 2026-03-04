@@ -35,7 +35,7 @@
 
 	const fetchRecentDeclarations = async () => {
 		try {
-			const response = await fetch(`/student/api/recent-declarations?studentId=${studentId}`);
+			const response = await fetch(`/api/students/recent-declarations?studentId=${studentId}`);
 			if (!response.ok) throw new Error('Failed to fetch recent declarations');
 			const data = await response.json();
 			recent = (data.data || []).map((d: any) => ({
@@ -101,7 +101,7 @@
 				const uploadFormData = new FormData();
 				uploadFormData.append('file', file);
 				uploadFormData.append('prefix', 'declaration');
-				const uploadRes = await fetch('/student/api/upload', {
+				const uploadRes = await fetch('/api/students/upload', {
 					method: 'POST',
 					body: uploadFormData
 				});
@@ -126,7 +126,7 @@
 				}
 			});
 
-			const res = await fetch('/student/api/declare', {
+			const res = await fetch('/api/students/declare', {
 				method: 'POST',
 				body: formData
 			});
