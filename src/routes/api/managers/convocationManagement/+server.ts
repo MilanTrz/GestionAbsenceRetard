@@ -2,6 +2,7 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { convocationManagement } from '$lib/models/convocationManagement';
+<<<<<<< HEAD
 /**
  * Fetches convocation management data for students in a specific promotion, including their name, notification type, date, motif, status, and compte rendu.
  * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
@@ -9,6 +10,10 @@ import type { convocationManagement } from '$lib/models/convocationManagement';
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  */
 export async function POST({ request }: RequestEvent) {
+=======
+import { logWithUser } from '$lib/server/logger';
+export async function POST({ request, ...event }: RequestEvent) {
+>>>>>>> feature/logger
 	const { promotionName } = await request.json();
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
@@ -50,10 +55,12 @@ export async function POST({ request }: RequestEvent) {
 				state: (r as RowDataPacket).STATUT
 			};
 		});
+		logWithUser(event as RequestEvent, 'info', `Convocation management data retrieved successfully for promotion ${promotionName} with ${convocationManagement.length} records.`);
 		return new Response(JSON.stringify({ convocationManagement }), {
 			status: 200
 		});
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error retrieving convocation management data for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

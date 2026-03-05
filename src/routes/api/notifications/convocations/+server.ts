@@ -1,6 +1,7 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
+<<<<<<< HEAD
 import {sendMail} from '$lib/utils/send-mail';
 /**
  * Creates a convocation for a student, sends an email notification to the student, and inserts a notification record into the database.
@@ -10,6 +11,11 @@ import {sendMail} from '$lib/utils/send-mail';
  */
 export async function POST({ request }: RequestEvent) {
 	const { userId, reasonConvocation, createdBy, dateConvocation } = await request.json();
+=======
+import { logWithUser } from '$lib/server/logger';
+export async function POST({ request, ...event }: RequestEvent) {
+	const { userId, reasonConvocation, createdBy } = await request.json();
+>>>>>>> feature/logger
 	try {
 		const [studentRows] = await pool.query<RowDataPacket[]>(
 			`SELECT ID, EMAIL_UNIVERSITAIRE FROM ETUDIANT WHERE ID_UTILISATEUR = ?`,
@@ -39,8 +45,10 @@ export async function POST({ request }: RequestEvent) {
             `,
 			[studentId, createdBy, reasonConvocation]
 		);
+		logWithUser(event as RequestEvent, 'info', `Convocation created successfully for student ID ${studentId} by user ID ${createdBy}. Reason: ${reasonConvocation}`);
 		return new Response(JSON.stringify({ message: 'Convocation créée' }), { status: 200 });
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error creating convocation for student ID ${userId} by user ID ${createdBy}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

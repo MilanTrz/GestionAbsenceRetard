@@ -3,8 +3,9 @@ import type { exportUser } from '$lib/models/exportUser.js';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import { createObjectCsvStringifier } from 'csv-writer';
+import { logWithUser } from '$lib/server/logger';
 
-export async function POST({ request }: RequestEvent) {
+export async function POST({ request, ...event }: RequestEvent) {
 	try {
 		const body = await request.json();
 		const formation = body.formation || '';
@@ -99,6 +100,7 @@ export async function POST({ request }: RequestEvent) {
 		});
 
 		const csvContent = csvWriter.getHeaderString() + csvWriter.stringifyRecords(exportData);
+		logWithUser(event as RequestEvent, 'info', `CSV export generated successfully for formation ${formation}`);
 
 		return new Response(csvContent, {
 			status: 200,
@@ -108,6 +110,7 @@ export async function POST({ request }: RequestEvent) {
 			}
 		});
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error generating CSV export for users: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

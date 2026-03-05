@@ -4,9 +4,15 @@ import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from './$types';
 import { env } from '$env/dynamic/private';
 import jwt from 'jsonwebtoken';
+import { logWithUser } from '$lib/server/logger';
 
 
+<<<<<<< HEAD
 export async function POST({ request, cookies }: RequestEvent) {
+=======
+export async function POST(event: RequestEvent) {
+	const { request, cookies } = event;
+>>>>>>> feature/logger
 	const { idUser, passwordUser, isChecked } = await request.json();
 	const SECRET = env.JWT_SECRET || 'mon_super_secret_pour_jwt';
 	try {
@@ -38,11 +44,13 @@ export async function POST({ request, cookies }: RequestEvent) {
 		}
 		
 		if (rows.length == 0) {
+			logWithUser(event as RequestEvent, 'warn', `Login attempt with non-existent account: ${idUser}`);
 			return new Response(JSON.stringify({ message: "Le compte n'exsite pas" }), { status: 400 });
 		}
 
 		const hashedPasswordFromBD = rows[0].MOT_DE_PASSE;
 		if (!(await bcrypt.compare(passwordUser, hashedPasswordFromBD))) {
+			logWithUser(event, 'warn', `Failed login attempt for user ID ${userId}: Incorrect password`);
 			return new Response(JSON.stringify({ message: "Le mdp n'est pas lié au compte" }), {
 				status: 400
 			});
@@ -99,7 +107,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 		}
 
 		cookies.set('session', token, cookieOptions);
-
+		logWithUser(event, 'info', `User ${userName} logged in.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Connexion établie. Redirection...',
@@ -113,6 +121,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 			{ status: 201 }
 		);
 	} catch (error) {
+		logWithUser(event, 'error', `Login error: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

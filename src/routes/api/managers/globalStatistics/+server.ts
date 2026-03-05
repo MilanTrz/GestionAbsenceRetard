@@ -1,6 +1,7 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
+<<<<<<< HEAD
 /**
  * Fetches global statistics for a specific promotion, including the total number of absences, total number of latenesses, and attendance rate.
  * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
@@ -8,6 +9,11 @@ import type { RequestEvent } from '@sveltejs/kit';
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  */
 export async function POST({ request }: RequestEvent) {
+=======
+import { logWithUser } from '$lib/server/logger';
+
+export async function POST({ request, ...event }: RequestEvent) {
+>>>>>>> feature/logger
 	const { promotionName } = await request.json();
 
 	try {
@@ -39,7 +45,7 @@ export async function POST({ request }: RequestEvent) {
 			NOMBRE_RETARDS: 0,
 			TAUX_ASSIDUITÉ: 0
 		};
-
+		logWithUser(event as RequestEvent, 'info', `Global statistics retrieved successfully for promotion ${promotionName}.`);
 		return new Response(
 			JSON.stringify({
 				totalAbsences: Number(result.NOMBRE_ABSENCES),
@@ -49,6 +55,7 @@ export async function POST({ request }: RequestEvent) {
 			{ status: 200 }
 		);
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error retrieving global statistics for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

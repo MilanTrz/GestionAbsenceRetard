@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
+import { logWithUser } from '$lib/server/logger';
 
 export const GET: RequestHandler = async ({ url }) => {
 	try {
@@ -53,7 +54,7 @@ export const GET: RequestHandler = async ({ url }) => {
 				dateRecorded: r.dateRecorded
 			};
 		});
-
+		logWithUser(event as RequestEvent, 'info', `Retards for student ID ${studentId} retrieved successfully. Total retards: ${retards.length}.`);
 		return json({
 			data: retards,
 			pagination: {
@@ -64,6 +65,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			}
 		});
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error fetching retards for student ID : ${error}`);
 		console.error('API Error:', error);
 		return json({ error: 'Failed to fetch retards' }, { status: 500 });
 	}
