@@ -122,13 +122,13 @@ The application is available at **https://nexus.tiakin.fr**
 
 **Test Accounts by Role:**
 
-| Login | Role | Description |
-|-------|------|-------------|
-| p2537184 | **Étudiant** | Student account |
-| p2502231 | **Administrateur** | Administrator account |
-| p2594348 | **Resp. & Ense.** | Manager & Teacher account |
-| p2594349 | **Enseignant** | Teacher account |
-| p2594351 | **Secrétariat** | Secretary account |
+| Login | Password | Role | Description |
+|-------|----------|------|-------------|
+| p2537184 | test | **Étudiant** | Student account |
+| p2502231 | test | **Administrateur** | Administrator account |
+| p2594348 | test | **Resp. & Ense.** | Manager & Teacher account |
+| p2594349 | test | **Enseignant** | Teacher account |
+| p2594351 | test | **Secrétariat** | Secretary account |
 
 
 ## 👥 Contributing
