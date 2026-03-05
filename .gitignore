@@ -1,11 +1,8 @@
 test-results
 node_modules
-<<<<<<< HEAD
 .VSCodeCounter
 .storybook
-=======
 logs/
->>>>>>> feature/logger
 # Output
 .output
 .vercel
