@@ -14,7 +14,9 @@ export async function POST({ request, ...event }: RequestEvent) {
 		const { userId, reasonConvocation, createdBy, dateConvocation } = await request.json();
 	try {
 		const [studentRows] = await pool.query<RowDataPacket[]>(
-			`SELECT ID, EMAIL_UNIVERSITAIRE FROM ETUDIANT WHERE ID_UTILISATEUR = ?`,
+			`SELECT e.ID, u.EMAIL_UNIVERSITAIRE FROM ETUDIANT  e
+			 JOIN UTILISATEUR u  ON e.ID_UTILISATEUR = u.ID
+			 WHERE e.ID_UTILISATEUR = ?`,
 			[userId]
 		);
 
