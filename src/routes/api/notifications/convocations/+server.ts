@@ -30,7 +30,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 		try {
 			await sendMail({
 				toEmail: userEmail,
-				text: `Vous avez une nouvelle convocation pour le ${dateConvocation}.`,
+				text: `Vous avez une nouvelle convocation pour le ${dateConvocation}. Pour la raison suivante : ${reasonConvocation}. Veuillez consulter votre espace étudiant pour plus de détails.`,
 				subject: 'Convocation'
 			});
 		} catch (mailError) {
