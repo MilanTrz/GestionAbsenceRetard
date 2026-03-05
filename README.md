@@ -116,6 +116,20 @@ The application is primarily a browser UI. After logging in, users are redirecte
 
 See `src/routes` for route names and API endpoints.
 
+### 🌐 Live Application
+
+The application is available at **https://nexus.tiakin.fr**
+
+**Test Accounts by Role:**
+
+| Login | Role | Description |
+|-------|------|-------------|
+| p2537184 | **Étudiant** | Student account |
+| p2502231 | **Administrateur** | Administrator account |
+| p2594348 | **Resp. & Ense.** | Manager & Teacher account |
+| p2594349 | **Enseignant** | Teacher account |
+| p2594351 | **Secrétariat** | Secretary account |
+
 
 ## 👥 Contributing
 

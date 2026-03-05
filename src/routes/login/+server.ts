@@ -7,12 +7,8 @@ import jwt from 'jsonwebtoken';
 import { logWithUser } from '$lib/server/logger';
 
 
-<<<<<<< HEAD
-export async function POST({ request, cookies }: RequestEvent) {
-=======
 export async function POST(event: RequestEvent) {
 	const { request, cookies } = event;
->>>>>>> feature/logger
 	const { idUser, passwordUser, isChecked } = await request.json();
 	const SECRET = env.JWT_SECRET || 'mon_super_secret_pour_jwt';
 	try {

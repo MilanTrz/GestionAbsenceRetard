@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import type { RequestHandler } from '@sveltejs/kit';
+
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse, toSqlDate } from '$lib/server/api-helpers';
 import {
@@ -10,7 +10,8 @@ import {
 	getSemesterDateRange
 } from '$lib/server/attendance-helpers';
 import { logWithUser } from '$lib/server/logger';
-export const GET: RequestHandler = async ({ url }) => {
+import type { RequestEvent } from '../$types';
+export const GET = async ({ url, ...event }: RequestEvent) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
