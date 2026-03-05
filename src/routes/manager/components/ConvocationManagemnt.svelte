@@ -23,6 +23,7 @@
 	let isModalConvocationOpen: boolean = false;
 	let userId: string = '';
 	let reasonConvocation: string = '';
+	let dateConvocation: string = '';
 
 	$: selectedPromotion = $promotionStore.promotionName;
 
@@ -39,8 +40,13 @@
 		getConvocationManagement();
 		getStudentListByPromotion();
 	}
+	/**
+	 * Fetches convocation management data for the selected promotion group and updates the component state with the retrieved data.
+	 * @returns {Promise<void>} A promise that resolves when the convocation management data has been successfully fetched and the component state has been updated.
+	 * @throws {Error} Throws an error if there is an issue with the network request
+	 */
 
-	async function getConvocationManagement() {
+	async function getConvocationManagement(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/convocationManagement', {
 				method: 'POST',
@@ -56,8 +62,12 @@
 			console.error('Error fetching convocation management:', error);
 		}
 	}
-
-	async function getStudentListByPromotion() {
+	/**
+	 * Fetches the list of students for the selected promotion group and updates the component state with the retrieved data.
+	 * @return {Promise<void>} A promise that resolves when the student list has been successfully fetched and the component state has been updated.
+	 * @throws {Error} Throws an error if there is an issue with the network request
+	*/
+	async function getStudentListByPromotion(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/students', {
 				method: 'POST',
@@ -88,8 +98,13 @@
 		}
 		return id;
 	}
-
-	async function handleSaveConvocation() {
+	/**
+	 * Sends a request to add a convocation for a specific user based on the selected student, reason, and date, and updates the component state accordingly.
+	 * @param userId - The ID of the user for whom the convocation is being added.
+	 * @returns {Promise<void>} A promise that resolves when the convocation has been successfully added.
+	 * @throws {Error} Throws an error if there is an issue with the network request
+	 */
+	async function handleSaveConvocation(): Promise<void> {
 		userId = handleStudentSelect(userId);
 		await fetch('/api/notifications/convocations', {
 			method: 'POST',
@@ -97,11 +112,12 @@
 				'Content-Type': 'application/json'
 			},
 
-			body: JSON.stringify({ userId, reasonConvocation, createdBy: managerName })
+			body: JSON.stringify({ userId, reasonConvocation, createdBy: managerName, dateConvocation })
 		});
 		isModalConvocationOpen = false;
 		userId = '';
 		reasonConvocation = '';
+		dateConvocation = '';
 		await getConvocationManagement();
 	}
 </script>
@@ -187,7 +203,17 @@
 				id="reason"
 				type="text"
 				bind:value={reasonConvocation}
-				placeholder="*"
+				placeholder="*********"
+				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+			/>
+		</div>
+		<div class="flex flex-col gap-1.5">
+			<label for="date" class="text-sm font-medium text-gray-700">Date de la convocation</label>
+			<input
+				id="date"
+				type="date"
+				bind:value={dateConvocation}
+				placeholder="**********"
 				class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>

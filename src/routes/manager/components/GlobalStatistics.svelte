@@ -19,8 +19,12 @@
 	$: if (selectedPromotion) {
 		getAllGlobalStatistics();
 	}
-
-	async function getAllGlobalStatistics() {
+	/**
+	 * Fetches global statistics for the selected promotion group and updates the component state with the retrieved data.
+	 * @return {Promise<void>} A promise that resolves when the global statistics have been successfully fetched and the component state has been updated.
+	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+	 */
+	async function getAllGlobalStatistics(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/globalStatistics', {
 				method: 'POST',
@@ -40,8 +44,12 @@
 			console.error('Error fetching global statistics:', error);
 		}
 	}
-
-	function updateChart() {
+	/**
+	 * Updates the attendance chart with the latest global statistics data, creating a doughnut chart that displays the total absences and latenesses for the selected promotion group.
+	 * @returns {void} This function does not return a value. It updates the chart instance directly.
+	 * @throws {Error} Throws an error if there is an issue with accessing the canvas element or if the chart instance cannot be created.
+	 */
+	function updateChart(): void {
 		const canvas = document.getElementById('attendanceChart') as HTMLCanvasElement;
 		if (!canvas) return;
 
@@ -54,7 +62,6 @@
 
 		const totalAbsences = globalStatistics.totalAbsences ?? 0;
 		const totalLatenesses = globalStatistics.totalLatenesses ?? 0;
-		const total = totalAbsences + totalLatenesses || 1;
 
 		chartInstance = new Chart(ctx, {
 			type: 'doughnut',

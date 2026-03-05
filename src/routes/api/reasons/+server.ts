@@ -1,7 +1,15 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
-
+/**
+ * Handles GET, POST, and DELETE requests for managing reasons (motifs) in the PARAMETRES table.
+ * GET: Fetches the list of unique reasons from the PARAMETRES table and returns them in the response.
+ * POST: Adds a new reason to the existing list of reasons in the PARAMETRES table, ensuring no duplicates.
+ * DELETE: Removes a specified reason from the existing list of reasons in the PARAMETRES table.
+ * @param {RequestEvent} event - The incoming request event containing the necessary data for POST and DELETE operations in the JSON body.
+ * @return {Response} A response indicating the success or failure of the operation, along with an appropriate message or data.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
 export async function GET() {
     try{
         const [rows] = await pool.query<RowDataPacket[]>(

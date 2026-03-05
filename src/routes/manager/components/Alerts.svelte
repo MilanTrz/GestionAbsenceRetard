@@ -25,8 +25,12 @@
 	$: if (selectedPromotion) {
 		getAlertsByGroup();
 	}
-
-	async function getAlertsByGroup() {
+	/**
+	 * Fetches alerts for the selected promotion group and updates the component state with the retrieved data.
+	 * @returns {Promise<void>} A promise that resolves when the alerts have been successfully fetched and the component state has been updated.
+	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+	 */
+	async function getAlertsByGroup(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/alerts', {
 				method: 'POST',
@@ -44,9 +48,15 @@
 			console.error('Error fetching alerts by group:', error);
 		}
 	}
-	async function addConvocation(userId: number) {
+	/**
+	 * Sends a request to add a convocation for a specific user based on an alert.
+	 * @param userId - The ID of the user for whom the convocation is being added.
+	 * @returns {Promise<void>} A promise that resolves when the convocation has been successfully added.
+	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+	 */
+	async function addConvocation(userId: number): Promise<void> {
 		try {
-			const response = await fetch('/api/notifications/convocations', {
+			 await fetch('/api/notifications/convocations', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'

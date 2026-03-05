@@ -9,8 +9,12 @@
 
 	$: selectedPromotion = $promotionStore.promotionName;
 	$: activeAlerts = $promotionStore.alertsCount;
-
-	async function getOverviewDataForPromotion() {
+	/**
+	 * Fetches overview data for the selected promotion group and updates the component state with the retrieved data.
+	 * @returns {Promise<void>} A promise that resolves when the overview data has been successfully
+	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+	 */
+	async function getOverviewDataForPromotion(): Promise<void> {
 		if (!selectedPromotion) return;
 		try {
 			const response = await fetch('/api/managers/overview', {
