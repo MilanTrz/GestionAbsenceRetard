@@ -4,8 +4,9 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
 import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from './$types';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url,...event }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');

@@ -1,6 +1,7 @@
 import pool from '$lib/server/db';
 import Papa from 'papaparse';
 import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from './$types';
 
 interface RetardData {
 	id_etudiant: string;
@@ -10,7 +11,7 @@ interface RetardData {
 	date_saisie: string;
 }
 
-export async function POST({ request }) {
+export async function POST({ request,...event }:RequestEvent) {
 	try {
 		const { file } = await request.json();
 

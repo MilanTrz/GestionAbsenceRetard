@@ -2,8 +2,9 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from './$types';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url,...event }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const page = parseInt(url.searchParams.get('page') || '1');

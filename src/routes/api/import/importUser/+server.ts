@@ -3,8 +3,9 @@ import pool from '$lib/server/db';
 import Papa from 'papaparse';
 import bcrypt from 'bcryptjs';
 import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from './$types';
 
-export async function POST({ request }) {
+export async function POST({ request,...event }:RequestEvent) {
 	try {
 		const { file } = await request.json();
 

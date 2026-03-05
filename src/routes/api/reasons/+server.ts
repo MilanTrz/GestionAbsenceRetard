@@ -1,7 +1,7 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-import type { RequestEvent } from '@sveltejs/kit';
-<<<<<<< HEAD
+import type { RequestEvent, RequestHandler } from '@sveltejs/kit';
+import { logWithUser } from '$lib/server/logger';
 /**
  * Handles GET, POST, and DELETE requests for managing reasons (motifs) in the PARAMETRES table.
  * GET: Fetches the list of unique reasons from the PARAMETRES table and returns them in the response.
@@ -11,13 +11,7 @@ import type { RequestEvent } from '@sveltejs/kit';
  * @return {Response} A response indicating the success or failure of the operation, along with an appropriate message or data.
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  */
-export async function GET() {
-=======
-import { logWithUser } from '$lib/server/logger';
-
-
-export async function GET(event: RequestEvent) {
->>>>>>> feature/logger
+export const GET:RequestHandler = async ({...event }) => {
     try{
         const [rows] = await pool.query<RowDataPacket[]>(
             `
@@ -35,7 +29,7 @@ export async function GET(event: RequestEvent) {
         }
         
         const uniqueReasons = [...new Set(reasons)];
-        logWithUser(event, 'info', `Motifs retrieved successfully. Total unique motifs: ${uniqueReasons.length}.`);
+        logWithUser(event as RequestEvent, 'info', `Motifs retrieved successfully. Total unique motifs: ${uniqueReasons.length}.`);
         return new Response(
             JSON.stringify({
              reasons: uniqueReasons

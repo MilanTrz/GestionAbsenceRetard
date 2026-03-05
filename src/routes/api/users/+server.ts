@@ -3,14 +3,10 @@ import type { User } from '$lib/models/User';
 import bcrypt from 'bcryptjs';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
-<<<<<<< HEAD
 import {sendMail} from '$lib/utils/send-mail';
-
-export async function GET({ request }: RequestEvent) {
-=======
 import {logWithUser} from '$lib/server/logger';
+
 export async function GET({ request, ...event }: RequestEvent) {
->>>>>>> feature/logger
 	try {
 		const action = request.headers.get('X-Action');
 		if (action === 'getAllStudents') {
@@ -92,7 +88,6 @@ export async function POST({ request, ...event }: RequestEvent) {
 			'INSERT INTO UTILISATEUR (ID,PRENOM, NOM, MOT_DE_PASSE,TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES) VALUES (?, ?, ?, ?, ?,?,?)',
 			[user.id, user.name, user.lastName, hashedPassword, user.phone, user.univEmail, user.role]
 		);
-<<<<<<< HEAD
 		try {
 			await sendMail({
 				toEmail: user.univEmail,
@@ -102,9 +97,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 		} catch (mailError) {
 			console.error('Erreur envoi email création compte', mailError);
 		}
-=======
 		logWithUser(event as RequestEvent, 'info', `User with email ${user.univEmail} created successfully.`);
->>>>>>> feature/logger
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur créé avec succès. Redirection...'
@@ -163,7 +156,6 @@ export async function PUT({ request, ...event }: RequestEvent) {
 			user.role,
 			user.id
 		]);
-<<<<<<< HEAD
 		try {
 			await sendMail({
 				toEmail: user.univEmail,
@@ -173,9 +165,7 @@ export async function PUT({ request, ...event }: RequestEvent) {
 		} catch (mailError) {
 			console.error('Erreur envoi email mise à jour compte', mailError);
 		}
-=======
 		logWithUser(event as RequestEvent, 'info', `User with ID ${user.id} updated successfully.`);
->>>>>>> feature/logger
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur mis à jour avec succès.'

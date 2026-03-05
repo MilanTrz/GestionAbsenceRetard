@@ -1,5 +1,6 @@
 import pool from '$lib/server/db.js';
-<<<<<<< HEAD
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from './$types';
 /**
  * Affect a formation to a manager for a specific year level and class name.
  * @param {Request} request - The incoming request containing the manager's ID, class name, year level, and formation ID in the JSON body.
@@ -7,12 +8,7 @@ import pool from '$lib/server/db.js';
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  */
 
-export async function POST({ request }) {
-=======
-import { logWithUser } from '$lib/server/logger';
-import type { RequestEvent } from './$types';
 export async function POST({ request, ...event }: RequestEvent) {
->>>>>>> feature/logger
 	const { managerId, className, yearLevel, formationId } = await request.json();
 	const univYear = getAnneeUniversitaire();
 	try {

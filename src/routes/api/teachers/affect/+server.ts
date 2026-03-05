@@ -1,6 +1,7 @@
 import pool from '$lib/server/db';
 import { logWithUser } from '$lib/server/logger';
-export async function POST({ request }) {
+import type { RequestEvent } from '../$types';
+export async function POST({ request, ...event }: RequestEvent) {
 	const { teacherId, domain } = await request.json();
 	try {
 		await pool.query(

@@ -1,8 +1,8 @@
 import { createObjectCsvWriter } from 'csv-writer';
-import type { RequestHandler } from './$types';
+import type { RequestEvent, RequestHandler } from './$types';
 import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url,...event }:RequestEvent) => {
 	const type = url.searchParams.get('type');
 	let headers = [];
 

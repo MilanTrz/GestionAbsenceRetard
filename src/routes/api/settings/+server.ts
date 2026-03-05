@@ -1,7 +1,8 @@
 import pool from '$lib/server/db.js';
 import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from './$types';
 
-export async function PUT({ request }) {
+export async function PUT({ request, ...event }:RequestEvent) {
 	const { alertDelay, justificationDeadline, delayThreshold } = await request.json();
 	try {
 		await pool.query(

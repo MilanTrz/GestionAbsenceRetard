@@ -2,19 +2,15 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { studentList } from '$lib/models/studentList';
-<<<<<<< HEAD
+import { logWithUser } from '$lib/server/logger';
 /**
  * Fetches a list of students for a specific promotion, including their name, group, attendance percentage, number of absences, number of latenesses, and status based on their attendance patterns.
  * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
  * @return {Response} A response containing the list of students for the specified promotion, or an error message if the operation fails.
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  */
-export async function POST({ request }: RequestEvent) {
-=======
-import { logWithUser } from '$lib/server/logger';
 
 export async function POST({ request, ...event }: RequestEvent) {
->>>>>>> feature/logger
 	const { promotionName } = await request.json();
 	try {
 

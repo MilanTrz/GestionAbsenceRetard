@@ -1,19 +1,15 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
-<<<<<<< HEAD
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
 /**
  * Fetches a list of teachers who are not currently assigned as responsible for any year, allowing them to be selected for assignment as responsible for a year.
  * @return {Response} A response containing the list of teachers who are not responsible for any year, or an error message if the operation fails.
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  * 
  */
-export async function GET() {
-=======
-import { logWithUser } from '$lib/server/logger';
-import type { RequestEvent } from '@sveltejs/kit';
 
 export async function GET(event: RequestEvent) {
->>>>>>> feature/logger
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
 			`SELECT DISTINCT u.ID, u.PRENOM, u.NOM 
