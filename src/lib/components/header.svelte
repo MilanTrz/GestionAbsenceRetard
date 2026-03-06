@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { sessionStore } from '$lib/store/sessionStore';
 	import logo from '$lib/assets/headerImage/Vector.svg';
+	import { resolve } from '$app/paths';
 	
 	let isMenuOpen = false;
 	
@@ -24,14 +25,14 @@
 		const route = roleRedirectMap[role];
 		if (route) {
 			isMenuOpen = false;
-			goto(route);
+			goto(resolve(route));
 		}
 	}
 
 	async function logout() {
 		sessionStore.clear();
 		await fetch('/api/logout', { method: 'POST' });
-		goto('/login');
+		goto(resolve('/login'));
 	}
 </script>
 
@@ -48,7 +49,7 @@
 			<div class="flex items-center gap-4">
 				{#if roles.length > 0}
 					<div class="flex flex-wrap items-center gap-2 rounded-full bg-gray-50 px-2 py-1">
-						{#each roles as role}
+						{#each roles as role (role)}
 							<button
 								class="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-medium text-gray-700 shadow-sm transition hover:border-gray-400 hover:bg-gray-100"
 								on:click={() => goToRole(role)}
@@ -85,7 +86,7 @@
 				<div class="mt-3 rounded-lg border border-gray-300 bg-white shadow-lg">
 					{#if roles.length > 0}
 						<div class="border-b border-gray-200">
-							{#each roles as role}
+							{#each roles as role (role)}
 								<button
 									class="block w-full text-left px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition first:rounded-t-lg"
 									on:click={() => goToRole(role)}

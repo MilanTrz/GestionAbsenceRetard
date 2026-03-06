@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { sessionStore } from '$lib/store/sessionStore';
+	import { resolve } from '$app/paths';
 	onMount(async () => {
 		const session = sessionStore.get();
 		const remember = sessionStore.getRemember();
@@ -14,7 +15,7 @@
 				const data = await res.json();
 				if (data.user) {
 					await fetch('/api/logout', { method: 'POST' });
-					goto('/login');
+					goto(resolve('/login'));
 				}
 			}
 		}
