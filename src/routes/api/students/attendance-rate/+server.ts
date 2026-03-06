@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import type { RequestHandler } from '@sveltejs/kit';
+
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse, toSqlDate } from '$lib/server/api-helpers';
 import {
@@ -9,8 +9,9 @@ import {
 	getAcademicYearDateRange,
 	getSemesterDateRange
 } from '$lib/server/attendance-helpers';
-
-export const GET: RequestHandler = async ({ url }) => {
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '../$types';
+export const GET = async ({ url, ...event }: RequestEvent) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -155,6 +156,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		const [retardRows] = await pool.query(retardsQuery, retardParams);
 		const retardStats = (retardRows as Array<Record<string, unknown>>)[0] || {};
 		const totalRetards = (retardStats.totalRetards as number) || 0;
+		logWithUser(event as RequestEvent, 'info', `Attendance rate statistics retrieved successfully for student ${actualStudentId}. Total sessions: ${totalSessions}, Total absences: ${(absenceStats.totalAbsences as number) || 0}, Total retards: ${totalRetards}.`);
 		return json({
 			attendanceRate: attendanceRate,
 			attendanceRateFormatted: `${attendanceRate}%`,
@@ -168,6 +170,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			totalCourses: totalSessions
 		});
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error fetching attendance rate for student : ${error}`);
 		return createErrorResponse(error, 'Error fetching attendance rate');
 	}
 };

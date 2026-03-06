@@ -1,9 +1,16 @@
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
+import { logWithUser } from '$lib/server/logger';
 import type { ResponsiblePromotionRow } from '$lib/models/responsiblePromotionRow';
+/**
+ * Fetches the list of promotions for which a specific manager is responsible, based on their user ID.
+ * @param {RequestEvent} event - The incoming request event containing the manager's user ID in the JSON body.
+ * @return {Response} A response containing the list of promotions for which the manager is responsible, or an error message if the operation fails.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
 
-export async function POST({ request }: RequestEvent) {
+export async function POST({ request, ...event }: RequestEvent) {
 	const { managerId } = await request.json();
 	try {
 		const [rowsgetResponsilbeId] = await pool.query<RowDataPacket[]>(
@@ -19,9 +26,10 @@ export async function POST({ request }: RequestEvent) {
 			idFormation: r.ID_FORMATION,
 			nom: r.NOM
 		}));
-
+		logWithUser(event as RequestEvent, 'info', `Promotions for manager ID ${managerId} retrieved successfully. Total promotions: ${promotionsResponsable.length}.`);
 		return new Response(JSON.stringify({ promotionsResponsable }), { status: 200 });
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error retrieving promotions for manager ID ${managerId}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

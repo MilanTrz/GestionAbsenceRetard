@@ -35,8 +35,14 @@
 	$: if (selectedPromotion) {
 		getMissingHistory();
 	}
+	/**
+	 * Fetches the absence history for the selected promotion and updates the component state.
+	 * This function sends a POST request to the server with the selected promotion name and expects a response containing the absence history data. 
+	 * @returns {Promise<void>} A promise that resolves when the absence history has been successfully fetched and the component state has been updated.
+	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+	 */
 
-	async function getMissingHistory() {
+	async function getMissingHistory(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/missingHistory', {
 				method: 'POST',
@@ -52,7 +58,11 @@
 			console.error('Error fetching student list by promotion:', error);
 		}
 	}
-
+	/**
+	 * Parses a date string and returns a Date object if valid, otherwise returns null.
+	 * @param {string} dateString - The date string to parse.
+	 * @returns {Date | null} The parsed Date object or null if the date string is invalid.
+	 */
 	function parseDate(dateString: string): Date | null {
 		const direct = new Date(dateString);
 		if (!Number.isNaN(direct.getTime())) {
@@ -68,7 +78,11 @@
 		}
 		return new Date(third, second - 1, first);
 	}
-
+	/**
+	 * Formats a date string for display in the format "dd/MM/yyyy". If the input date string cannot be parsed, it returns the original string.
+	 * @param {string} dateString - The date string to format.
+	 * @returns {string} The formatted date string or the original string if parsing fails.
+	 */
 	function formatDisplayDate(dateString: string): string {
 		const parsed = parseDate(dateString);
 		if (!parsed) {
@@ -80,11 +94,20 @@
 			year: 'numeric'
 		}).format(parsed);
 	}
-
+	/**
+	 * Calculates the academic start year based on the given date. 
+	 * @param {Date} date - The date for which to calculate the academic start year
+	 * @param date
+	 * @return {number} The academic start year corresponding to the given date.
+	 */
 	function getAcademicStartYear(date: Date): number {
 		return date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1;
 	}
-
+	/**
+	 * Determines the academic bounds (minimum and maximum start years, total years, and total semesters) based on the provided absence history data.
+	 * @param data - An array of objects containing date strings representing absence history entries.
+	 * @returns {Object} An object containing the academic bounds, including minStartYear, maxStartYear, totalYears, and totalSemesters.
+	 */
 	function getAcademicBounds(data: { date: string }[]): {
 		minStartYear: number;
 		maxStartYear: number;
@@ -128,7 +151,12 @@
 			totalSemesters
 		};
 	}
-
+	/**
+	 * Extracts academic information (year index and semester index) from a given date string based on the minimum start year.
+	 * @param dateString - The date string to analyze, expected in a format that can be parsed into a Date object.
+	 * @param minStartYear - The minimum academic start year used as a reference for calculating the year index.
+	 * @returns An object containing the year index and semester index, or null if the date string cannot be parsed.
+	 */
 	function getAcademicInfo(
 		dateString: string,
 		minStartYear: number

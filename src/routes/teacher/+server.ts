@@ -1,4 +1,5 @@
 import pool from '$lib/server/db';
+import { logWithUser } from '$lib/server/logger';
 import type { RequestHandler } from './$types';
 
 async function getAbsencesForSeance(seanceId: string) {
@@ -24,7 +25,7 @@ async function getAbsencesForSeance(seanceId: string) {
     `,
     [seanceId]
   );
-
+  logWithUser(event as RequestEvent, 'info', 'Fetched absences for seance', { seanceId, count: (rows as any[]).length });
   return rows as any[];
 }
 
@@ -374,7 +375,7 @@ const [rowsDsGlobal] = await pool.query(
 
 dsGlobalAbsentsStudents = rowsDsGlobal as any[];
 
-
+  logWithUser(event as RequestEvent, 'info', 'Fetched teacher dashboard data');
     return new Response(
       JSON.stringify({
         classes,
@@ -399,9 +400,11 @@ dsGlobalAbsentsStudents = rowsDsGlobal as any[];
 		dsGlobalAbsentsStudents,
 
       }),
+    
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (error) {
+    logWithUser(event as RequestEvent, 'error', 'Error in teacher data handler', { error });
     console.error(error);
     return new Response(JSON.stringify({ error: String(error) }), {
       status: 500,

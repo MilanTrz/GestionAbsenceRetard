@@ -1,7 +1,9 @@
 import type { RowDataPacket } from 'mysql2';
 import pool from '$lib/server/db';
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
 
-export async function GET() {
+export async function GET(event: RequestEvent) {
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
 			`SELECT f.ID, f.NOM, f.CODE 
@@ -16,7 +18,7 @@ export async function GET() {
 			code: row.CODE,
 			label: `${row.NOM} (ID: ${row.ID})`
 		}));
-
+		logWithUser(event, 'info', `Formations retrieved successfully: ${formations.length} formations found.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Formations récupérées avec succès',
@@ -24,6 +26,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
+		logWithUser(event, 'error', `Error retrieving formations: ${error}`);
 		console.error('Erreur récupération formations:', error);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500

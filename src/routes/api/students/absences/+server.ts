@@ -9,8 +9,10 @@ import {
 	createErrorResponse
 } from '$lib/server/api-helpers';
 import { json } from '@sveltejs/kit';
+import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event;
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -270,9 +272,10 @@ export const GET: RequestHandler = async ({ url }) => {
 						: undefined
 			};
 		}) as LackRecord[];
-
+		logWithUser(event, 'info', 'Fetched absences | ' + JSON.stringify({ absences, count, page, limit }));
 		return createPaginatedResponse(absences, count, page, limit);
 	} catch (error) {
+		logWithUser(event, 'error', 'Failed to fetch absences | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to fetch absences');
 	}
 };

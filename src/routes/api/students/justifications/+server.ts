@@ -7,8 +7,10 @@ import {
 	createErrorResponse
 } from '$lib/server/api-helpers';
 import { json } from '@sveltejs/kit';
+import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event;
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -101,7 +103,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			let statusStr = 'En attente';
 			if (statusValue === 1) statusStr = 'Approuvée';
 			else if (statusValue === 2) statusStr = 'Rejetée';
-
+			logWithUser(event, 'info', 'Mapping justification record | ' + JSON.stringify({ record: r, statusValue, statusStr }));
 			return {
 				id: String(r.id),
 				absenceId: String(r.absenceId),
@@ -116,14 +118,16 @@ export const GET: RequestHandler = async ({ url }) => {
 				validationDate: r.validationDate ?? null
 			};
 		});
-
+		logWithUser(event, 'info', 'Fetched justifications | ' + JSON.stringify({ justifications, count, page, limit }));
 		return createPaginatedResponse(justifications, count, page, limit);
 	} catch (error) {
+		logWithUser(event, 'error', 'Failed to fetch justifications | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to fetch justifications');
 	}
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async (event) => {
+	const { request } = event;
 	try {
 		const formData = await request.formData();
 		const studentIdParam = formData.get('studentId') as string;
@@ -131,10 +135,12 @@ export const POST: RequestHandler = async ({ request }) => {
 		const fileUrl = formData.get('fileUrl') as string | null;
 
 		if (!studentIdParam || !absenceId) {
+			logWithUser(event, 'warn', 'Missing required fields in justification submission | ' + JSON.stringify({ studentIdParam, absenceId }));
 			return json({ error: 'studentId and absenceId are required' }, { status: 400 });
 		}
 
 		if (!fileUrl) {
+			logWithUser(event, 'warn', 'Missing fileUrl in justification submission | ' + JSON.stringify({ studentIdParam, absenceId }));
 			return json({ error: 'fileUrl is required' }, { status: 400 });
 		}
 
@@ -148,6 +154,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
 
 		if (!student?.ID) {
+			logWithUser(event, 'warn', 'Student record not found for justification submission | ' + JSON.stringify({ studentIdParam }));
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -160,6 +167,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 		const absence = (absenceRows as unknown[])[0] as Record<string, unknown> | undefined;
 		if (!absence?.id) {
+			logWithUser(event, 'warn', 'Absence record not found for justification submission | ' + JSON.stringify({ absenceId, actualStudentId }));
 			return json({ error: 'Absence not found for this student' }, { status: 404 });
 		}
 
@@ -169,6 +177,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			[absenceId]
 		);
 		if ((existingRows as unknown[]).length > 0) {
+			logWithUser(event, 'warn', 'Justification already exists for this absence | ' + JSON.stringify({ absenceId }));
 			return json({ error: 'Justification already exists for this absence' }, { status: 409 });
 		}
 
@@ -179,7 +188,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			 VALUES (?, ?, ?, ?)`,
 			[absenceId, fileUrl, currentDate, 0]
 		);
-
+		logWithUser(event, 'info', 'Justification submitted successfully | ' + JSON.stringify({ absenceId, studentId: actualStudentId }));
 		return json(
 			{
 				success: true,
@@ -195,6 +204,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			{ status: 201 }
 		);
 	} catch (error) {
+		logWithUser(event, 'error', 'Failed to submit justification | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to submit justification');
 	}
 };

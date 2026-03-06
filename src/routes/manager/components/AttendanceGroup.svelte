@@ -9,8 +9,12 @@
 	$: if (selectedPromotion) {
 		getAttendanceByGroup();
 	}
-
-	async function getAttendanceByGroup() {
+	/**
+	 * Fetches attendance data for the selected promotion group and updates the component state with the retrieved data.
+	 * @returns {Promise<void>} A promise that resolves when the attendance data has been successfully fetched and the component state has been updated.
+	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+	 */
+	async function getAttendanceByGroup(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/attendance', {
 				method: 'POST',
@@ -36,7 +40,7 @@
 				<span
 					class="font-semibold {group.attendanceRate >= 90
 						? 'text-green-600'
-						: group.attendanceRate >= 80
+						: group.attendanceRate >= 70
 							? 'text-yellow-500'
 							: 'text-red-500'}">{group.attendanceRate}%</span
 				>

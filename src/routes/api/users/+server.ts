@@ -4,8 +4,9 @@ import bcrypt from 'bcryptjs';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
 import {sendMail} from '$lib/utils/send-mail';
+import {logWithUser} from '$lib/server/logger';
 
-export async function GET({ request }: RequestEvent) {
+export async function GET({ request, ...event }: RequestEvent) {
 	try {
 		const action = request.headers.get('X-Action');
 		if (action === 'getAllStudents') {
@@ -13,6 +14,7 @@ export async function GET({ request }: RequestEvent) {
 				"SELECT u.ID, u.PRENOM, u.NOM, u.MOT_DE_PASSE, u.TELEPHONE, u.EMAIL_UNIVERSITAIRE, u.ROLES FROM UTILISATEUR u  LEFT JOIN ETUDIANT e ON u.ID = e.ID_UTILISATEUR WHERE ROLES = 'ETUDIANT'"
 			);
 			if (rows.length == 0) {
+				logWithUser(event as RequestEvent, 'info', 'No students found in the database.');
 				return new Response(JSON.stringify({ message: 'Table Vide' }), {
 					status: 400
 				});
@@ -26,6 +28,7 @@ export async function GET({ request }: RequestEvent) {
 				univEmail: u.EMAIL_UNIVERSITAIRE,
 				role: u.ROLES
 			}));
+			logWithUser(event as RequestEvent, 'info', `Students retrieved successfully. Total students: ${userTab.length}.`);
 			return new Response(
 				JSON.stringify({
 					message: 'Étudiants récupérés avec succès',
@@ -35,6 +38,7 @@ export async function GET({ request }: RequestEvent) {
 		}
 		const [rows] = await pool.query<RowDataPacket[] & User[]>('SELECT * FROM UTILISATEUR');
 		if (rows.length == 0) {
+			logWithUser(event as RequestEvent, 'info', 'No users found in the database.');
 			return new Response(JSON.stringify({ message: 'Table Vide' }), {
 				status: 400
 			});
@@ -48,6 +52,7 @@ export async function GET({ request }: RequestEvent) {
 			univEmail: u.EMAIL_UNIVERSITAIRE,
 			role: u.ROLES
 		}));
+		logWithUser(event as RequestEvent, 'info', `Users retrieved successfully. Total users: ${userTab.length}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur récupérer avec succès',
@@ -55,13 +60,14 @@ export async function GET({ request }: RequestEvent) {
 			})
 		);
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error fetching users: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});
 	}
 }
 
-export async function POST({ request }: RequestEvent) {
+export async function POST({ request, ...event }: RequestEvent) {
 	const { data } = await request.json();
 	const user: User = data;
 	try {
@@ -70,6 +76,7 @@ export async function POST({ request }: RequestEvent) {
 			[user.univEmail]
 		);
 		if (rows.length > 0) {
+			logWithUser(event as RequestEvent, 'warn', `Attempt to create user with existing email: ${user.univEmail}`);
 			return new Response(JSON.stringify({ message: 'Cet email est déjà utilisé.' }), {
 				status: 400
 			});
@@ -90,6 +97,7 @@ export async function POST({ request }: RequestEvent) {
 		} catch (mailError) {
 			console.error('Erreur envoi email création compte', mailError);
 		}
+		logWithUser(event as RequestEvent, 'info', `User with email ${user.univEmail} created successfully.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur créé avec succès. Redirection...'
@@ -97,12 +105,13 @@ export async function POST({ request }: RequestEvent) {
 			{ status: 201 }
 		);
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error creating user with email ${user.univEmail}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});
 	}
 }
-export async function DELETE({ url }: RequestEvent) {
+export async function DELETE({ url, ...event }: RequestEvent) {
 	const userId = Number(url.searchParams.get('userId'));
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
@@ -119,6 +128,7 @@ export async function DELETE({ url }: RequestEvent) {
 			console.error('Erreur envoi email suppression compte', mailError);
 		}
 		await pool.query('DELETE FROM UTILISATEUR WHERE ID = ?', [userId]);
+		logWithUser(event as RequestEvent, 'info', `User with ID ${userId} deleted successfully.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur supprimé avec succès.'
@@ -126,12 +136,13 @@ export async function DELETE({ url }: RequestEvent) {
 			{ status: 200 }
 		);
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error deleting user with ID ${userId}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});
 	}
 }
-export async function PUT({ request }: RequestEvent) {
+export async function PUT({ request, ...event }: RequestEvent) {
 	const { data } = await request.json();
 	const user: User = data;
 	try {
@@ -154,6 +165,7 @@ export async function PUT({ request }: RequestEvent) {
 		} catch (mailError) {
 			console.error('Erreur envoi email mise à jour compte', mailError);
 		}
+		logWithUser(event as RequestEvent, 'info', `User with ID ${user.id} updated successfully.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur mis à jour avec succès.'
@@ -161,6 +173,7 @@ export async function PUT({ request }: RequestEvent) {
 			{ status: 200 }
 		);
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error updating user with ID ${user.id}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

@@ -2,7 +2,15 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { alertsGroupRow } from '$lib/models/alertsGroupRow';
-export async function POST({ request }: RequestEvent) {
+import { logWithUser } from '$lib/server/logger';
+/**
+ * Fetches alerts for students in a specific promotion, categorizing them based on their absence patterns and justification timeliness.
+ * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
+ * @return {Response} A response containing the list of alerts for students in the specified promotion, or an error message if the operation fails.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
+
+export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
 		const [rowsAlertsByGroup] = await pool.query<RowDataPacket[]>(
@@ -36,8 +44,10 @@ export async function POST({ request }: RequestEvent) {
 			motif: r.motif,
 			typeAlert: r.typeAlert
 		}));
+		logWithUser(event as RequestEvent, 'info', `Alerts retrieved successfully for promotion ${promotionName} with ${alertsGroup.length} records.`);
 		return new Response(JSON.stringify({ alertsGroup }), { status: 200 });
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error retrieving alerts for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

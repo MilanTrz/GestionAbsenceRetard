@@ -4,8 +4,10 @@ import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
 import bcrypt from 'bcryptjs';
 import type { RowDataPacket } from 'mysql2';
+import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event;
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -28,6 +30,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		const [contactRows] = await pool.query(contactsQuery, [validation.value]);
 		const emergencyContacts = (contactRows as unknown[]).map((row: unknown) => {
 			const c = row as Record<string, unknown>;
+			logWithUser(event, 'info', 'Fetched emergency contact | ' + JSON.stringify({ contactId: c.id, studentId: validation.value }));
 			return {
 				id: c.id,
 				name: c.name || '',
@@ -37,7 +40,7 @@ export const GET: RequestHandler = async ({ url }) => {
 				email: c.email || ''
 			};
 		});
-
+		logWithUser(event, 'info', 'Total emergency contacts fetched | ' + JSON.stringify({ count: emergencyContacts.length, studentId: validation.value }));
 		return json({
 			notificationPreferences: {
 				emailNotifications: true,
@@ -47,6 +50,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			emergencyContacts
 		});
 	} catch (error) {
+		logWithUser(event, 'error', 'Failed to fetch settings | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to fetch settings');
 	}
 };
@@ -69,15 +73,18 @@ export const PATCH: RequestHandler = async ({ request, url }) => {
 				WHERE ID_USER = ?
 			`;
 			await pool.query(prefQuery, [emailNotifications ? 1 : 0, smsNotifications ? 1 : 0, reminders ? 1 : 0, validation.value]);
+			logWithUser(event, 'info', 'Updated notification preferences | ' + JSON.stringify({ studentId: validation.value, notificationPreferences }));
 		}
-
+		logWithUser(event, 'info', 'Settings updated successfully | ' + JSON.stringify({ studentId: validation.value }));
 		return json({ success: true, message: 'Settings updated successfully' });
 	} catch (error) {
+		logWithUser(event, 'error', 'Failed to update settings | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to update settings');
 	}
 };
 
-export const POST: RequestHandler = async ({ request, url }) => {
+export const POST: RequestHandler = async (event) => {
+	const { request, url } = event;
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -95,6 +102,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			`;
 			const [result] = await pool.query(insertQuery, [actualStudentId, name, firstName, relation, phone, email]);
 			const insertResult = result as { insertId: number };
+			logWithUser(event, 'info', 'Added new emergency contact | ' + JSON.stringify({ contactId: insertResult.insertId, studentId: actualStudentId }));
 			return json({
 				success: true,
 				contact: {
@@ -116,6 +124,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				WHERE ID = ? AND ID_ETUDIANT = ?
 			`;
 			await pool.query(updateQuery, [name, firstName, relation, phone, email, id, actualStudentId]);
+			logWithUser(event, 'info', 'Updated emergency contact | ' + JSON.stringify({ contactId: id, studentId: actualStudentId }));
 			return json({ success: true, message: 'Contact updated' });
 		}
 
@@ -123,11 +132,13 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			const { id } = contact;
 			const deleteQuery = `DELETE FROM CONTACT_URGENCE WHERE id = ? AND ID_ETUDIANT = ?`;
 			await pool.query(deleteQuery, [id, actualStudentId]);
+			logWithUser(event, 'info', 'Deleted emergency contact | ' + JSON.stringify({ contactId: id, studentId: actualStudentId }));
 			return json({ success: true, message: 'Contact deleted' });
 		}
 
 		if (action === 'change_password') {
 			if (!oldPassword || !newPassword) {
+				logWithUser(event, 'warn', 'Missing password fields in change password request | ' + JSON.stringify({ studentId: actualStudentId }));
 				return json({ error: 'Missing password fields' }, { status: 400 });
 			}
 
@@ -139,6 +150,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				);
 
 				if (userRows.length === 0) {
+					logWithUser(event, 'warn', 'User record not found for change password request | ' + JSON.stringify({ studentId: actualStudentId }));
 					return json({ error: 'User not found' }, { status: 404 });
 				}
 
@@ -147,6 +159,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				// Verify old password
 				const isOldPasswordValid = await bcrypt.compare(oldPassword, currentPasswordHash);
 				if (!isOldPasswordValid) {
+					logWithUser(event, 'warn', 'Incorrect old password in change password request | ' + JSON.stringify({ studentId: actualStudentId }));
 					return json({ error: 'Ancien mot de passe incorrect' }, { status: 400 });
 				}
 
@@ -158,15 +171,17 @@ export const POST: RequestHandler = async ({ request, url }) => {
 					'UPDATE UTILISATEUR SET MOT_DE_PASSE = ? WHERE ID = ?',
 					[hashedNewPassword, actualStudentId]
 				);
-
+				logWithUser(event, 'info', 'Password changed successfully | ' + JSON.stringify({ studentId: actualStudentId }));
 				return json({ success: true, message: 'Mot de passe modifié avec succès' });
 			} catch (err) {
+				logWithUser(event, 'error', 'Failed to change password | ' + JSON.stringify({ error: err, studentId: actualStudentId }));
 				return createErrorResponse(err, 'Failed to change password');
 			}
 		}
-
+		logWithUser(event, 'warn', 'Invalid action in settings request | ' + JSON.stringify({ action, studentId: actualStudentId }));
 		return json({ error: 'Invalid action' }, { status: 400 });
 	} catch (error) {
+		logWithUser(event, 'error', 'Failed to manage emergency contacts | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to manage emergency contacts');
 	}
 };

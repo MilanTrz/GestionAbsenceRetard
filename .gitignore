@@ -1,5 +1,8 @@
 test-results
 node_modules
+.VSCodeCounter
+.storybook
+logs/
 # Output
 .output
 .vercel
@@ -22,3 +25,6 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 /static/uploads
+
+*storybook.log
+storybook-static

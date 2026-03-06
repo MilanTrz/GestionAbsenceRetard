@@ -2,7 +2,15 @@ import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { attendanceGroupRow } from '$lib/models/attendanceGroupRow';
-export async function POST({ request }: RequestEvent) {
+import { logWithUser } from '$lib/server/logger';
+/**
+ * Fetches attendance rates for groups in a specific promotion, calculating the attendance rate based on the total presences and absences for each group.
+ * @param {RequestEvent} event - The incoming request event containing the promotion name in the JSON body.
+ * @return {Response} A response containing the list of attendance rates for groups in the specified promotion, or an error message if the operation fails.
+ * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
+ */
+
+export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
 		const [groups] = await pool.query<RowDataPacket[]>(
@@ -49,10 +57,12 @@ export async function POST({ request }: RequestEvent) {
 			});
 		}
 		attendanceGroup.sort((a, b) => b.attendanceRate - a.attendanceRate);
+		logWithUser(event as RequestEvent, 'info', `Attendance data retrieved successfully for promotion ${promotionName} with ${attendanceGroup.length} groups.`);
 		return new Response(JSON.stringify({ attendanceGroup }), {
 			status: 200
 		});
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error retrieving attendance data for promotion ${promotionName}: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

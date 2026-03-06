@@ -4,8 +4,10 @@ import pool from '$lib/server/db';
 import type { DashboardAbsenceRow } from '$lib/types/dashboard';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
 import { getSemesterDateRange } from '$lib/server/attendance-helpers';
+import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event;
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -170,12 +172,13 @@ export const GET: RequestHandler = async ({ url }) => {
 				message: `${row.type} - ${courseLabel} du ${formattedDate}`
 			};
 		});
-
+		logWithUser(event, 'info', 'Fetched dashboard data | ' + JSON.stringify({ absenceHistory, alerts }));
 		return json({
 			absenceHistory,
 			alerts
 		});
 	} catch (error) {
+		logWithUser(event, 'error', 'Failed to fetch dashboard data | ' + JSON.stringify({ error }));
 		return createErrorResponse(error, 'Failed to fetch dashboard data');
 	}
 };
