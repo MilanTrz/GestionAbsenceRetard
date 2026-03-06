@@ -1,9 +1,9 @@
-import type { Groupe } from './Group';
+import type { Group } from './Group';
 
 export interface Formation {
 	nom: string;
 	annee: number;
-	groupes: Groupe[];
+	groupes: Group[];
 }
 
 export interface FormationIncident {

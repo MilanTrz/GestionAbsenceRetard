@@ -4,9 +4,10 @@ import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
 import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event.request;
 	try {
-		const studentId = url.searchParams.get('studentId');
+		const studentId = new URL(url).searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
@@ -42,13 +43,13 @@ export const GET: RequestHandler = async ({ url }) => {
 				type: r.TYPE
 			};
 		});
-		logWithUser(event as RequestEvent, 'info', `Notifications for student ID ${validation.value} retrieved successfully. Total notifications: ${notifications.length}.`);
+		logWithUser(event, 'info', `Notifications for student ID ${validation.value} retrieved successfully. Total notifications: ${notifications.length}.`);
 		return json({
 			notifications,
 			total: notifications.length
 		});
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error fetching notifications: ${error}`);
+		logWithUser(event, 'error', `Error fetching notifications: ${error}`);
 		return createErrorResponse(error, 'Failed to fetch notifications');
 	}
 };

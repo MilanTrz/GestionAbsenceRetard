@@ -55,7 +55,8 @@ export const GET: RequestHandler = async (event) => {
 	}
 };
 
-export const PATCH: RequestHandler = async ({ request, url }) => {
+export const PATCH: RequestHandler = async (event) => {
+	const { request, url } = event;
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');

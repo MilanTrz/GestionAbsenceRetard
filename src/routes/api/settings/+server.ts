@@ -1,6 +1,6 @@
 import pool from '$lib/server/db.js';
 import { logWithUser } from '$lib/server/logger';
-import type { RequestEvent } from './$types';
+import type { RequestEvent } from '@sveltejs/kit';
 
 export async function PUT({ request, ...event }:RequestEvent) {
 	const { alertDelay, justificationDeadline, delayThreshold } = await request.json();

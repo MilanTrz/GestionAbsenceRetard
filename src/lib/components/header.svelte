@@ -25,7 +25,7 @@
 		const route = roleRedirectMap[role];
 		if (route) {
 			isMenuOpen = false;
-			goto(resolve(route));
+			goto(resolve(route as any));
 		}
 	}
 
@@ -110,6 +110,3 @@
 		</div>
 	</nav>
 {/if}
-
-<style>
-</style>
