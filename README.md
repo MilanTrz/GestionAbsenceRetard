@@ -1,153 +1,110 @@
 # GestionAbsencesRetards
 
-> A SvelteKit application for managing student absences and tardiness
+> Une application SvelteKit pour gérer les absences et retards des élèves
 
 
-## 🚀 Project Overview
+## 🚀 Présentation du projet
 
-**GestionAbsencesRetards** is a web-based tool designed for schools and administrators to track, report, and analyse student absences and late arrivals. The application provides a clean, responsive interface with role‑based views for managers, secretaries, teachers and students.
+**GestionAbsencesRetards** est un outil web destiné aux établissements scolaires et aux administrateurs pour suivre, déclarer et analyser les absences et les retards des élèves. L’application offre une interface claire et réactive avec des vues basées sur les rôles : administrateur, secrétaire, enseignant et étudiant.
 
-Built using:
+Développée avec :
 
-- **SvelteKit** with TypeScript for the front-end
-- **Node.js** (Vite) for bundling and development
-- **Playwright** & **Vitest** for end-to-end and unit testing
-- A simple **API server** in `src/server` that handles data operations (currently file-based / mock)
-
-> This repository is part of a university project (SAE) created in March 2026.
+- **SvelteKit** et TypeScript pour le front-end
+- **Node.js** (Vite) pour le bundling et le développement
+- **Playwright** & **Vitest** pour les tests end-to-end et unitaires
+- Un simple **serveur API** dans `src/server` qui gère les opérations de données (actuellement basé sur des fichiers / mock)
 
 
-## 🛠 Features
+## 🛠 Fonctionnalités
 
-- Authentication and role-based routing (admin, manager, secretary, teacher, student)
-- Import/Export CSV of users, absences, and tardiness
-- Interactive dashboards with charts
-- Attendance history and statistics per formation / group
-- Notification system for students and staff
-- Configurable reasons and semesters
+- Authentification et routage basé sur les rôles (administrateur, secrétaire, enseignant, étudiant)
+- Import/Export CSV des utilisateurs, absences et retards
+- Tableaux de bord interactifs avec graphiques
+- Historique de présence et statistiques par formation/groupe
+- Système de notifications pour élèves et personnel
 
 
-## 📁 Repository Structure
+## 📁 Structure du dépôt
 
 ```
 src/
-├─ lib/           # reusable components & utilities
-├─ routes/        # SvelteKit pages & endpoints
-├─ server/        # backend helpers and mock DB
-├─ store/         # Svelte writable stores
-├─ models/        # TypeScript models & types
+├─ lib/           # composants et utilitaires réutilisables
+├─ routes/        # pages & endpoints SvelteKit
+├─ server/        # helpers backend et base mock
+├─ store/         # stores Svelte persistants
+├─ models/        # modèles & types TypeScript
 ```
 
-Other top-level files include configuration for ESLint, Playwright, Vitest and Vite.
 
 
-## 💻 Getting Started
+## 💻 Mise en route
 
-### Prerequisites
+### Prérequis
 
 - Node.js ≥ 18 (LTS)
-- npm or yarn
+- npm
 
 ### Installation
 
 ```bash
-# clone the repository
+# cloner le dépôt
 git clone https://forge.univ-lyon1.fr/nexus-portal/gestion-des-absences/gestionabsencesretards.git
 cd gestionabsencesretards
 
-# install dependencies
-npm install   # or yarn
+# installer les dépendances
+npm install
 ```
 
-### Development
+### Développement
 
-Start the dev server with live reload:
+Lancer le serveur de développement avec rechargement à chaud :
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. API endpoints are proxied from `src/routes/api`.
+Ouvrez `http://localhost:5173` dans votre navigateur. 
 
 
-## ⚙️ Configuration
 
-Most settings are managed via environment variables in a `.env` file at the project root. Examples:
+## ✅ Tests
 
-```
-VITE_API_BASE=/api
-```
-
-(add any additional variables your deployment requires)
-
-
-## ✅ Testing
-
-Run unit and integration tests (Vitest + SvelteKit):
+Lancer les tests unitaires et d’intégration (pas encoe opérationnel) :
 
 ```bash
 npm run test
 ```
 
-Launch end-to-end suites with Playwright:
+Démarrer les suites end-to-end avec Playwright :
 
 ```bash
 npm run test:e2e
 ```
 
 
-## 📦 Building for Production
+## 📦 Construction pour la production
 
 ```bash
 npm run build
 ```
 
-The output is placed in `build/` and can be served by any static host or Node server.
+La sortie est placée dans `build/` et peut être servie par n’importe quel hébergement statique ou serveur Node.
 
 
-## 📣 Usage Examples
+## 📣 Exemple d’utilisation
 
-The application is primarily a browser UI. After logging in, users are redirected depending on their role:
+L’application s’utilise principalement via l’interface web. Après la connexion, les utilisateurs sont redirigés selon leur rôle :
 
-1. **Manager** – full access, user management, imports/exports, statistics.
-2. **Secretary** – record absences, view group lists, print convocations.
-3. **Teacher** – mark attendance, see their courses.
-4. **Student** – view own absence history and notifications.
-
-See `src/routes` for route names and API endpoints.
+1. **Administrateur** – accès complet, gestion des utilisateurs, imports/exports, statistiques.
+2. **Secrétaire** – enregistrement des absences, consultation des listes de groupe, impression de convocations.
+3. **Enseignant** – visualisation de ses cours et des etudiants absents à ces derniers.
+4. **Étudiant** – consultation de son historique d’absences et notifications, ajout de justificatif pour ses absences.
 
 
-## 👥 Contributing
+## 🧑‍🤝‍🧑 Auteurs & Remerciements
 
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repo and create a feature branch.
-2. Run tests locally and ensure they pass.
-3. Submit a merge request with a clear description.
-
-Linting is configured via ESLint. Run `npm run lint` before committing.
-
-
-## 📄 License
-
-This project is released under the **MIT License**. See [LICENSE](LICENSE) for details.
-
-
-## 🗺 Roadmap
-
-- Switch to a real database (PostgreSQL / SQLite)
-- Add email/sms notifications
-- Improve mobile layout
-- Deploy to a public URL
-
-
-## 🧑‍🤝‍🧑 Authors & Acknowledgments
-
-Developed by students of Université Lyon 1 for the Semestre 5 SAE project.
-
-Special thanks to the teaching staff and peers who provided feedback.
-
+Développé par Milan Trzepalkowki, Killian Duboucher et Timothée Razafindranary pour le projet SAE Semestre 5 & 6.
 
 ---
 
-*Last updated: March 2026*
+*Dernière mise à jour : mars 2026*
