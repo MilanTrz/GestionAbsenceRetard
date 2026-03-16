@@ -3,8 +3,10 @@ import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import type { RowDataPacket } from 'mysql2';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from './$types';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url,...event }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
@@ -50,8 +52,10 @@ export const GET: RequestHandler = async ({ url }) => {
 				}
 			];
 		});
+		logWithUser(event as RequestEvent, 'info', `Semesters for student ID ${validation.value} retrieved successfully. Total semesters: ${semesters.length}.`);
 		return json({ semesters });
 	} catch (error) {
+		logWithUser(event as RequestEvent, 'error', `Error fetching semesters for student ID : ${error}`);
 		return createErrorResponse(error, 'Error fetching semesters');
 	}
 };

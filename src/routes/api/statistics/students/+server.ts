@@ -1,8 +1,10 @@
 import pool from '$lib/server/db';
 import type { Formation } from '$lib/models/Formation';
 import type { FormationRow } from '$lib/models/FormationRow';
+import { logWithUser } from '$lib/server/logger';
+import type { RequestEvent } from '@sveltejs/kit';
 
-export async function GET() {
+export async function GET(event: RequestEvent) {
 	try {
 		const [rows] = await pool.query<FormationRow[]>(`
     SELECT  
@@ -38,7 +40,7 @@ export async function GET() {
 		}, {});
 
 		const formationsArray: Formation[] = Object.values(formations);
-
+		logWithUser(event, 'info', `Formations statistics retrieved successfully. Total formations: ${formationsArray.length}.`);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur récupérer avec succès',
@@ -46,6 +48,7 @@ export async function GET() {
 			})
 		);
 	} catch (error) {
+		logWithUser(event, 'error', `Error fetching formations statistics: ${error}`);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

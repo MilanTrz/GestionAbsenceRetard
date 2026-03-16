@@ -43,7 +43,7 @@
 		try {
 			isLoading = true;
 			error = null;
-			const response = await fetch(`/student/api/statistics?studentId=${studentId}`);
+			const response = await fetch(`/api/students/statistics?studentId=${studentId}`);
 			if (!response.ok) throw new Error('Failed to fetch statistics');
 			const data = await response.json();
 

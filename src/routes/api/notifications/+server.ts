@@ -2,14 +2,15 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import pool from '$lib/server/db';
 import { validateRequired, createErrorResponse } from '$lib/server/api-helpers';
+import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (event) => {
+	const { url } = event.request;
 	try {
-		const studentId = url.searchParams.get('studentId');
+		const studentId = new URL(url).searchParams.get('studentId');
 		const validation = validateRequired(studentId, 'studentId');
 		if (!validation.valid) return validation.response;
 
-		// Fetch recent notifications for the student (last 10)
 		const notificationsQuery = `
 			SELECT 
 				ID,
@@ -28,7 +29,7 @@ export const GET: RequestHandler = async ({ url }) => {
 
 		const [rows] = await pool.execute(notificationsQuery, [validation.value]);
 
-		// Format response
+	
 		const notifications = (rows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			return {
@@ -42,12 +43,13 @@ export const GET: RequestHandler = async ({ url }) => {
 				type: r.TYPE
 			};
 		});
-
+		logWithUser(event, 'info', `Notifications for student ID ${validation.value} retrieved successfully. Total notifications: ${notifications.length}.`);
 		return json({
 			notifications,
 			total: notifications.length
 		});
 	} catch (error) {
+		logWithUser(event, 'error', `Error fetching notifications: ${error}`);
 		return createErrorResponse(error, 'Failed to fetch notifications');
 	}
 };

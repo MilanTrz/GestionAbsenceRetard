@@ -100,6 +100,20 @@ L’application s’utilise principalement via l’interface web. Après la conn
 3. **Enseignant** – visualisation de ses cours et des etudiants absents à ces derniers.
 4. **Étudiant** – consultation de son historique d’absences et notifications, ajout de justificatif pour ses absences.
 
+### 🌐 Live Application
+
+The application is available at **https://nexus.tiakin.fr**
+
+**Test Accounts by Role:**
+
+| Login | Password | Role | Description |
+|-------|----------|------|-------------|
+| p2537184 | test | **Étudiant** | Student account |
+| p2502231 | test | **Administrateur** | Administrator account |
+| p2594348 | test | **Resp. & Ense.** | Manager & Teacher account |
+| p2594349 | test | **Enseignant** | Teacher account |
+| p2594351 | test | **Secrétariat** | Secretary account |
+
 
 ## 🧑‍🤝‍🧑 Auteurs & Remerciements
 

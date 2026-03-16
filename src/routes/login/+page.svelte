@@ -4,6 +4,7 @@
 	import type { sessionData } from '$lib/store/sessionStore';
 	import { onMount } from 'svelte';
 	import logoLogin from '$lib/assets/loginImage/logo_login_page.png';
+	import { resolve } from '$app/paths';
 
 	let specialIdUser: string = '';
 	let passwordUser: string = '';
@@ -27,23 +28,23 @@
 			.filter(Boolean);
 
 		if (roles.includes('ADMINISTRATEUR')) {
-			goto('/admin');
+			goto(resolve('/admin'));
 			return;
 		}
 		if (roles.includes('SECRETAIRE')) {
-			goto('/secretary');
+			goto(resolve('/secretary'));
 			return;
 		}
 		if (roles.includes('RESPONSABLE')) {
-			goto('/manager');
+			goto(resolve('/manager'));
 			return;
 		}
 		if (roles.includes('ENSEIGNANT')) {
-			goto('/teacher');
+			goto(resolve('/teacher'));
 			return;
 		}
 		if (roles.includes('ETUDIANT')) {
-			goto('/student');
+			goto(resolve('/student'));
 			return;
 		}
 	}
@@ -190,7 +191,7 @@
 			<p class="mb-4 text-sm text-gray-600">
 				Vous devez demander un accès auprès de votre administrateur pour utiliser ce système.
 			</p>
-			<a href="/">
+			<a href={resolve('/')}>
 				<button
 					type="button"
 					class="inline-flex items-center rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"

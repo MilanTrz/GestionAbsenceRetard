@@ -2,6 +2,7 @@ import { redirect, type Handle } from '@sveltejs/kit';
 import jwt from 'jsonwebtoken';
 
 const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
+const EXPORT_ABSENT_PASSWORD = process.env.EXPORT_ABSENT_PASSWORD;
 
 const roleRedirectMap: Record<string, string> = {
 	ADMINISTRATEUR: '/admin',
@@ -47,6 +48,22 @@ function isPublicAsset(pathname: string) {
 	);
 }
 
+function canAccessExportAbsentWithPassword(event: Parameters<Handle>[0]['event']) {
+	const normalizedPathname = event.url.pathname.replace(/\/+$/, '') || '/';
+	const isExportAbsentRoute = normalizedPathname === '/api/export/exportAbsent';
+
+	if (!isExportAbsentRoute) {
+		return false;
+	}
+
+	if (!EXPORT_ABSENT_PASSWORD) {
+		return false;
+	}
+
+	const providedPassword = event.url.searchParams.get('token');
+	return providedPassword === EXPORT_ABSENT_PASSWORD;
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get('session');
 	const pathname = event.url.pathname;
@@ -67,7 +84,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	if (!event.locals.user) {
-		if (publicPaths.has(pathname) || pathname.startsWith('/api/auth/check')) {
+		if (
+			publicPaths.has(pathname) ||
+			pathname.startsWith('/api/auth/check') ||
+			canAccessExportAbsentWithPassword(event)
+		) {
 			return resolve(event);
 		}
 

@@ -43,7 +43,7 @@
 	const fetchContacts = async () => {
 		try {
 			isLoadingContacts = true;
-			const response = await fetch(`/student/api/settings?studentId=${studentId}`);
+			const response = await fetch(`/api/students/settings?studentId=${studentId}`);
 			if (!response.ok) throw new Error('Failed to fetch settings');
 			const data = await response.json();
 
@@ -61,7 +61,7 @@
 	// Save preferences
 	const savePreferences = async () => {
 		try {
-			const response = await fetch(`/student/api/settings?studentId=${studentId}`, {
+			const response = await fetch(`/api/students/settings?studentId=${studentId}`, {
 				method: 'PATCH',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -88,7 +88,7 @@
 		}
 
 		try {
-			const response = await fetch(`/student/api/settings?studentId=${studentId}`, {
+			const response = await fetch(`/api/students/settings?studentId=${studentId}`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -114,7 +114,7 @@
 		const contact = emergencyContacts[currentContactIndex];
 
 		try {
-			const response = await fetch(`/student/api/settings?studentId=${studentId}`, {
+			const response = await fetch(`/api/students/settings?studentId=${studentId}`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -145,7 +145,7 @@
 		if (!confirm('Êtes-vous sûr de vouloir supprimer ce contact ?')) return;
 
 		try {
-			const response = await fetch(`/student/api/settings?studentId=${studentId}`, {
+			const response = await fetch(`/api/students/settings?studentId=${studentId}`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -197,7 +197,7 @@
 		}
 
 		try {
-			const response = await fetch(`/student/api/settings?studentId=${studentId}`, {
+			const response = await fetch(`/api/students/settings?studentId=${studentId}`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
