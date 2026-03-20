@@ -1,61 +1,69 @@
 import type { RowDataPacket } from 'mysql2';
-import type { User } from '$lib/models/User';
+import type { User, UserPublic, UserRow } from '$lib/models/User';
 import bcrypt from 'bcryptjs';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
 import {sendMail} from '$lib/utils/send-mail';
 import {logWithUser} from '$lib/server/logger';
 
+function mapUserRow(row: UserRow, includePassword: boolean): User | UserPublic {
+	const baseUser: UserPublic = {
+		id: row.ID,
+		name: row.PRENOM,
+		lastName: row.NOM,
+		phone: row.TELEPHONE,
+		univEmail: row.EMAIL_UNIVERSITAIRE,
+		role: row.ROLES
+	};
+
+	if (!includePassword) {
+		return baseUser;
+	}
+
+	return {
+		...baseUser,
+		password: row.MOT_DE_PASSE ?? ''
+	};
+}
+
 export async function GET({ request, ...event }: RequestEvent) {
 	try {
 		const action = request.headers.get('X-Action');
-		if (action === 'getAllStudents') {
-			const [rows] = await pool.query<RowDataPacket[] & User[]>(
-				"SELECT u.ID, u.PRENOM, u.NOM, u.MOT_DE_PASSE, u.TELEPHONE, u.EMAIL_UNIVERSITAIRE, u.ROLES FROM UTILISATEUR u  LEFT JOIN ETUDIANT e ON u.ID = e.ID_UTILISATEUR WHERE ROLES = 'ETUDIANT'"
-			);
-			if (rows.length == 0) {
-				logWithUser(event as RequestEvent, 'info', 'No students found in the database.');
-				return new Response(JSON.stringify({ message: 'Table Vide' }), {
-					status: 400
-				});
-			}
-			const userTab: User[] = rows.map((u) => ({
-				id: u.ID,
-				name: u.PRENOM,
-				lastName: u.NOM,
-				password: u.MOT_DE_PASSE,
-				phone: u.TELEPHONE,
-				univEmail: u.EMAIL_UNIVERSITAIRE,
-				role: u.ROLES
-			}));
-			logWithUser(event as RequestEvent, 'info', `Students retrieved successfully. Total students: ${userTab.length}.`);
-			return new Response(
-				JSON.stringify({
-					message: 'Étudiants récupérés avec succès',
-					userTab
-				})
-			);
-		}
-		const [rows] = await pool.query<RowDataPacket[] & User[]>('SELECT * FROM UTILISATEUR');
+		const isStudentsAction = action === 'getAllStudents' || action === 'getAllStudentsPrivate';
+		const isPrivateAction = action === 'getAllPrivate' || action === 'getAllStudentsPrivate';
+
+		const selectedColumns = isPrivateAction
+			? 'u.ID, u.PRENOM, u.NOM, u.MOT_DE_PASSE, u.TELEPHONE, u.EMAIL_UNIVERSITAIRE, u.ROLES'
+			: 'u.ID, u.PRENOM, u.NOM, u.TELEPHONE, u.EMAIL_UNIVERSITAIRE, u.ROLES';
+		const whereClause = isStudentsAction ? " WHERE u.ROLES = 'ETUDIANT'" : '';
+
+		const [rows] = await pool.query<Array<RowDataPacket & UserRow>>(
+			`SELECT ${selectedColumns} FROM UTILISATEUR u${whereClause}`
+		);
+
 		if (rows.length == 0) {
-			logWithUser(event as RequestEvent, 'info', 'No users found in the database.');
+			logWithUser(
+				event as RequestEvent,
+				'info',
+				isStudentsAction ? 'No students found in the database.' : 'No users found in the database.'
+			);
 			return new Response(JSON.stringify({ message: 'Table Vide' }), {
 				status: 400
 			});
 		}
-		const userTab: User[] = rows.map((u) => ({
-			id: u.ID,
-			name: u.PRENOM,
-			lastName: u.NOM,
-			password: u.MOT_DE_PASSE,
-			phone: u.TELEPHONE,
-			univEmail: u.EMAIL_UNIVERSITAIRE,
-			role: u.ROLES
-		}));
-		logWithUser(event as RequestEvent, 'info', `Users retrieved successfully. Total users: ${userTab.length}.`);
+
+		const userTab = rows.map((row) => mapUserRow(row, isPrivateAction));
+		const scopeLabel = isStudentsAction ? 'Students' : 'Users';
+		const visibilityLabel = isPrivateAction ? 'private' : 'public';
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`${scopeLabel} (${visibilityLabel}) retrieved successfully. Total: ${userTab.length}.`
+		);
+
 		return new Response(
 			JSON.stringify({
-				message: 'Utilisateur récupérer avec succès',
+				message: `${isStudentsAction ? 'Étudiants' : 'Utilisateurs'} récupérés avec succès (${visibilityLabel}).`,
 				userTab
 			})
 		);
@@ -72,7 +80,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 	const user: User = data;
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
-			'SELECT * FROM UTILISATEUR WHERE EMAIL_UNIVERSITAIRE = ?',
+			'SELECT ID FROM UTILISATEUR WHERE EMAIL_UNIVERSITAIRE = ?',
 			[user.univEmail]
 		);
 		if (rows.length > 0) {
