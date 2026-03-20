@@ -3,25 +3,24 @@
   import SelectFilters from '$lib/components/teacher/SelectFilters.svelte';
   import AbsentsStudents from '$lib/components/teacher/AbsentsStudents.svelte';
   import IndividualStudent from '$lib/components/teacher/IndividualStudent.svelte';
+  import DeclareAbsences from '$lib/components/teacher/DeclareAbsences.svelte';
+  import DsRetake from '$lib/components/teacher/RetakeDS.svelte';
 
   let classes: { id: string; label: string }[] = [];
   let selectedClass = '';
-
   let courses: { id: string; label: string }[] = [];
   let selectedCourse = '';
-
   let seances: { id: string; label: string }[] = [];
   let selectedSeance = '';
-
   let absentsStudents: any[] = [];
   let selectedStudentId = '';
-
   let nextSeance: { id: string; label: string } | null = null;
   let nextAbsentsStudents: any[] = [];
-
   let dsAbsentsStudents: any[] = [];
   let dsNextAbsentsStudents: any[] = [];
   let dsGlobalAbsentsStudents: any[] = [];
+  $: console.log('dsGlobalAbsentsStudents:', dsGlobalAbsentsStudents);
+
 
   $: dsToCatchUpStudents = Array.from(
     new Map(
@@ -57,35 +56,26 @@
     });
 
     if (!res.ok) return;
-
     const data = await res.json();
 
     classes = data.classes ?? [];
     selectedClass = String(data.selectedClassId ?? selectedClass);
-
     courses = data.courses ?? [];
     selectedCourse = String(data.selectedCourseId ?? selectedCourse);
-
     seances = data.seances ?? [];
     selectedSeance = String(data.selectedSeanceId ?? selectedSeance);
-
     absentsStudents = data.absentsStudents ?? [];
-
     nextSeance = data.nextSeance ? { id: String(data.nextSeance.id), label: data.nextSeance.label } : null;
-
     nextAbsentsStudents = data.nextAbsentsStudents ?? [];
-
     dsAbsentsStudents = data.dsAbsentsStudents ?? [];
     dsNextAbsentsStudents = data.dsNextAbsentsStudents ?? [];
     dsGlobalAbsentsStudents = data.dsGlobalAbsentsStudents ?? [];
-
     individualStudent = data.individualStudent ?? individualStudent;
   }
 
   async function loadIndividualStudent(studentRow: any) {
     const studentId = studentRow?.idEtudiant ?? studentRow?.id ?? null;
     if (!studentId) return;
-
     selectedStudentId = String(studentId);
     await loadTeacher({ studentId: selectedStudentId });
   }
@@ -106,6 +96,8 @@
   </header>
 
   <main class="space-y-8 p-6 lg:p-8">
+
+    <!-- Filtres -->
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div class="border-b border-slate-100 px-6 py-4">
         <h2 class="text-lg font-semibold text-slate-900">Filtres</h2>
@@ -122,10 +114,32 @@
           on:groupChange={() => loadTeacher({ classId: selectedClass })}
           on:courseChange={() => loadTeacher({ courseId: selectedCourse })}
           on:seanceChange={() => loadTeacher({ seanceId: selectedSeance })}
+          on:selectStudent={(e) => loadIndividualStudent(e.detail)}
         />
       </div>
     </section>
 
+    <!-- Déclarer des absences -->
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="text-lg font-semibold text-slate-900">Déclarer des absences</h2>
+        <p class="text-sm text-slate-500">
+          {#if selectedSeance}
+            Coche les étudiants absents puis enregistre
+          {:else}
+            Sélectionne une séance dans les filtres
+          {/if}
+        </p>
+      </div>
+      <div class="px-6 py-4">
+        <DeclareAbsences
+          {selectedSeance}
+          on:saved={() => loadTeacher({ seanceId: selectedSeance })}
+        />
+      </div>
+    </section>
+
+    <!-- Absents séance courante + prochaine séance -->
     <section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-6 py-4">
@@ -152,7 +166,6 @@
             {/if}
           </p>
         </div>
-
         <div class="px-6 py-4">
           {#if nextSeance}
             <AbsentsStudents
@@ -169,35 +182,37 @@
       </div>
     </section>
 
+    <!-- DS à rattraper tous groupes -->
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div class="border-b border-slate-100 px-6 py-4">
         <h2 class="text-lg font-semibold text-slate-900">DS à rattraper — tous groupes</h2>
         <p class="text-sm text-slate-500">Étudiants à reprogrammer, indépendamment du groupe</p>
       </div>
-
       <div class="px-6 py-4">
-        {#if dsGlobalAbsentsStudents.length === 0}
-          <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
-            Aucun DS à rattraper.
-          </div>
-        {:else}
-          <AbsentsStudents
-            absentsStudent={dsGlobalAbsentsStudents}
-            selectedStudentId={selectedStudentId}
-            on:selectStudent={(e) => loadIndividualStudent(e.detail)}
-          />
-        {/if}
+        <DsRetake
+          dsList={dsGlobalAbsentsStudents}
+          {selectedStudentId}
+          on:selectStudent={(e) => loadIndividualStudent(e.detail)}
+        />
       </div>
     </section>
 
+    <!-- Détails étudiant -->
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div class="border-b border-slate-100 px-6 py-4">
         <h2 class="text-lg font-semibold text-slate-900">Détails étudiant</h2>
         <p class="text-sm text-slate-500">Historique et statistiques</p>
       </div>
       <div class="px-6 py-4">
-        <IndividualStudent student={individualStudent} {selectedClass} {selectedCourse} {selectedSeance} />
+        <IndividualStudent
+          student={individualStudent}
+          {selectedClass}
+          {selectedCourse}
+          {selectedSeance}
+          on:selectStudent={(e) => loadIndividualStudent(e.detail)}
+        />
       </div>
     </section>
+
   </main>
 </div>

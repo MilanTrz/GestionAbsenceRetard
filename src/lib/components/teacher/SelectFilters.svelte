@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
+  import StudentSearch from '$lib/components/teacher/TeacherStudentSearchBar.svelte';
 
   export let classes: Option[] = [];
   export let courses: Option[] = [];
@@ -17,28 +18,19 @@
     groupChange: string;
     courseChange: string;
     seanceChange: string;
+    selectStudent: { idEtudiant: string };
   }>();
 
-  function onGroupChange() {
-    dispatch('groupChange', selectedClass);
-  }
-
-  function onCourseChange() {
-    dispatch('courseChange', selectedCourse);
-  }
-
-  function onSeanceChange() {
-    dispatch('seanceChange', selectedSeance);
-  }
+  function onGroupChange() { dispatch('groupChange', selectedClass); }
+  function onCourseChange() { dispatch('courseChange', selectedCourse); }
+  function onSeanceChange() { dispatch('seanceChange', selectedSeance); }
 </script>
 
 <div class="mb-4 rounded-md border border-slate-200 bg-white p-3 shadow-sm">
   <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">
-        Groupe
-      </label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">Groupe</label>
       <select
         bind:value={selectedClass}
         on:change={onGroupChange}
@@ -51,9 +43,7 @@
     </div>
 
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">
-        Cours
-      </label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">Cours</label>
       <select
         bind:value={selectedCourse}
         on:change={onCourseChange}
@@ -68,9 +58,7 @@
     </div>
 
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">
-        Séance
-      </label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">Séance</label>
       <select
         bind:value={selectedSeance}
         on:change={onSeanceChange}
@@ -84,5 +72,14 @@
       </select>
     </div>
 
+  </div>
+
+  <div class="mt-3">
+    <StudentSearch
+      {selectedClass}
+      {selectedCourse}
+      {selectedSeance}
+      on:selectStudent={(e) => dispatch('selectStudent', e.detail)}
+    />
   </div>
 </div>
