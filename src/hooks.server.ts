@@ -1,7 +1,7 @@
 import { redirect, type Handle } from '@sveltejs/kit';
 import jwt from 'jsonwebtoken';
 
-const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
+const SECRET = process.env.JWT_SECRET;
 const EXPORT_ABSENT_PASSWORD = process.env.EXPORT_ABSENT_PASSWORD;
 
 const roleRedirectMap: Record<string, string> = {
@@ -20,7 +20,7 @@ const protectedRouteRoles: Array<{ prefix: string; roles: string[] }> = [
 	{ prefix: '/student', roles: ['ETUDIANT'] }
 ];
 
-const publicPaths = new Set(['/login', '/']);
+const publicPaths = new Set(['/login', '/', '/api/docs']);
 
 function getRoles(roleValue: string) {
 	return roleValue
@@ -70,6 +70,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	if (token) {
 		try {
+			if (!SECRET) {
+				throw new Error('JWT_SECRET is not configured');
+			}
 			const decoded = jwt.verify(token, SECRET) as { id: number; userRole: string };
 			event.locals.user = { id: decoded.id, userRole: decoded.userRole };
 		} catch {

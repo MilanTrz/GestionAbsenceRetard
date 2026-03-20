@@ -1,7 +1,5 @@
 export interface exportUser {
-	id: number;
-	prenom: string;
-	nom: string;
+	anonymized_id: string;
 	groupe: string;
 	formation: string;
 	nbConvocation: number;
