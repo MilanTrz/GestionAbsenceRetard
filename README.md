@@ -55,6 +55,35 @@ cd gestionabsencesretards
 npm install
 ```
 
+### Base de donnees locale (Docker Compose + SQL)
+
+La base MySQL est lancee via Docker Compose et charge automatiquement le jeu de donnees depuis `database/init/01-nexus.sql`.
+
+1. Demarre la base:
+
+```bash
+docker compose up -d
+```
+
+2. Cree un fichier `.env` a la racine en t'appuyant sur `.env.example`:
+
+```bash
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3307
+MYSQL_USER=nexus
+MYSQL_PASSWORD=nexus
+MYSQL_DATABASE=nexus
+```
+
+3. Si tu veux recharger la base depuis zero:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+Le script SQL d'init est execute uniquement lors de la creation initiale du volume MySQL.
+
 ### Développement
 
 Lancer le serveur de développement avec rechargement à chaud :
