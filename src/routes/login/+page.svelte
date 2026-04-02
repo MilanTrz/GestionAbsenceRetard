@@ -103,6 +103,7 @@
 		const data = await res.json();
 
 		if (data.user?.userRole) {
+			sessionStore.set(data.user, { remember: sessionStore.getRemember() });
 			redirectByRole(data.user.userRole);
 		}
 		

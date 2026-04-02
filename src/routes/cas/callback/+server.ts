@@ -54,10 +54,11 @@ export async function GET(event: RequestEvent) {
 		});
 		console.log(`User ${user.ID} logged in with roles: ${user.ROLES}`);
 		logWithUser(event, 'info', `CAS user ${user.ID} logged in`);
-		throw redirect(303, '/');
 	} catch (error) {
 		const msg = error instanceof Error ? error.message : String(error);
 		logWithUser(event, 'error', `CAS login error: ${msg}`);
 		throw redirect(303, `/login?error=${encodeURIComponent(msg)}`);
 	}
+
+	throw redirect(303, '/');
 }
