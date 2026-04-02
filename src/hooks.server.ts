@@ -20,7 +20,7 @@ const protectedRouteRoles: Array<{ prefix: string; roles: string[] }> = [
 	{ prefix: '/student', roles: ['ETUDIANT'] }
 ];
 
-const publicPaths = new Set(['/login', '/']);
+const publicPaths = new Set(['/login', '/', '/api/cas/login', '/cas/callback']);
 
 function getRoles(roleValue: string) {
 	return roleValue
