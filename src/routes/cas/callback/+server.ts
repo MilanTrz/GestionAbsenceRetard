@@ -11,9 +11,8 @@ const JWT_SECRET = env.JWT_SECRET || 'mon_super_secret_pour_jwt';
 
 async function validateCASTicket(ticket: string) {
 	const validationUrl = `${CAS_BASE_URL}/validate?ticket=${encodeURIComponent(ticket)}&service=${encodeURIComponent(BACKEND_CALLBACK_URL || '')}`;
-
 	const response = await fetch(validationUrl);
-	const text = await response.text();
+	const text = (await response.text()).split('\n')[1]?.trim() || '';
 	return text;
 }
 
@@ -31,7 +30,7 @@ export async function GET(event: RequestEvent) {
 		if (!uid) {
 			throw new Error('CAS ticket validation failed');
 		}
-		const newuid = Number.parseInt(uid?.replace("p","1"));
+		const newuid = Number.parseInt(uid.replace("p","1"));
 		console.log(`Transformed UID: ${newuid}`);
 		const [rows] = (await pool.query('SELECT ID, ROLES FROM UTILISATEUR WHERE ID = ?', [
 			newuid
