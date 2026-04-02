@@ -31,11 +31,11 @@ export async function GET(event: RequestEvent) {
 		if (!uid) {
 			throw new Error('CAS ticket validation failed');
 		}
-		const newuid = uid?.replace("p","1");
+		const newuid = Number(uid?.replace("p","1"));
 		console.log(`Transformed UID: ${newuid}`);
 		const [rows] = (await pool.query('SELECT ID, ROLES FROM UTILISATEUR WHERE ID = ?', [
 			newuid
-		])) as [Array<{ ID: string; ROLES: string }>, unknown];
+		])) as [Array<{ ID: number; ROLES: string }>, unknown];
 
 		if (rows.length === 0) {
 			throw new Error('User not found in database');
