@@ -14,7 +14,7 @@ async function validateCASTicket(ticket: string) {
 
 	const response = await fetch(validationUrl);
 	const text = await response.text();
-
+	console.log(`CAS validation response: ${text}`);
 	const userMatch = text.match(/<cas:user>(.*?)<\/cas:user>/);
 	if (!userMatch) {
 		return null;
