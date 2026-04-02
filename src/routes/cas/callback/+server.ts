@@ -41,6 +41,7 @@ export async function GET(event: RequestEvent) {
 		}
 
 		const user = rows[0];
+		console.log(`Fetched user from DB: ID=${user.ID}, ROLES=${user.ROLES}`);
 		const jwtToken = jwt.sign({ id: user.ID, userRole: user.ROLES }, JWT_SECRET, {
 			expiresIn: '7d'
 		});

@@ -57,7 +57,7 @@
 			newspecialIdUser = specialIdUser;
 		} else if (specialIdUser.includes('p')){
 			newspecialIdUser =
-				specialIdUser.includes('p24') || specialIdUser.includes('p25')
+				specialIdUser.includes('p') 
 					? specialIdUser.replace('p', '1')
 					: specialIdUser;
 		} else {
