@@ -73,7 +73,7 @@ export const GET = async ({ params }) => {
 	return new Response(Readable.toWeb(stream) as ReadableStream, {
 		headers: {
 			'Content-Type': getContentType(safeName),
-			'Content-Disposition': `attachment; filename="${safeName}"`,
+			'Content-Disposition': `inline; filename="${safeName}"`,
 			'Content-Length': String(fileStats.size),
 			'Cache-Control': 'public, max-age=3600'
 		}
