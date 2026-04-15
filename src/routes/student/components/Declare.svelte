@@ -105,10 +105,12 @@
 					method: 'POST',
 					body: uploadFormData
 				});
-				if (uploadRes.ok) {
-					const uploadData = await uploadRes.json();
-					uploadedFileUrl = uploadData.fileUrl;
+				if (!uploadRes.ok) {
+					const uploadData = await uploadRes.json().catch(() => ({}));
+					throw new Error(uploadData.error || 'Failed to upload declaration attachment');
 				}
+				const uploadData = await uploadRes.json();
+				uploadedFileUrl = uploadData.fileUrl;
 			}
 
 			const payload: Record<string, unknown> = {
