@@ -506,6 +506,7 @@ async function buildAttendanceSheetPdf(classId: string) {
 export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const body = await request.json().catch(() => ({} as any));
+    console.log('secretary body reçu:', JSON.stringify(body)); // ← ici
 
 		const action = body?.action ? String(body.action) : '';
 		const search = asString(body?.search);
