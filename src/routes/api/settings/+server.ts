@@ -9,7 +9,7 @@ export async function PUT({ request, ...event }:RequestEvent) {
 			`UPDATE PARAMETRES
          SET SEUILALERTE = ?,
              DELAISJUSTIFICATION = ?,
-             SEUILDERETARD = ?`,
+             SEUILABSENCE = ?`,
 			[alertDelay, justificationDeadline, delayThreshold]
 		);
 		logWithUser(event as RequestEvent, 'info', `Settings updated successfully with alertDelay: ${alertDelay}, justificationDeadline: ${justificationDeadline}, delayThreshold: ${delayThreshold}.`);
