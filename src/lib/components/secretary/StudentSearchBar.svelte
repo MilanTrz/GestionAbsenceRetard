@@ -4,6 +4,7 @@
   export let endpoint: string = '/secretary';
   export let selectedClass: string | null = null;
   export let requireClass: boolean = false;
+  export let compact: boolean = false;
 
   const dispatch = createEventDispatcher<{
     selectStudent: { idEtudiant: string; name: string; classe?: string }
@@ -14,15 +15,10 @@
   let searchOpen = false;
   let searchTimer: any = null;
   let loading = false;
+  
 
   async function searchStudents(query: string) {
     const q = query.trim();
-
-    if (!q) {
-      searchResults = [];
-      searchOpen = false;
-      return;
-    }
 
     if (requireClass && !selectedClass) {
       searchResults = [];
@@ -62,11 +58,18 @@
   }
 
   function onSearchInput() {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      searchStudents(searchQuery);
-    }, 250);
-  }
+	clearTimeout(searchTimer);
+
+	if (searchQuery.trim().length === 0) {
+		searchResults = [];
+		searchOpen = false;
+		return;
+	}
+
+	searchTimer = setTimeout(() => {
+		searchStudents(searchQuery);
+	}, 250);
+}
 
   function selectFromSearch(r: any) {
     searchOpen = false;
@@ -85,6 +88,12 @@
       searchOpen = false;
     }, 120);
   }
+
+  function onFocus() {
+    if (searchQuery.trim().length > 0) {
+      searchOpen = true;
+    }
+  }
 </script>
 
 <div class="relative rounded-md border border-slate-200 bg-white p-3 shadow-sm">
@@ -98,7 +107,7 @@
     placeholder="Rechercher..."
     bind:value={searchQuery}
     on:input={onSearchInput}
-    on:focus={() => (searchOpen = true)}
+    on:focus={onFocus}    
     on:blur={closeLater}
     disabled={requireClass && !selectedClass}
   />
@@ -118,19 +127,19 @@
           on:mousedown|preventDefault
           on:click={() => selectFromSearch(r)}
         >
-          <div class="font-medium text-slate-900">{r.name}</div>
+          <div class="font-medium text-slate-900">
+          {r.name}
+        {#if r.classe}
+          <span class="text-xs text-slate-500"> — {r.classe}</span>
+        {/if}
+</div>
 
-          <div class="text-xs text-slate-500">
-            {#if r.classe}
-              {r.classe}
-            {/if}
-          </div>
         </button>
       {/each}
     </div>
   {/if}
 
-  {#if searchOpen && !loading && searchQuery.trim().length > 0 && searchResults.length === 0}
+  {#if !compact && searchOpen && !loading && searchQuery.trim().length > 0 && searchResults.length === 0}
     <div class="mt-2 text-sm text-slate-500">Aucun résultat.</div>
   {/if}
 </div>

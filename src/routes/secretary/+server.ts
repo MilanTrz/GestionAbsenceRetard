@@ -87,9 +87,13 @@ async function searchStudentsGlobal(search: string, classId?: string | null) {
 
 	const like = `%${q}%`;
 
-	const classFilter = classId ? ' AND e.ID_GROUPE = ? ' : '';
 	const params: any[] = [like, like, like, like, like, like];
-	if (classId) params.push(classId);
+
+	if (classId) {
+		params.push(classId);
+	}
+
+	const classFilter = classId ? 'AND g.ID = ?' : '';
 
 	const [rows] = await pool.query(
 		`
@@ -105,14 +109,14 @@ async function searchStudentsGlobal(search: string, classId?: string | null) {
 		FROM ETUDIANT e
 		JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
 		LEFT JOIN GROUPE g ON g.ID = e.ID_GROUPE
-		WHERE
+		WHERE (
 			u.PRENOM LIKE ?
 			OR u.NOM LIKE ?
 			OR CONCAT(u.PRENOM, ' ', u.NOM) LIKE ?
 			OR CAST(e.ID AS CHAR) LIKE ?
 			OR CAST(u.ID AS CHAR) LIKE ?
 			OR CAST(e.ID_UTILISATEUR AS CHAR) LIKE ?
-			${classFilter}
+		) ${classFilter}
 		ORDER BY u.NOM ASC, u.PRENOM ASC
 		LIMIT 10
 		`,
@@ -203,31 +207,41 @@ async function getDashboardCards() {
 }
 
 
-async function getRecentAbsencesPaged(page: number, pageSize: number) {
+async function getRecentAbsencesPaged(page: number, pageSize: number, orderBy: string = 'date', sortDirection: string = 'DESC') {
 	const safePageSize = clamp(pageSize, 1, 200);
 
-	const [rowsCount] = await pool.query(
-		`
+	const [rowsCount] = await pool.query(`
 		SELECT COUNT(*) AS total
-		FROM ABSENCE a
-		WHERE a.JUSTIFIEE = b'0'
-		`
-	);
+		FROM ABSENCE
+	`);
 
 	const totalRows = Number((rowsCount as any[])?.[0]?.total ?? 0);
+
 	const totalPages = Math.max(1, Math.ceil(totalRows / safePageSize));
+
 	const safePage = clamp(Math.max(1, page), 1, totalPages);
+
 	const offset = (safePage - 1) * safePageSize;
 
 	const [rows] = await pool.query(
 		`
 		SELECT
 			a.ID AS idAbsence,
+
 			e.ID AS idEtudiant,
 			e.ID_UTILISATEUR AS idUtilisateur,
+
 			CONCAT(u.PRENOM, ' ', u.NOM) AS studentName,
-			DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
-			'-' AS module,
+
+			DATE_FORMAT(
+				COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE),
+				'%Y-%m-%d %H:%i'
+			) AS date,
+
+			COALESCE(c.INTITULE, '-') AS module,
+
+			'Absence' AS type,
+
 			COALESCE(a.MOTIF, '') AS justificatif,
 
 			(
@@ -237,6 +251,7 @@ async function getRecentAbsencesPaged(page: number, pageSize: number) {
 				ORDER BY j2.DATE_DEPOT DESC
 				LIMIT 1
 			) AS idJustificatif,
+
 			(
 				SELECT COALESCE(j2.FICHIER_URL, '')
 				FROM JUSTIFICATIF j2
@@ -246,14 +261,25 @@ async function getRecentAbsencesPaged(page: number, pageSize: number) {
 			) AS justificatifUrl,
 
 			CASE
-				WHEN a.JUSTIFIEE = b'0' THEN 'A verifier'
-				ELSE 'OK'
+				WHEN a.JUSTIFIEE = b'1' THEN 'Justifiée'
+				ELSE 'Non justifiée'
 			END AS statut
+
 		FROM ABSENCE a
-		JOIN ETUDIANT e ON e.ID = a.ID_ETUDIANT
-		JOIN UTILISATEUR u ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
-		WHERE a.JUSTIFIEE = b'0'
-		ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
+
+		JOIN ETUDIANT e
+			ON e.ID = a.ID_ETUDIANT
+
+		JOIN UTILISATEUR u
+			ON u.ID = CAST(e.ID_UTILISATEUR AS UNSIGNED)
+
+		LEFT JOIN SEANCE s
+			ON DATE(s.DATE_SEANCE) = DATE(a.DEBUT_ABSENCE)
+
+		LEFT JOIN COURS c
+			ON c.ID = s.ID_COURS
+
+		ORDER BY ${orderBy} ${sortDirection}
 		LIMIT ? OFFSET ?
 		`,
 		[safePageSize, offset]
@@ -261,8 +287,59 @@ async function getRecentAbsencesPaged(page: number, pageSize: number) {
 
 	return {
 		rows: rows as any[],
-		pagination: { page: safePage, pageSize: safePageSize, totalRows, totalPages }
+		pagination: {
+			page: safePage,
+			pageSize: safePageSize,
+			totalRows,
+			totalPages
+		}
 	};
+}
+
+async function deleteAbsence(idAbsence: string) {
+	await pool.query(
+		`
+		DELETE FROM JUSTIFICATIF
+		WHERE ID_ABSENCE = ?
+		`,
+		[idAbsence]
+	);
+
+	await pool.query(
+		`
+		DELETE FROM ABSENCE
+		WHERE ID = ?
+		`,
+		[idAbsence]
+	);
+
+	return { ok: true };
+}
+
+async function editAbsence(payload: {
+	idAbsence: string;
+	debutAbsence: string | null;
+	motif: string;
+	justifiee: number;
+}) {
+	await pool.query(
+		`
+		UPDATE ABSENCE
+		SET 
+			DEBUT_ABSENCE = ?,
+			MOTIF = ?,
+			JUSTIFIEE = ?
+		WHERE ID = ?
+		`,
+		[
+			payload.debutAbsence,
+			payload.motif,
+			payload.justifiee ? 1 : 0,
+			payload.idAbsence
+		]
+	);
+
+	return { ok: true };
 }
 
 async function getImportantAlerts() {
@@ -506,7 +583,6 @@ async function buildAttendanceSheetPdf(classId: string) {
 export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const body = await request.json().catch(() => ({} as any));
-    console.log('secretary body reçu:', JSON.stringify(body)); // ← ici
 
 		const action = body?.action ? String(body.action) : '';
 		const search = asString(body?.search);
@@ -580,8 +656,23 @@ export const POST: RequestHandler = async ({ request }) => {
 		if (action === 'recentAbsences') {
 			const page = asNumber(body?.page, 1);
 			const pageSize = asNumber(body?.pageSize, 10);
+			const sortColumn = asString(body?.sortColumn) || 'date';
+			const sortDirection = asString(body?.sortDirection) === 'asc' ? 'ASC' : 'DESC';	
+			const allowedSort: Record<string, string> = {
+				student: 'studentName',
+				module: 'module',
+				date: 'date',
+				type: 'type',
+				status: 'statut'
+			};
 
-			const { rows, pagination } = await getRecentAbsencesPaged(page, pageSize);
+			const orderBy = allowedSort[sortColumn] || 'date';
+			const { rows, pagination } = await getRecentAbsencesPaged(
+				page,
+				pageSize,
+				orderBy,
+				sortDirection
+			);
 			return json({ recentAbsences: rows, pagination });
 		}
 
@@ -619,7 +710,34 @@ export const POST: RequestHandler = async ({ request }) => {
 
 			return json(await createRetard({ studentId: sid, seanceId, motif }));
 		}
+		if (action === 'deleteAbsence') {
+			const idAbsence = asString(body?.idAbsence);
 
+			if (!idAbsence) {
+				return json({ error: 'Missing idAbsence' }, 400);
+			}
+
+			return json(await deleteAbsence(idAbsence));
+		}
+		if (action === 'editAbsence') {
+			const idAbsence = asString(body?.idAbsence);
+			const debutAbsence = body?.debutAbsence ? asString(body.debutAbsence) : null;
+			const motif = asString(body?.motif);
+			const justifiee = asNumber(body?.justifiee, 0);
+
+			if (!idAbsence) {
+				return json({ error: 'Missing idAbsence' }, 400);
+			}
+
+			return json(
+				await editAbsence({
+					idAbsence,
+					debutAbsence,
+					motif,
+					justifiee
+				})
+			);
+		}
 		return json({ error: 'Unknown action', received: body ?? null }, 400);
 	} catch (error: any) {
 		console.error(error);
