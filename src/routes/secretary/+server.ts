@@ -580,7 +580,7 @@ async function buildAttendanceSheetPdf(classId: string) {
 }
 
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request }: { request: Request }) => {
 	try {
 		const body = await request.json().catch(() => ({} as any));
 
