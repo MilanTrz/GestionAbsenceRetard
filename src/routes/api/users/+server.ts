@@ -1,10 +1,10 @@
 import type { RowDataPacket } from 'mysql2';
 import type { User, UserPublic, UserRow } from '$lib/models/User';
-import bcrypt from 'bcryptjs';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
 import {sendMail} from '$lib/utils/send-mail';
 import {logWithUser} from '$lib/server/logger';
+import { generatePasswordResetToken, getPasswordTokenExpiration } from '$lib/utils/password-token';
 
 function mapUserRow(row: UserRow): UserPublic {
 	const baseUser: UserPublic = {
@@ -81,20 +81,35 @@ export async function POST({ request, ...event }: RequestEvent) {
 			});
 		}
 
-		const hashedPassword = await bcrypt.hash(user.password, 10);
-
+		// Insert user without password
 		await pool.query(
-			'INSERT INTO UTILISATEUR (ID,PRENOM, NOM, MOT_DE_PASSE,TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES) VALUES (?, ?, ?, ?, ?,?,?)',
-			[user.id, user.name, user.lastName, hashedPassword, user.phone, user.univEmail, user.role]
+			'INSERT INTO UTILISATEUR (ID, PRENOM, NOM, MOT_DE_PASSE, TELEPHONE, EMAIL_UNIVERSITAIRE, ROLES) VALUES (?, ?, ?, ?, ?, ?, ?)',
+			[user.id, user.name, user.lastName, null, user.phone, user.univEmail, user.role]
 		);
+
+		// Generate password reset token
+		const resetToken = generatePasswordResetToken();
+		const tokenExpires = getPasswordTokenExpiration();
+
+		// Store token in PASSWORD_RESET_TOKENS table
+		await pool.query(
+			'INSERT INTO PASSWORD_RESET_TOKENS (USER_ID, TOKEN, EXPIRES_AT) VALUES (?, ?, ?)',
+			[user.id, resetToken, tokenExpires]
+		);
+
 		try {
+			const passwordInitURL = `${new URL(request.url).origin}/password-init?token=${resetToken}`;
 			await sendMail({
 				toEmail: user.univEmail,
-				text: `Bienvenue à l'IUT LYON 1  ${user.name + " " + user.lastName} , votre compte a été créé avec succès.
-				IDENTIFIANT : ${user.univEmail}
-				MOT DE PASSE : ${user.password}
-				Vous pouvez maintenant vous connecter à l'application.`,
-				subject: 'Création de compte'
+				text: 
+				`Bienvenue à l'IUT LYON 1 ${user.name + " " + user.lastName}! 
+				
+Votre compte a été créé avec succès. Cliquez sur le lien ci-dessous pour définir votre mot de passe:
+
+${passwordInitURL}
+
+Ce lien expire dans 48 heures.`,
+				subject: 'Création de compte - Définir votre mot de passe'
 			});
 		} catch (mailError) {
 			console.error('Erreur envoi email création compte', mailError);
@@ -102,7 +117,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 		logWithUser(event as RequestEvent, 'info', 'User created successfully.');
 		return new Response(
 			JSON.stringify({
-				message: 'Utilisateur créé avec succès. Redirection...'
+				message: 'Utilisateur créé avec succès. Un email a été envoyé pour initialiser le mot de passe.'
 			}),
 			{ status: 201 }
 		);

@@ -18,7 +18,6 @@
 
 	let userName = '';
 	let userLastName = '';
-	let userPassword = '';
 	let userPhone = '';
 	let userEmail = '';
 	let userRole = '';
@@ -72,7 +71,7 @@
 			id: userId,
 			name: userName,
 			lastName: userLastName,
-			password: userPassword,
+			password: '', // Password will be set via token link
 			phone: userPhone,
 			univEmail: userEmail,
 			role: userRole
@@ -342,17 +341,8 @@
 					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 				/>
 			</div>
-			<div class="flex flex-col gap-1.5">
-				<label for="password" class="text-sm font-medium text-gray-700"
-					>Mot de passe de l'utilisateur</label
-				>
-				<input
-					id="password"
-					type="password"
-					bind:value={userPassword}
-					placeholder="••••••••"
-					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
-				/>
+			<div class="flex flex-col gap-1.5 rounded-md bg-blue-50 border border-blue-200 p-3">
+				<p class="text-sm text-blue-800"><strong>Note:</strong> Un email sera envoyé à l'utilisateur avec un lien pour définir son mot de passe.</p>
 			</div>
 			<div class="flex flex-col gap-1.5">
 				<label for="phone" class="text-sm font-medium text-gray-700"
