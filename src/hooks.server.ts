@@ -43,8 +43,7 @@ function isPublicAsset(pathname: string) {
 		pathname.startsWith('/_app') ||
 		pathname.startsWith('/favicon') ||
 		pathname.startsWith('/robots.txt') ||
-		pathname.startsWith('/src/') ||
-		pathname.startsWith('/uploads/')
+		pathname.startsWith('/src/')
 	);
 }
 
