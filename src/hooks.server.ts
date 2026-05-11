@@ -1,7 +1,7 @@
 import { redirect, type Handle } from '@sveltejs/kit';
 import jwt from 'jsonwebtoken';
 
-const SECRET = process.env.JWT_SECRET;
+const SECRET = process.env.JWT_SECRET || 'peytavie_samba_les_meilleurs_profs';
 const EXPORT_ABSENT_PASSWORD = process.env.EXPORT_ABSENT_PASSWORD;
 
 const roleRedirectMap: Record<string, string> = {
@@ -66,10 +66,10 @@ function canAccessExportAbsentWithPassword(event: Parameters<Handle>[0]['event']
 export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get('session');
 	const pathname = event.url.pathname;
-
 	if (token) {
 		try {
 			if (!SECRET) {
+				console.log("check SECRET")
 				throw new Error('JWT_SECRET is not configured');
 			}
 			const decoded = jwt.verify(token, SECRET) as { id: number; userRole: string };

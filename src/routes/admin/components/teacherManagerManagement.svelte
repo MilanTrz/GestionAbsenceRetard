@@ -14,6 +14,7 @@
 	let yearLevel: number;
 	let currentPage: number = 1;
 	const itemsPerPage: number = 5;
+	let searchTerm: string = '';
 
 	let unaffectedUsers: { id: number; name: string; lastName: string; label: string }[] = [];
 	let selectedUnaffectedUser: string = '';
@@ -23,8 +24,18 @@
 	let availableFormations: { id: number; name: string; code: number; label: string }[] = [];
 	let selectedFormation: string = '';
 
-	$: totalPages = Math.ceil((teachers?.length ?? 0) / itemsPerPage);
-	$: paginatedTeachers = (teachers ?? []).slice(
+
+	$: filteredTeacher = (teachers ?? []).filter((teacher) => {
+		if (!searchTerm) return true;
+		const search = searchTerm.toLowerCase();
+		return (
+			teacher.name.toLowerCase().includes(search) ||
+			teacher.last_name.toLowerCase().includes(search) 
+		);
+	})
+
+	$: totalPages = Math.ceil((filteredTeacher?.length ?? 0) / itemsPerPage);
+	$: paginatedTeachers = (filteredTeacher ?? []).slice(
 		(currentPage - 1) * itemsPerPage,
 		currentPage * itemsPerPage
 	);
@@ -167,7 +178,13 @@
 		</div>
 	</div>
 	<div class="divide-y divide-gray-100 overflow-x-auto">
-		{#each paginatedTeachers as teacher}
+			<input
+				type="text"
+				placeholder="Rechercher..."
+				class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
+				bind:value={searchTerm}
+			/>
+		{#each paginatedTeachers as teacher (teacher.id_teacher)}
 			<div class="px-4 py-3 text-sm">
 				<div class="mb-1 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
 					<div class="flex items-center gap-2">
