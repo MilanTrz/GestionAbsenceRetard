@@ -90,7 +90,10 @@ export async function POST({ request, ...event }: RequestEvent) {
 		try {
 			await sendMail({
 				toEmail: user.univEmail,
-				text: 'Votre compte a été créé avec succès.',
+				text: `Bienvenue à l'IUT LYON 1  ${user.name + " " + user.lastName} , votre compte a été créé avec succès.
+				IDENTIFIANT : ${user.univEmail}
+				MOT DE PASSE : ${user.password}
+				Vous pouvez maintenant vous connecter à l'application.`,
 				subject: 'Création de compte'
 			});
 		} catch (mailError) {
