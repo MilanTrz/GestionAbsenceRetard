@@ -122,7 +122,6 @@
 			headers: { 'Content-Type': 'application/json' }
 		});
 		if (response.ok) {
-			
 			await getAllUser();
 			await getStatsUserCount();
 		}
@@ -163,7 +162,7 @@
 			phone: phone,
 			univEmail: univEmail,
 			password: '',
-			role: role
+			role: (role.charAt(0).toUpperCase() + role.slice(1))
 		};
 		isModalUpdateUser = true;
 	}
@@ -219,7 +218,7 @@
 					</div>
 					<div>
 						<p class="text-sm font-medium text-gray-900">{user.name} {user.lastName}</p>
-						<p class="text-xs text-gray-500">{user.role}</p>
+						<p class="text-xs text-gray-500">{((user.role).charAt(0).toUpperCase()) + (user.role).slice(1)}</p>
 					</div>
 				</div>
 				<div class="flex gap-2">
@@ -369,7 +368,7 @@
 			<div class="flex flex-col gap-1.5">
 				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<DropDown
-					options={["ETUDIANT","ENSEIGNANT","RESPONSABLE","SECRETAIRE"]}
+					options={["Etudiant","Enseignant","Responsable","Secretaire"]}
 					placeholder="Choisir un role"
 					bind:selectedOption={userRole}
 				/>
@@ -432,7 +431,7 @@
 			<div class="flex flex-col gap-1.5">
 				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<DropDown
-					options={["ETUDIANT","ENSEIGNANT","RESPONSABLE","SECRETAIRE"]}
+					options={["Etudiant","Enseignant","Responsable","Secretaire"]}
 					placeholder="Choisir un role"
 					bind:selectedOption={userUpdate.role}
 				/>
@@ -441,7 +440,7 @@
 	</Modal>
 	{#if confirmBoxUpdateUser}
 		<ConfirmBox
-		message={`Modfier ${userUpdate.name + " " +  userUpdate.lastName} ?`}
+		message={`Modifier ${userUpdate.name + " " +  userUpdate.lastName} ?`}
 		cancelLabel="Annuler"
 		confirmLabel="Confirmer"
 		onCancel={cancelConfirmBox}

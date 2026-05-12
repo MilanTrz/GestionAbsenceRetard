@@ -85,7 +85,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 
 		await pool.query(
 			'INSERT INTO UTILISATEUR (ID,PRENOM, NOM, MOT_DE_PASSE,TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES) VALUES (?, ?, ?, ?, ?,?,?)',
-			[user.id, user.name, user.lastName, hashedPassword, user.phone, user.univEmail, user.role]
+			[user.id, user.name, user.lastName, hashedPassword, user.phone, user.univEmail, (user.role).toUpperCase()]
 		);
 		try {
 			await sendMail({
@@ -117,19 +117,38 @@ export async function DELETE({ url, ...event }: RequestEvent) {
 	const userId = Number(url.searchParams.get('userId'));
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
-			'SELECT EMAIL_UNIVERSITAIRE FROM UTILISATEUR WHERE ID = ?',
+			'SELECT EMAIL_UNIVERSITAIRE,ROLES FROM UTILISATEUR WHERE ID = ?',
 			[userId]);
 		const userEmail = rows[0].EMAIL_UNIVERSITAIRE;
+		const roleUser = rows[0].ROLES;
 		try {
 			await sendMail({
 				toEmail: userEmail,
 				text: 'Votre compte a été supprimé.',
 				subject: 'Suppression de compte'
 			});
+			await pool.query('DELETE FROM UTILISATEUR WHERE ID = ?', [userId]);
+			switch(roleUser){
+				case "ETUDIANT":
+					await pool.query('DELETE FROM ETUDIANT WHERE ID_UTILISATEUR = ?',[userId])
+					break;
+				case  "ENSEIGNANT":
+					await pool.query('DELTETE FROM ENSEIGNANT WHERE ID_UTILISATEUR = ?',[userId])
+					break;
+				case "RESPONSABLE":
+					await pool.query('DELETE FROM RESPONSABLE_ANNEE WHERE ID_UTILISATEUR = ?',[userId])
+					break;
+				case "SECRETAIRE":
+					await pool.query('DELETE FROM SECRETAIRE WHERE ID_UTILISATEUR = ?',[userId])
+					break;
+
+			}
+				
 		} catch (mailError) {
 			console.error('Erreur envoi email suppression compte', mailError);
 		}
-		await pool.query('DELETE FROM UTILISATEUR WHERE ID = ?', [userId]);
+		
+
 		logWithUser(event as RequestEvent, 'info', 'User deleted successfully.');
 		return new Response(
 			JSON.stringify({
@@ -155,7 +174,7 @@ export async function PUT({ request, ...event }: RequestEvent) {
 			user.lastName,
 			user.phone,
 			user.univEmail,
-			user.role,
+			(user.role).toUpperCase(),
 			user.id
 		]);
 		try {

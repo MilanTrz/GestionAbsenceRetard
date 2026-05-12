@@ -8,8 +8,10 @@ export async function GET(event: RequestEvent) {
 	try {
 		const [rows] = await pool.query<FormationRow[]>(`
     SELECT  
+		f.ID as formation_id,
         f.NOM as formation_nom, 
-        af.ANNEE_UNIVERSITAIRE,   
+        af.ANNEE_UNIVERSITAIRE,  
+		g.ID as groupe_id, 
         g.NOM as groupe_nom,  
         COUNT(e.ID) as nombre_etudiants
     FROM FORMATION f
@@ -22,9 +24,10 @@ export async function GET(event: RequestEvent) {
 `);
 		const formations = rows.reduce((acc: Record<string, Formation>, row: FormationRow) => {
 			const formationNom = row.formation_nom;
-
+			const formationId = row.formation_id;
 			if (!acc[formationNom]) {
 				acc[formationNom] = {
+					id: formationId,
 					nom: formationNom,
 					annee: row.ANNEE_UNIVERSITAIRE,
 					groupes: []
@@ -32,6 +35,7 @@ export async function GET(event: RequestEvent) {
 			}
 
 			acc[formationNom].groupes.push({
+				id: row.groupe_id,
 				nom: row.groupe_nom,
 				nombreEtudiants: row.nombre_etudiants
 			});

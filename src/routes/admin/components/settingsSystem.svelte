@@ -84,7 +84,7 @@
 <section class="h-full w-full rounded-lg border border-gray-200 bg-white p-6">
 	<div class="mb-6 flex items-start justify-between">
 		<div class="mb-1 flex items-center gap-2">
-			<h4 class="text-lg font-semibold text-gray-900">Réglages Système</h4>
+			<h4 class="text-sm font-semibold text-gray-900">Réglages Système</h4>
 		</div>
 
 		<button

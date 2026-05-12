@@ -162,18 +162,18 @@
 				alt="logoGestionUtilisateur"
 				class="h-5 w-5"
 			/>
-			<h4 class="text-sm font-medium text-gray-900">Enseignants & Responsables</h4>
+			<h4 class="text-sm font-semibold text-gray-900">Enseignants & Responsables</h4>
 		</div>
 		<div class="flex flex-col gap-2 sm:flex-row sm:gap-3">
 			<button
 				on:click={designTeachManager}
 				class="inline-flex items-center justify-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
-				>+ DésignerResponsable</button
+				>+ Désigner Responsable</button
 			>
 			<button
 				on:click={designTeacher}
 				class="inline-flex items-center justify-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
-				>+ DésignerEnseignant</button
+				>+ Désigner Enseignant</button
 			>
 		</div>
 	</div>
