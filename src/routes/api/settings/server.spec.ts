@@ -39,10 +39,11 @@ describe('PUT /api/settings', () => {
 		const response = await PUT({ request } as Parameters<typeof PUT>[0]);
 		const body = await response.json();
 
-		expect(queryMock).toHaveBeenCalledWith(
-			expect.stringContaining('UPDATE PARAMETRES'),
-			[4, 5, '15%']
-		);
+		expect(queryMock).toHaveBeenCalledWith(expect.stringContaining('UPDATE PARAMETRES'), [
+			4,
+			5,
+			'15%'
+		]);
 		expect(response.status).toBe(201);
 		expect(body.message).toBe('Update avec succès');
 	});

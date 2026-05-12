@@ -2,7 +2,6 @@
 
 > Une application SvelteKit pour gérer les absences et retards des élèves
 
-
 ## 🚀 Présentation du projet
 
 **GestionAbsencesRetards** est un outil web destiné aux établissements scolaires et aux administrateurs pour suivre, déclarer et analyser les absences et les retards des élèves. L’application offre une interface claire et réactive avec des vues basées sur les rôles : administrateur, secrétaire, enseignant et étudiant.
@@ -14,7 +13,6 @@ Développée avec :
 - **Playwright** & **Vitest** pour les tests end-to-end et unitaires
 - Un simple **serveur API** dans `src/server` qui gère les opérations de données (actuellement basé sur des fichiers / mock)
 
-
 ## 🛠 Fonctionnalités
 
 - Authentification et routage basé sur les rôles (administrateur, secrétaire, enseignant, étudiant)
@@ -22,7 +20,6 @@ Développée avec :
 - Tableaux de bord interactifs avec graphiques
 - Historique de présence et statistiques par formation/groupe
 - Système de notifications pour élèves et personnel
-
 
 ## 📁 Structure du dépôt
 
@@ -34,8 +31,6 @@ src/
 ├─ store/         # stores Svelte persistants
 ├─ models/        # modèles & types TypeScript
 ```
-
-
 
 ## 💻 Mise en route
 
@@ -91,9 +86,7 @@ Lancer le serveur de développement avec rechargement à chaud :
 npm run dev
 ```
 
-Ouvrez `http://localhost:5173` dans votre navigateur. 
-
-
+Ouvrez `http://localhost:5173` dans votre navigateur.
 
 ## ✅ Tests
 
@@ -111,9 +104,7 @@ npm run test:e2e
 
 ## 📘 Documentation API (Swagger)
 
-
 - Swagger UI: `http://localhost:5173/api/docs`
-
 
 ## 📦 Construction pour la production
 
@@ -122,7 +113,6 @@ npm run build
 ```
 
 La sortie est placée dans `build/` et peut être servie par n’importe quel hébergement statique ou serveur Node.
-
 
 ## 📣 Exemple d’utilisation
 
@@ -139,14 +129,13 @@ The application is available at **https://nexus.tiakin.fr**
 
 **Test Accounts by Role:**
 
-| Login | Password | Role | Description |
-|-------|----------|------|-------------|
-| p2537184 | test | **Étudiant** | Student account |
-| p2502231 | test | **Administrateur** | Administrator account |
-| p2594348 | test | **Resp. & Ense.** | Manager & Teacher account |
-| p2594349 | test | **Enseignant** | Teacher account |
-| p2594351 | test | **Secrétariat** | Secretary account |
-
+| Login    | Password | Role               | Description               |
+| -------- | -------- | ------------------ | ------------------------- |
+| p2537184 | test     | **Étudiant**       | Student account           |
+| p2502231 | test     | **Administrateur** | Administrator account     |
+| p2594348 | test     | **Resp. & Ense.**  | Manager & Teacher account |
+| p2594349 | test     | **Enseignant**     | Teacher account           |
+| p2594351 | test     | **Secrétariat**    | Secretary account         |
 
 ## 🧑‍🤝‍🧑 Auteurs & Remerciements
 
@@ -154,4 +143,4 @@ Développé par Milan Trzepalkowki, Killian Duboucher et Timothée Razafindranar
 
 ---
 
-*Dernière mise à jour : mars 2026*
+_Dernière mise à jour : mai 2026_

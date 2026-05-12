@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-    import { resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/stores';
 
 	let token: string = '';
@@ -107,7 +107,7 @@
 			<div class="error-box">
 				<p class="error-icon">❌</p>
 				<p class="error-message">{errorMessage}</p>
-				<a href={resolve("/login")} class="link">Retourner à la connexion</a>
+				<a href={resolve('/login')} class="link">Retourner à la connexion</a>
 			</div>
 		{:else if tokenValid}
 			<form on:submit|preventDefault={handleSubmit}>
@@ -312,7 +312,9 @@
 		font-size: 16px;
 		font-weight: 600;
 		cursor: pointer;
-		transition: transform 0.2s, box-shadow 0.2s;
+		transition:
+			transform 0.2s,
+			box-shadow 0.2s;
 	}
 
 	.submit-btn:hover:not(:disabled) {

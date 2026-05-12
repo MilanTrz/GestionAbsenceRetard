@@ -44,10 +44,18 @@ export async function POST({ request, ...event }: RequestEvent) {
 			motif: r.motif,
 			typeAlert: r.typeAlert
 		}));
-		logWithUser(event as RequestEvent, 'info', `Alerts retrieved successfully for promotion ${promotionName} with ${alertsGroup.length} records.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Alerts retrieved successfully for promotion ${promotionName} with ${alertsGroup.length} records.`
+		);
 		return new Response(JSON.stringify({ alertsGroup }), { status: 200 });
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error retrieving alerts for promotion ${promotionName}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error retrieving alerts for promotion ${promotionName}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

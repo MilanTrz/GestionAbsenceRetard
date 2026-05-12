@@ -73,14 +73,21 @@
 				<p>Chargement...</p>
 			</div>
 		{:else if subjectStats.length === 0}
-			<div class="flex h-64 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 text-slate-500">
+			<div
+				class="flex h-64 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 text-slate-500"
+			>
 				<div class="text-center">
 					<i class="fa-solid fa-chart-pie text-xl"></i>
 					<p class="mt-2 text-sm">Aucune donnée disponible</p>
 				</div>
 			</div>
 		{:else}
-			<ChartContainer type="doughnut" data={subjectChartData} options={subjectChartOptions} height="h-64" />
+			<ChartContainer
+				type="doughnut"
+				data={subjectChartData}
+				options={subjectChartOptions}
+				height="h-64"
+			/>
 		{/if}
 	</div>
 </div>

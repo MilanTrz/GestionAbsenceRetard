@@ -8,7 +8,7 @@
 	import ConvocationManagemnt from './components/ConvocationManagemnt.svelte';
 </script>
 
-<section class="min-h-screen bg-gray-50 p-6"> 
+<section class="min-h-screen bg-gray-50 p-6">
 	<Dashboard />
 
 	<section class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">

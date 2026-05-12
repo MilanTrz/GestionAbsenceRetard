@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-
 	let totalAbsence: number = 0;
 	let totalRetard: number = 0;
 
@@ -13,7 +12,7 @@
 	const schoolYears = [
 		`2025-2026`,
 		`${currentYear - 2}-${currentYear - 1}`,
-		`${currentYear - 3}-${currentYear -  2}`,
+		`${currentYear - 3}-${currentYear - 2}`
 	];
 	let selectedYear = '2025-2026';
 

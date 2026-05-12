@@ -3,7 +3,7 @@ import pool from '$lib/server/db';
 import Papa from 'papaparse';
 import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent } from './$types';
-export async function POST({ request,...event }:RequestEvent) {
+export async function POST({ request, ...event }: RequestEvent) {
 	try {
 		const { file } = await request.json();
 
@@ -21,7 +21,11 @@ export async function POST({ request,...event }:RequestEvent) {
 			skipEmptyLines: true,
 			transformHeader: (header: string) => header.trim()
 		});
-		logWithUser(event as RequestEvent, 'info', `CSV file parsed successfully with ${results.data.length} records.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`CSV file parsed successfully with ${results.data.length} records.`
+		);
 		if (results.errors.length > 0) {
 			return new Response(
 				JSON.stringify({
@@ -48,12 +52,16 @@ export async function POST({ request,...event }:RequestEvent) {
 					absent.enteredBy || null,
 					absent.reason || null,
 					absent.beginningAbsent || null,
-					absent.endAbsent || null,
+					absent.endAbsent || null
 				]
 			);
 			insertedCount = insertedCount + 1;
 		}
-		logWithUser(event as RequestEvent, 'info', `Inserted ${insertedCount} absences into the database successfully.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Inserted ${insertedCount} absences into the database successfully.`
+		);
 		return new Response(JSON.stringify({ message: 'Insertion avec succès' }), {
 			status: 200
 		});

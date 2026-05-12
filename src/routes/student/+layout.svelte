@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { resolve } from '$app/paths';
+
+	let { children } = $props();
 
 	const categories = [
 		{ id: 'dashboard', icon: 'fa-chart-line', label: 'Tableau de bord' },
@@ -17,10 +20,10 @@
 	<aside class="h-full w-52 shrink-0 border-r border-gray-200 bg-gray-50">
 		<nav class="flex-1 px-3 py-4">
 			<ul class="space-y-1">
-				{#each categories as cat}
+				{#each categories as cat (cat.id)}
 					<li>
 						<a
-							href="/student?cat={cat.id}"
+							href={resolve('/student?cat={cat.id}')}
 							class="flex cursor-pointer items-center space-x-3 rounded-md px-3 py-2 {currentCategory ===
 							cat.id
 								? 'bg-gray-900 text-white'
@@ -37,7 +40,7 @@
 
 	<!-- Contenu principal -->
 	<main class="flex-1 overflow-auto">
-		<slot />
+		{@render children()}
 	</main>
 </div>
 

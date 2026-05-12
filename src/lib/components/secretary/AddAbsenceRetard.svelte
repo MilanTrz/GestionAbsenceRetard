@@ -209,13 +209,17 @@
 		</button>
 	</div>
 
-	<div class="p-6 space-y-5">
+	<div class="space-y-5 p-6">
 		{#if errorMsg}
-			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>
+			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+				{errorMsg}
+			</div>
 		{/if}
 
 		{#if successMsg}
-			<div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{successMsg}</div>
+			<div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+				{successMsg}
+			</div>
 		{/if}
 
 		<div class="grid gap-4 lg:grid-cols-2">
@@ -231,7 +235,6 @@
 						{/if}
 					</div>
 				{/if}
-
 			</div>
 
 			<div class="space-y-3">
@@ -264,8 +267,9 @@
 
 		<div class="grid gap-4 lg:grid-cols-2">
 			<div>
-				<label class="mb-1 block text-xs font-medium text-slate-600">Date</label>
+				<label for="date-input" class="mb-1 block text-xs font-medium text-slate-600">Date</label>
 				<input
+					id="date-input"
 					type="date"
 					class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
 					bind:value={date}
@@ -280,16 +284,22 @@
 			{#if selectedType === 'absence'}
 				<div class="grid grid-cols-2 gap-3">
 					<div>
-						<label class="mb-1 block text-xs font-medium text-slate-600">Heure debut</label>
+						<label for="time-start" class="mb-1 block text-xs font-medium text-slate-600"
+							>Heure debut</label
+						>
 						<input
+							id="time-start"
 							type="time"
 							class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
 							bind:value={heureDebut}
 						/>
 					</div>
 					<div>
-						<label class="mb-1 block text-xs font-medium text-slate-600">Heure fin</label>
+						<label for="time-end" class="mb-1 block text-xs font-medium text-slate-600"
+							>Heure fin</label
+						>
 						<input
+							id="time-end"
 							type="time"
 							class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
 							bind:value={heureFin}
@@ -298,7 +308,7 @@
 				</div>
 			{:else}
 				<div>
-					<label class="mb-1 block text-xs font-medium text-slate-600">Seance</label>
+					<label for="seance" class="mb-1 block text-xs font-medium text-slate-600">Seance</label>
 
 					{#if !selectedStudent || !date}
 						<div class="text-sm text-slate-500">Selectionne un etudiant et une date.</div>
@@ -308,6 +318,7 @@
 						<div class="text-sm text-slate-500">Aucune seance trouvee pour cette date.</div>
 					{:else}
 						<select
+							id="seance"
 							class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
 							bind:value={seanceId}
 						>
@@ -324,13 +335,16 @@
 		</div>
 
 		<div>
-			<label class="mb-1 block text-xs font-medium text-slate-600">Commentaire</label>
+			<label for="commentaire" class="mb-1 block text-xs font-medium text-slate-600"
+				>Commentaire</label
+			>
 			<textarea
+				id="commentaire"
 				class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
 				rows="3"
 				placeholder="Motif / commentaire..."
 				bind:value={commentaire}
-			/>
+			></textarea>
 		</div>
 	</div>
 </section>

@@ -2,8 +2,8 @@ import type { RowDataPacket } from 'mysql2';
 import type { User, UserPublic, UserRow } from '$lib/models/User';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
-import {sendMail} from '$lib/utils/send-mail';
-import {logWithUser} from '$lib/server/logger';
+import { sendMail } from '$lib/utils/send-mail';
+import { logWithUser } from '$lib/server/logger';
 import { generatePasswordResetToken, getPasswordTokenExpiration } from '$lib/utils/password-token';
 
 function mapUserRow(row: UserRow): UserPublic {
@@ -101,8 +101,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 			const passwordInitURL = `${new URL(request.url).origin}/password-init?token=${resetToken}`;
 			await sendMail({
 				toEmail: user.univEmail,
-				text: 
-				`Bienvenue à l'IUT LYON 1 ${user.name + " " + user.lastName}! 
+				text: `Bienvenue à l'IUT LYON 1 ${user.name + ' ' + user.lastName}! 
 				
 Votre compte a été créé avec succès. Cliquez sur le lien ci-dessous pour définir votre mot de passe:
 
@@ -117,7 +116,8 @@ Ce lien expire dans 48 heures.`,
 		logWithUser(event as RequestEvent, 'info', 'User created successfully.');
 		return new Response(
 			JSON.stringify({
-				message: 'Utilisateur créé avec succès. Un email a été envoyé pour initialiser le mot de passe.'
+				message:
+					'Utilisateur créé avec succès. Un email a été envoyé pour initialiser le mot de passe.'
 			}),
 			{ status: 201 }
 		);
@@ -133,7 +133,8 @@ export async function DELETE({ url, ...event }: RequestEvent) {
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
 			'SELECT EMAIL_UNIVERSITAIRE FROM UTILISATEUR WHERE ID = ?',
-			[userId]);
+			[userId]
+		);
 		const userEmail = rows[0].EMAIL_UNIVERSITAIRE;
 		try {
 			await sendMail({

@@ -4,7 +4,7 @@ import { createObjectCsvStringifier } from 'csv-writer';
 import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent } from './$types';
 
-export async function POST({ request,...event }:RequestEvent) {
+export async function POST({ request, ...event }: RequestEvent) {
 	const { formation, startDate, endDate } = await request.json();
 	try {
 		const hasDateRange = Boolean(startDate && endDate);
@@ -21,8 +21,9 @@ export async function POST({ request,...event }:RequestEvent) {
 		if (formationFilter) {
 			queryParams.push(formation);
 		}
-		
-		const [formationStats] = await pool.query<RowDataPacket[]>(`
+
+		const [formationStats] = await pool.query<RowDataPacket[]>(
+			`
 			SELECT
 				f.NOM AS formation_name,
 				COUNT(DISTINCT e.ID_UTILISATEUR) AS total_students,
@@ -39,7 +40,9 @@ export async function POST({ request,...event }:RequestEvent) {
 			LEFT JOIN NOTIFICATION n ON e.ID = n.ID_ETUDIANT ${notificationsDateFilter}
 			WHERE (u.ROLES = 'ETUDIANT' OR u.ID IS NULL) ${formationFilter}
 			GROUP BY f.ID, f.NOM
-		`, queryParams);
+		`,
+			queryParams
+		);
 
 		const csvWriter = createObjectCsvStringifier({
 			header: [
@@ -51,7 +54,11 @@ export async function POST({ request,...event }:RequestEvent) {
 			]
 		});
 		const csvContent = csvWriter.getHeaderString() + csvWriter.stringifyRecords(formationStats);
-		logWithUser(event as RequestEvent, 'info', `CSV export generated successfully for formation ${formation} between ${startDate} and ${endDate}`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`CSV export generated successfully for formation ${formation} between ${startDate} and ${endDate}`
+		);
 		return new Response(csvContent, {
 			status: 200,
 			headers: {
@@ -60,7 +67,11 @@ export async function POST({ request,...event }:RequestEvent) {
 			}
 		});
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error generating CSV export for formation ${formation} between ${startDate} and ${endDate}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error generating CSV export for formation ${formation} between ${startDate} and ${endDate}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur: ' + error }), {
 			status: 500
 		});

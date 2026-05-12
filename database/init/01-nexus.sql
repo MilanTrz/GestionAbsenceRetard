@@ -1305,45 +1305,45 @@ INSERT INTO `UTILISATEUR` (`ID`, `PRENOM`, `NOM`, `MOT_DE_PASSE`, `TELEPHONE`, `
 (12900002, 'François', 'Petit', '$2b$10$tlDZ5hVs6ac/mEPxRuYI0uznPfyx44qtD8tbYg/.hkCmAEn5STJBq', '0687654321', 'francois.petit@univ.fr', 'enseignant'),
 (12900003, 'Claire', 'Durand', '$2b$10$tqh4Cyk0XiAsjWiyQGt1BurTKIhU11exTD25NWNz9zD10OMyvzYV6', '0676543210', 'claire.durand@univ.fr', 'responsable'),
 (12900004, 'Thomas', 'Roux', '$2b$10$E/WwEoSsIJp/6rYynAOmseuwqtGoQfxOebz/vf4skNkF/07.rMYdO', '0665432109', 'thomas.roux@univ.fr', 'secretaire'),
-(124598389, 'Marc', 'four', 'test', '+33 0654548', 'marc@etu.univ-lyon1.fr', 'ETUDIANT'),
-(124598390, 'Marie', 'Dupont', 'password123', '0612345678', 'marie.dupont@univ.fr', 'ENSEIGNANT'),
-(124598391, 'Jean', 'Martin', 'password123', '0623456789', 'jean.martin@univ.fr', 'ENSEIGNANT'),
-(124598392, 'Sophie', 'Bernard', 'password123', '0634567890', 'sophie.bernard@univ.fr', 'SECRETAIRE'),
-(124598393, 'Pierre', 'Dubois', 'password123', '0645678901', 'pierre.dubois@univ.fr', 'RESPONSABLE'),
-(124598395, 'Emma', 'Roux', 'password123', '0667890123', 'emma.roux@etu.univ.fr', 'ETUDIANT'),
-(124598396, 'Hugo', 'Moreau', 'password123', '0678901234', 'hugo.moreau@etu.univ.fr', 'ETUDIANT'),
-(124598397, 'Léa', 'Simon', 'password123', '0689012345', 'lea.simon@etu.univ.fr', 'ETUDIANT'),
-(124598398, 'Thomas', 'Laurent', 'password123', '0690123456', 'thomas.laurent@etu.univ.fr', 'ETUDIANT'),
-(124598399, 'Chloé', 'Lefebvre', 'password123', '0601234567', 'chloe.lefebvre@etu.univ.fr', 'ETUDIANT'),
-(124598400, 'Antoine', 'Lefevre', 'password123', '0610000000', 'antoine.lefevre@etu.univ.fr', 'ETUDIANT'),
-(124598401, 'Camille', 'Morel', 'password123', '0611111111', 'camille.morel@etu.univ.fr', 'ETUDIANT'),
-(124598402, 'Maxime', 'Petit', 'password123', '0612222222', 'maxime.petit@etu.univ.fr', 'ETUDIANT'),
-(124598403, 'Clara', 'Dupuis', 'password123', '0613333333', 'clara.dupuis@etu.univ.fr', 'ETUDIANT'),
-(124598404, 'Julien', 'Martin', 'password123', '0614444444', 'julien.martin@etu.univ.fr', 'ETUDIANT'),
-(124598405, 'Alice', 'Laurent', 'password123', '0615555555', 'alice.laurent@etu.univ.fr', 'ETUDIANT'),
-(124598406, 'Nicolas', 'Simon', 'password123', '0616666666', 'nicolas.simon@etu.univ.fr', 'ETUDIANT'),
-(124598407, 'Laura', 'Roux', 'password123', '0617777777', 'laura.roux@etu.univ.fr', 'ETUDIANT'),
-(124598408, 'Damien', 'Dubois', 'password123', '0618888888', 'damien.dubois@etu.univ.fr', 'ETUDIANT'),
-(124598409, 'Pauline', 'Bernard', 'password123', '0619999999', 'pauline.bernard@etu.univ.fr', 'ETUDIANT'),
-(124598410, 'Claire', 'Durand', 'password123', '0621111111', 'claire.durand@univ.fr', 'ENSEIGNANT'),
-(124598411, 'Thomas', 'Leroy', 'password123', '0622222222', 'thomas.leroy@univ.fr', 'ENSEIGNANT'),
-(124598412, 'Marie', 'Dupont', 'password123', '0612345678', 'marie.dupont@univ.fr', 'ENSEIGNANT'),
-(124598413, 'Jean', 'Martin', 'password123', '0623456789', 'jean.martin@univ.fr', 'ENSEIGNANT'),
-(124598414, 'Sophie', 'Bernard', 'password123', '0634567890', 'sophie.bernard@univ.fr', 'SECRETAIRE'),
-(124598415, 'Pierre', 'Dubois', 'password123', '0645678901', 'pierre.dubois@univ.fr', 'RESPONSABLE'),
-(124598416, 'Lucas', 'Petit', 'password123', '0656789012', 'lucas.petit@etu.univ.fr', 'ETUDIANT'),
-(124598417, 'Emma', 'Roux', 'password123', '0667890123', 'emma.roux@etu.univ.fr', 'ETUDIANT'),
-(124598418, 'Hugo', 'Moreau', 'password123', '0678901234', 'hugo.moreau@etu.univ.fr', 'ETUDIANT'),
-(124598419, 'Léa', 'Simon', 'password123', '0689012345', 'lea.simon@etu.univ.fr', 'ETUDIANT'),
-(124598420, 'Thomas', 'Laurent', 'password123', '0690123456', 'thomas.laurent@etu.univ.fr', 'ETUDIANT'),
-(124598421, 'Chloé', 'Lefebvre', 'password123', '0601234567', 'chloe.lefebvre@etu.univ.fr', 'ETUDIANT'),
-(124598422, 'Elodie', 'Faure', 'password123', '0611010101', 'elodie.faure@etu.univ.fr', 'ETUDIANT'),
-(124598423, 'Benjamin', 'Carre', 'password123', '0612020202', 'benjamin.carre@etu.univ.fr', 'ETUDIANT'),
-(124598424, 'Marine', 'Blanc', 'password123', '0613030303', 'marine.blanc@etu.univ.fr', 'ETUDIANT'),
-(124598425, 'Julien', 'Renaud', 'password123', '0614040404', 'julien.renaud@etu.univ.fr', 'ETUDIANT'),
-(124598426, 'Cecile', 'Noel', 'password123', '0615050505', 'cecile.noel@etu.univ.fr', 'ETUDIANT'),
-(124598427, 'Marc', 'Lemoine', 'password123', '0616060606', 'marc.lemoine@etu.univ.fr', 'ETUDIANT'),
-(124598500, 'Thomas', 'Leclerc', '$2b$10$FN9XGcHXDmORiiFRy.mkIubdUJ7XXGe.2JC4bbxhdvw6kocAqTdWC', '0612345678', 'thomas.leclerc@etu.univ.fr', 'ETUDIANT');
+(12458389, 'Marc', 'four', 'test', '+33 0654548', 'marc@etu.univ-lyon1.fr', 'ETUDIANT'),
+(12458390, 'Marie', 'Dupont', 'password123', '0612345678', 'marie.dupont@univ.fr', 'ENSEIGNANT'),
+(12458391, 'Jean', 'Martin', 'password123', '0623456789', 'jean.martin@univ.fr', 'ENSEIGNANT'),
+(12458392, 'Sophie', 'Bernard', 'password123', '0634567890', 'sophie.bernard@univ.fr', 'SECRETAIRE'),
+(12458393, 'Pierre', 'Dubois', 'password123', '0645678901', 'pierre.dubois@univ.fr', 'RESPONSABLE'),
+(12458395, 'Emma', 'Roux', 'password123', '0667890123', 'emma.roux@etu.univ.fr', 'ETUDIANT'),
+(12458396, 'Hugo', 'Moreau', 'password123', '0678901234', 'hugo.moreau@etu.univ.fr', 'ETUDIANT'),
+(12458397, 'Léa', 'Simon', 'password123', '0689012345', 'lea.simon@etu.univ.fr', 'ETUDIANT'),
+(12458398, 'Thomas', 'Laurent', 'password123', '0690123456', 'thomas.laurent@etu.univ.fr', 'ETUDIANT'),
+(12458399, 'Chloé', 'Lefebvre', 'password123', '0601234567', 'chloe.lefebvre@etu.univ.fr', 'ETUDIANT'),
+(12458400, 'Antoine', 'Lefevre', 'password123', '0610000000', 'antoine.lefevre@etu.univ.fr', 'ETUDIANT'),
+(12458401, 'Camille', 'Morel', 'password123', '0611111111', 'camille.morel@etu.univ.fr', 'ETUDIANT'),
+(12458402, 'Maxime', 'Petit', 'password123', '0612222222', 'maxime.petit@etu.univ.fr', 'ETUDIANT'),
+(12458403, 'Clara', 'Dupuis', 'password123', '0613333333', 'clara.dupuis@etu.univ.fr', 'ETUDIANT'),
+(12458404, 'Julien', 'Martin', 'password123', '0614444444', 'julien.martin@etu.univ.fr', 'ETUDIANT'),
+(12458405, 'Alice', 'Laurent', 'password123', '0615555555', 'alice.laurent@etu.univ.fr', 'ETUDIANT'),
+(12458406, 'Nicolas', 'Simon', 'password123', '0616666666', 'nicolas.simon@etu.univ.fr', 'ETUDIANT'),
+(12458407, 'Laura', 'Roux', 'password123', '0617777777', 'laura.roux@etu.univ.fr', 'ETUDIANT'),
+(12458408, 'Damien', 'Dubois', 'password123', '0618888888', 'damien.dubois@etu.univ.fr', 'ETUDIANT'),
+(12458409, 'Pauline', 'Bernard', 'password123', '0619999999', 'pauline.bernard@etu.univ.fr', 'ETUDIANT'),
+(12458410, 'Claire', 'Durand', 'password123', '0621111111', 'claire.durand@univ.fr', 'ENSEIGNANT'),
+(12458411, 'Thomas', 'Leroy', 'password123', '0622222222', 'thomas.leroy@univ.fr', 'ENSEIGNANT'),
+(12458412, 'Marie', 'Dupont', 'password123', '0612345678', 'marie.dupont@univ.fr', 'ENSEIGNANT'),
+(12458413, 'Jean', 'Martin', 'password123', '0623456789', 'jean.martin@univ.fr', 'ENSEIGNANT'),
+(12458414, 'Sophie', 'Bernard', 'password123', '0634567890', 'sophie.bernard@univ.fr', 'SECRETAIRE'),
+(12458415, 'Pierre', 'Dubois', 'password123', '0645678901', 'pierre.dubois@univ.fr', 'RESPONSABLE'),
+(12458416, 'Lucas', 'Petit', 'password123', '0656789012', 'lucas.petit@etu.univ.fr', 'ETUDIANT'),
+(12458417, 'Emma', 'Roux', 'password123', '0667890123', 'emma.roux@etu.univ.fr', 'ETUDIANT'),
+(12458418, 'Hugo', 'Moreau', 'password123', '0678901234', 'hugo.moreau@etu.univ.fr', 'ETUDIANT'),
+(12458419, 'Léa', 'Simon', 'password123', '0689012345', 'lea.simon@etu.univ.fr', 'ETUDIANT'),
+(12458420, 'Thomas', 'Laurent', 'password123', '0690123456', 'thomas.laurent@etu.univ.fr', 'ETUDIANT'),
+(12458421, 'Chloé', 'Lefebvre', 'password123', '0601234567', 'chloe.lefebvre@etu.univ.fr', 'ETUDIANT'),
+(12458422, 'Elodie', 'Faure', 'password123', '0611010101', 'elodie.faure@etu.univ.fr', 'ETUDIANT'),
+(12458423, 'Benjamin', 'Carre', 'password123', '0612020202', 'benjamin.carre@etu.univ.fr', 'ETUDIANT'),
+(12458424, 'Marine', 'Blanc', 'password123', '0613030303', 'marine.blanc@etu.univ.fr', 'ETUDIANT'),
+(12458425, 'Julien', 'Renaud', 'password123', '0614040404', 'julien.renaud@etu.univ.fr', 'ETUDIANT'),
+(12458426, 'Cecile', 'Noel', 'password123', '0615050505', 'cecile.noel@etu.univ.fr', 'ETUDIANT'),
+(12458427, 'Marc', 'Lemoine', 'password123', '0616060606', 'marc.lemoine@etu.univ.fr', 'ETUDIANT'),
+(12458500, 'Thomas', 'Leclerc', '$2b$10$FN9XGcHXDmORiiFRy.mkIubdUJ7XXGe.2JC4bbxhdvw6kocAqTdWC', '0612345678', 'thomas.leclerc@etu.univ.fr', 'ETUDIANT');
 
 --
 -- Index pour les tables déchargées
@@ -1558,7 +1558,7 @@ ALTER TABLE `SECRETAIRE`
 -- AUTO_INCREMENT pour la table `UTILISATEUR`
 --
 ALTER TABLE `UTILISATEUR`
-  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=124598501;
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12458501;
 
 --
 -- Contraintes pour les tables déchargées
@@ -1619,3 +1619,20 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+
+--
+-- Index pour la table `PASSWORD_RESET_TOKENS`
+--
+ALTER TABLE `PASSWORD_RESET_TOKENS`
+  ADD PRIMARY KEY (`ID`),
+  ADD UNIQUE KEY `TOKEN` (`TOKEN`),
+  ADD KEY `idx_token` (`TOKEN`),
+  ADD KEY `idx_user_id` (`USER_ID`),
+  ADD KEY `idx_expires_at` (`EXPIRES_AT`);
+
+--
+-- AUTO_INCREMENT pour la table `PASSWORD_RESET_TOKENS`
+--
+ALTER TABLE `PASSWORD_RESET_TOKENS`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;

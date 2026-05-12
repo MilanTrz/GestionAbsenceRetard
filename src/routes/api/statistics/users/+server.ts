@@ -17,7 +17,11 @@ export async function GET(event: RequestEvent) {
 		const totalStudent = rowsStudent[0].NBETUDIANT ?? 0;
 		const totalTeacher = rowsTeacher[0].NBENSEIGNANT ?? 0;
 		const totalManager = rowsManager[0].NBRESPONSABLE ?? 0;
-		logWithUser(event, 'info', `User statistics retrieved successfully. Total students: ${totalStudent}, Total teachers: ${totalTeacher}, Total managers: ${totalManager}.`);
+		logWithUser(
+			event,
+			'info',
+			`User statistics retrieved successfully. Total students: ${totalStudent}, Total teachers: ${totalTeacher}, Total managers: ${totalManager}.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur récupérer avec succès',

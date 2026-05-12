@@ -32,20 +32,18 @@ export async function GET({ url, ...event }: RequestEvent) {
 
 		if (rows.length === 0) {
 			logWithUser(event as RequestEvent, 'warn', 'Invalid password reset token used.');
-			return new Response(
-				JSON.stringify({ message: 'Token invalide.', valid: false }),
-				{ status: 400 }
-			);
+			return new Response(JSON.stringify({ message: 'Token invalide.', valid: false }), {
+				status: 400
+			});
 		}
 
 		const tokenRecord = rows[0];
 
 		if (!isTokenValid(tokenRecord.EXPIRES_AT)) {
 			logWithUser(event as RequestEvent, 'warn', 'Expired password reset token used.');
-			return new Response(
-				JSON.stringify({ message: 'Ce token a expiré.', valid: false }),
-				{ status: 400 }
-			);
+			return new Response(JSON.stringify({ message: 'Ce token a expiré.', valid: false }), {
+				status: 400
+			});
 		}
 
 		return new Response(JSON.stringify({ valid: true }), { status: 200 });
@@ -103,16 +101,13 @@ export async function POST({ request, ...event }: RequestEvent) {
 		const hashedPassword = await bcrypt.hash(password, 10);
 
 		// Update user with hashed password
-		await pool.query(
-			'UPDATE UTILISATEUR SET MOT_DE_PASSE = ? WHERE ID = ?',
-			[hashedPassword, tokenRecord.USER_ID]
-		);
+		await pool.query('UPDATE UTILISATEUR SET MOT_DE_PASSE = ? WHERE ID = ?', [
+			hashedPassword,
+			tokenRecord.USER_ID
+		]);
 
 		// Delete token after use
-		await pool.query(
-			'DELETE FROM PASSWORD_RESET_TOKENS WHERE ID = ?',
-			[tokenRecord.ID]
-		);
+		await pool.query('DELETE FROM PASSWORD_RESET_TOKENS WHERE ID = ?', [tokenRecord.ID]);
 
 		logWithUser(event as RequestEvent, 'info', 'User password initialized successfully.');
 		return new Response(

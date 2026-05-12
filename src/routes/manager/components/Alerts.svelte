@@ -56,7 +56,7 @@
 	 */
 	async function addConvocation(userId: number): Promise<void> {
 		try {
-			 await fetch('/api/notifications/convocations', {
+			await fetch('/api/notifications/convocations', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'

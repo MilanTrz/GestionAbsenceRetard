@@ -10,7 +10,6 @@ import { logWithUser } from '$lib/server/logger';
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  */
 
-
 export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
@@ -53,12 +52,20 @@ export async function POST({ request, ...event }: RequestEvent) {
 				state: (r as RowDataPacket).STATUT
 			};
 		});
-		logWithUser(event as RequestEvent, 'info', `Convocation management data retrieved successfully for promotion ${promotionName} with ${convocationManagement.length} records.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Convocation management data retrieved successfully for promotion ${promotionName} with ${convocationManagement.length} records.`
+		);
 		return new Response(JSON.stringify({ convocationManagement }), {
 			status: 200
 		});
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error retrieving convocation management data for promotion ${promotionName}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error retrieving convocation management data for promotion ${promotionName}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

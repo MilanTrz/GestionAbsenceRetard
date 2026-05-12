@@ -40,7 +40,11 @@ export async function GET(event: RequestEvent) {
 		}, {});
 
 		const formationsArray: Formation[] = Object.values(formations);
-		logWithUser(event, 'info', `Formations statistics retrieved successfully. Total formations: ${formationsArray.length}.`);
+		logWithUser(
+			event,
+			'info',
+			`Formations statistics retrieved successfully. Total formations: ${formationsArray.length}.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateur récupérer avec succès',

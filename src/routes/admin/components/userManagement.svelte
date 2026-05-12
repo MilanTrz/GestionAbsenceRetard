@@ -5,8 +5,6 @@
 	import ConfirmBox from '$lib/components/ConfirmBox.svelte';
 	import DropDown from '$lib/components/dropDown.svelte';
 
-
-
 	let totalUser = 0;
 	let totalTeacher = 0;
 	let totalManager = 0;
@@ -36,7 +34,7 @@
 			user.lastName.toLowerCase().includes(search) ||
 			userRole.toLowerCase().includes(search)
 		);
-	})
+	});
 
 	$: totalPages = Math.ceil((filteredUser?.length ?? 0) / itemsPerPage);
 	$: paginatedUsers = (filteredUser ?? []).slice(
@@ -54,12 +52,12 @@
 		isModal = false;
 		isModal = true;
 	}
-	function cancelConfirmBox(){
+	function cancelConfirmBox() {
 		confirmBoxAddUser = false;
 		confirmBoxDeleteUser = false;
 		confirmBoxUpdateUser = false;
 	}
-	async function confirmAdd(){
+	async function confirmAdd() {
 		const year = new Date().getFullYear().toString().slice(-2);
 		const randomPart = Math.floor(Math.random() * 100000)
 			.toString()
@@ -93,8 +91,6 @@
 	async function handleSaveAddUser() {
 		isModal = false;
 		confirmBoxAddUser = true;
-		
-		
 	}
 	async function getAllUser() {
 		const response = await fetch('/api/users', {
@@ -114,25 +110,23 @@
 		totalTeacher = result.totalTeacher ?? 0;
 		totalManager = result.totalManager ?? 0;
 	}
-	async function confirmDelete(){
+	async function confirmDelete() {
 		const url = `/api/users?userId=${encodeURIComponent(userIdToDelete!)}`;
 		const response = await fetch(url, {
 			method: 'DELETE',
 			headers: { 'Content-Type': 'application/json' }
 		});
 		if (response.ok) {
-			
 			await getAllUser();
 			await getStatsUserCount();
 		}
 		confirmBoxDeleteUser = false;
-		
 	}
 	async function handleDeleteUser(userId: number) {
 		userIdToDelete = userId;
 		confirmBoxDeleteUser = true;
 	}
-	async function confirmUpdate(){
+	async function confirmUpdate() {
 		const response = await fetch('/api/users', {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
@@ -145,7 +139,6 @@
 			await getStatsUserCount();
 		}
 		confirmBoxUpdateUser = false;
-		
 	}
 	async function handleUpdateUser(
 		userId: number,
@@ -198,12 +191,12 @@
 	</div>
 
 	<div class="mb-5 space-y-3">
-			<input
-				type="text"
-				placeholder="Rechercher..."
-				class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
-				bind:value={searchTerm}
-			/>
+		<input
+			type="text"
+			placeholder="Rechercher..."
+			class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
+			bind:value={searchTerm}
+		/>
 		{#each paginatedUsers as user (user.id)}
 			<div class="flex items-center justify-between py-2">
 				<div class="flex items-center gap-3">
@@ -262,14 +255,14 @@
 			</div>
 		{/each}
 	</div>
-		{#if confirmBoxDeleteUser}
+	{#if confirmBoxDeleteUser}
 		<ConfirmBox
-		message={`Supprimer le compte d'identifiant :  ${userIdToDelete} ?`}
-		cancelLabel="Annuler"
-		confirmLabel="Confirmer"
-		onCancel={cancelConfirmBox}
-		onConfirm={confirmDelete}
-	/>
+			message={`Supprimer le compte d'identifiant :  ${userIdToDelete} ?`}
+			cancelLabel="Annuler"
+			confirmLabel="Confirmer"
+			onCancel={cancelConfirmBox}
+			onConfirm={confirmDelete}
+		/>
 	{/if}
 	{#if totalPages > 1}
 		<div class="mt-3 flex items-center justify-center gap-2">
@@ -341,8 +334,11 @@
 					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 				/>
 			</div>
-			<div class="flex flex-col gap-1.5 rounded-md bg-blue-50 border border-blue-200 p-3">
-				<p class="text-sm text-blue-800"><strong>Note:</strong> Un email sera envoyé à l'utilisateur avec un lien pour définir son mot de passe.</p>
+			<div class="flex flex-col gap-1.5 rounded-md border border-blue-200 bg-blue-50 p-3">
+				<p class="text-sm text-blue-800">
+					<strong>Note:</strong> Un email sera envoyé à l'utilisateur avec un lien pour définir son mot
+					de passe.
+				</p>
 			</div>
 			<div class="flex flex-col gap-1.5">
 				<label for="phone" class="text-sm font-medium text-gray-700"
@@ -359,7 +355,7 @@
 			<div class="flex flex-col gap-1.5">
 				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<DropDown
-					options={["ETUDIANT","ENSEIGNANT","RESPONSABLE","SECRETAIRE"]}
+					options={['ETUDIANT', 'ENSEIGNANT', 'RESPONSABLE', 'SECRETAIRE']}
 					placeholder="Choisir un role"
 					bind:selectedOption={userRole}
 				/>
@@ -368,14 +364,14 @@
 	</Modal>
 	{#if confirmBoxAddUser}
 		<ConfirmBox
-		message={`Ajouter ${userName} ?`}
-		cancelLabel="Annuler"
-		confirmLabel="Confirmer"
-		onCancel={cancelConfirmBox}
-		onConfirm={confirmAdd}
-	/>
+			message={`Ajouter ${userName} ?`}
+			cancelLabel="Annuler"
+			confirmLabel="Confirmer"
+			onCancel={cancelConfirmBox}
+			onConfirm={confirmAdd}
+		/>
 	{/if}
-	
+
 	<Modal
 		openModal={isModalUpdateUser}
 		onClose={handleClose}
@@ -409,20 +405,22 @@
 					bind:value={userUpdate.univEmail}
 					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 				/>
-			<div class="flex flex-col gap-1.5">
-				<label for="phone" class="text-sm font-medium text-gray-700">Téléphone de l'utilisateur</label>
-				<input
-					id="phone"
-					type="text"
-					bind:value={userUpdate.phone}
-					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
-				/>
-			</div>
+				<div class="flex flex-col gap-1.5">
+					<label for="phone" class="text-sm font-medium text-gray-700"
+						>Téléphone de l'utilisateur</label
+					>
+					<input
+						id="phone"
+						type="text"
+						bind:value={userUpdate.phone}
+						class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+					/>
+				</div>
 			</div>
 			<div class="flex flex-col gap-1.5">
 				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<DropDown
-					options={["ETUDIANT","ENSEIGNANT","RESPONSABLE","SECRETAIRE"]}
+					options={['ETUDIANT', 'ENSEIGNANT', 'RESPONSABLE', 'SECRETAIRE']}
 					placeholder="Choisir un role"
 					bind:selectedOption={userUpdate.role}
 				/>
@@ -431,12 +429,11 @@
 	</Modal>
 	{#if confirmBoxUpdateUser}
 		<ConfirmBox
-		message={`Modfier ${userUpdate.name + " " +  userUpdate.lastName} ?`}
-		cancelLabel="Annuler"
-		confirmLabel="Confirmer"
-		onCancel={cancelConfirmBox}
-		onConfirm={confirmUpdate}
-	/>
+			message={`Modfier ${userUpdate.name + ' ' + userUpdate.lastName} ?`}
+			cancelLabel="Annuler"
+			confirmLabel="Confirmer"
+			onCancel={cancelConfirmBox}
+			onConfirm={confirmUpdate}
+		/>
 	{/if}
-
 </section>

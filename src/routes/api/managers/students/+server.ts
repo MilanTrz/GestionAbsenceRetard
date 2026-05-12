@@ -13,7 +13,6 @@ import { logWithUser } from '$lib/server/logger';
 export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
-
 		const [students] = await pool.query<RowDataPacket[]>(
 			`
 				SELECT 
@@ -58,12 +57,12 @@ export async function POST({ request, ...event }: RequestEvent) {
 			[promotionName]
 		);
 
-		const studentList: studentList[] = students.map((student) => {	
+		const studentList: studentList[] = students.map((student) => {
 			const assiduitePourcent = Number(student.ASSIDUITE_POURCENT ?? 0);
 			const statut = student.STATUT ?? 'Régulier';
 
 			return {
-				id: student.ID_UTILISATEUR ,
+				id: student.ID_UTILISATEUR,
 				name: student.PRENOM,
 				lastName: student.NOM,
 				groupName: student.GROUPE,
@@ -74,17 +73,25 @@ export async function POST({ request, ...event }: RequestEvent) {
 			};
 		});
 		studentList.sort((a, b) => {
-			const statusOrder: { [key: string]: number } = { 'Décrochage': 0, 'Alerte': 1, 'Régulier': 2 };
+			const statusOrder: { [key: string]: number } = { Décrochage: 0, Alerte: 1, Régulier: 2 };
 			const statusCompare = statusOrder[a.Statut] - statusOrder[b.Statut];
 			if (statusCompare !== 0) return statusCompare;
 			return b.attendance - a.attendance;
 		});
-		logWithUser(event as RequestEvent, 'info', `Student list for promotion ${promotionName} retrieved successfully. Total students: ${studentList.length}.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Student list for promotion ${promotionName} retrieved successfully. Total students: ${studentList.length}.`
+		);
 		return new Response(JSON.stringify({ studentList }), {
 			status: 200
 		});
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error retrieving student list for promotion ${promotionName}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error retrieving student list for promotion ${promotionName}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

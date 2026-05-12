@@ -19,7 +19,11 @@ export async function GET(event: RequestEvent) {
 			lastName: row.NOM,
 			label: `${row.PRENOM} ${row.NOM} (${row.ID})`
 		}));
-		logWithUser(event, 'info', `Unaffected users retrieved successfully. Total users: ${users.length}.`);
+		logWithUser(
+			event,
+			'info',
+			`Unaffected users retrieved successfully. Total users: ${users.length}.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Utilisateurs non affectés récupérés avec succès',

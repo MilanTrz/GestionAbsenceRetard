@@ -18,7 +18,7 @@
 			</tr>
 		</thead>
 		<tbody class="divide-y divide-slate-200 bg-white">
-			{#each dsList as ds}
+			{#each dsList as ds (ds.id)}
 				<tr>
 					<td class="px-4 py-2 text-sm text-slate-900">{ds.studentName}</td>
 					<td class="px-4 py-2 text-sm text-slate-900">{ds.cours}</td>

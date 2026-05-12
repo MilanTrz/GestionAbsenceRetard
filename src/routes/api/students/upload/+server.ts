@@ -4,7 +4,6 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { logWithUser } from '$lib/server/logger';
 
-
 export const POST: RequestHandler = async (event) => {
 	const { request } = event;
 	try {
@@ -37,7 +36,11 @@ export const POST: RequestHandler = async (event) => {
 
 		// Return the URL path
 		const fileUrl = `/uploads/${filename}`;
-		logWithUser(event, 'info', 'File uploaded successfully | ' + JSON.stringify({ filename, fileUrl }));
+		logWithUser(
+			event,
+			'info',
+			'File uploaded successfully | ' + JSON.stringify({ filename, fileUrl })
+		);
 		return json({
 			success: true,
 			fileUrl,

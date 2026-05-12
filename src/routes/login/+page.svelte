@@ -51,19 +51,17 @@
 
 	async function sendForm() {
 		let newspecialIdUser: string;
-		
-	
+
 		if (specialIdUser.includes('.')) {
 			newspecialIdUser = specialIdUser;
-		} else if (specialIdUser.includes('p')){
-			newspecialIdUser =
-				specialIdUser.includes('p') 
-					? specialIdUser.replace('p', '1')
-					: specialIdUser;
+		} else if (specialIdUser.includes('p')) {
+			newspecialIdUser = specialIdUser.includes('p')
+				? specialIdUser.replace('p', '1')
+				: specialIdUser;
 		} else {
 			newspecialIdUser = specialIdUser;
 		}
-	
+
 		const response = await fetch('/login', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -106,7 +104,6 @@
 			sessionStore.set(data.user, { remember: sessionStore.getRemember() });
 			redirectByRole(data.user.userRole);
 		}
-		
 	});
 </script>
 
@@ -115,12 +112,7 @@
 		<div class="text-center">
 			<div class="mb-4 flex justify-center">
 				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-gray-600">
-					<img
-						src={logoLogin}
-						alt="logoLogin"
-						width="64"
-						height="64"
-					/>
+					<img src={logoLogin} alt="logoLogin" width="64" height="64" />
 				</div>
 			</div>
 			<h2 class="mb-2 text-2xl font-semibold text-gray-800">Connexion</h2>
@@ -181,7 +173,7 @@
 
 				<button
 					type="submit"
-					class="w-full rounded-md bg-gray-800 py-2.5 font-medium text-white transition-colors hover:bg-gray-900 mb-10"
+					class="mb-10 w-full rounded-md bg-gray-800 py-2.5 font-medium text-white transition-colors hover:bg-gray-900"
 				>
 					Se connecter
 				</button>
@@ -195,7 +187,6 @@
 				</button>
 			</a>
 		</div>
-
 
 		<div class="rounded-lg bg-white p-6 text-center shadow">
 			<h4 class="mb-2 text-base font-medium text-gray-800">Pas encore d'accès ?</h4>

@@ -29,7 +29,6 @@ export const GET: RequestHandler = async (event) => {
 
 		const [rows] = await pool.execute(notificationsQuery, [validation.value]);
 
-	
 		const notifications = (rows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			return {
@@ -43,7 +42,11 @@ export const GET: RequestHandler = async (event) => {
 				type: r.TYPE
 			};
 		});
-		logWithUser(event, 'info', `Notifications for student ID ${validation.value} retrieved successfully. Total notifications: ${notifications.length}.`);
+		logWithUser(
+			event,
+			'info',
+			`Notifications for student ID ${validation.value} retrieved successfully. Total notifications: ${notifications.length}.`
+		);
 		return json({
 			notifications,
 			total: notifications.length

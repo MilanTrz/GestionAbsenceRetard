@@ -5,4 +5,4 @@ export type datachartModel = {
 	total_absences?: number;
 	total_retards?: number;
 	pourcentage_presence?: number;
-}
+};

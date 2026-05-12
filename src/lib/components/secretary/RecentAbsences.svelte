@@ -167,22 +167,34 @@
 		<table class="min-w-full divide-y divide-slate-200">
 			<thead class="bg-slate-50">
 				<tr>
-					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+					<th
+						class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+					>
 						Étudiant
 					</th>
-					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+					<th
+						class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+					>
 						Date
 					</th>
-					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+					<th
+						class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+					>
 						Module
 					</th>
-					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+					<th
+						class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+					>
 						Justificatif
 					</th>
-					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+					<th
+						class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+					>
 						Statut
 					</th>
-					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+					<th
+						class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+					>
 						Action
 					</th>
 				</tr>

@@ -16,7 +16,7 @@ const dbConfig = {
 
 const pool = mysql.createPool({
 	...dbConfig,
-	connectionLimit: 10,
+	connectionLimit: 10
 });
 
 export default pool;

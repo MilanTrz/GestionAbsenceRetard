@@ -26,10 +26,18 @@ export async function POST({ request, ...event }: RequestEvent) {
 			idFormation: r.ID_FORMATION,
 			nom: r.NOM
 		}));
-		logWithUser(event as RequestEvent, 'info', `Promotions for manager ID ${managerId} retrieved successfully. Total promotions: ${promotionsResponsable.length}.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Promotions for manager ID ${managerId} retrieved successfully. Total promotions: ${promotionsResponsable.length}.`
+		);
 		return new Response(JSON.stringify({ promotionsResponsable }), { status: 200 });
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error retrieving promotions for manager ID ${managerId}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error retrieving promotions for manager ID ${managerId}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

@@ -53,7 +53,6 @@
 		}
 	}
 
-
 	const studentsColumns = [
 		{ key: 'id', label: 'Identifiant', align: 'left' },
 		{ key: 'name', label: 'Étudiant', align: 'left' },
@@ -63,19 +62,15 @@
 		{ key: 'Statut', label: 'Statut', align: 'left' }
 	] satisfies TableColumn<studentList>[];
 	/**
-	 * 
+	 *
 	 * @param row
 	 * @param column
 	 * @param value
 	 * @param index
 	 */
-	const cellRenderer = (
-		row: TableRow,
-		column: TableColumn,
-		value: unknown,
-	): string => {
+	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown): string => {
 		const typedRow = row as studentList;
-		
+
 		if (column.key === 'id') {
 			return `<span class="font-medium text-gray-800">${typedRow.id}</span>`;
 		}
@@ -86,22 +81,24 @@
 			return `<span>${typedRow.groupName}</span>`;
 		}
 		if (column.key === 'attendance') {
-			const attendanceClass = typedRow.attendance >= 90
-				? 'font-bold text-green-600'
-				: typedRow.attendance >= 80
-					? 'font-bold text-yellow-500'
-					: 'font-bold text-red-500';
+			const attendanceClass =
+				typedRow.attendance >= 90
+					? 'font-bold text-green-600'
+					: typedRow.attendance >= 80
+						? 'font-bold text-yellow-500'
+						: 'font-bold text-red-500';
 			return `<span class="${attendanceClass}">${typedRow.attendance}%</span>`;
 		}
 		if (column.key === 'nbAbs') {
 			return `<span class="text-xs text-gray-600">Abs: ${typedRow.nbAbs} / Retard: ${typedRow.nbRetard}</span>`;
 		}
 		if (column.key === 'Statut') {
-			const statusClass = typedRow.Statut === 'Régulier'
-				? 'bg-green-100 text-green-700'
-				: typedRow.Statut === 'Alerte'
-					? 'bg-yellow-100 text-yellow-700'
-					: 'bg-red-100 text-red-700';
+			const statusClass =
+				typedRow.Statut === 'Régulier'
+					? 'bg-green-100 text-green-700'
+					: typedRow.Statut === 'Alerte'
+						? 'bg-yellow-100 text-yellow-700'
+						: 'bg-red-100 text-red-700';
 			return `<span class="rounded px-2 py-1 text-xs font-semibold ${statusClass}">${typedRow.Statut}</span>`;
 		}
 		return `<span>${value ?? '-'}</span>`;

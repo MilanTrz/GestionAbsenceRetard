@@ -2,7 +2,7 @@ import { createObjectCsvWriter } from 'csv-writer';
 import type { RequestEvent, RequestHandler } from './$types';
 import { logWithUser } from '$lib/server/logger';
 
-export const GET: RequestHandler = async ({ url,...event }:RequestEvent) => {
+export const GET: RequestHandler = async ({ url, ...event }: RequestEvent) => {
 	const type = url.searchParams.get('type');
 	let headers = [];
 
@@ -50,11 +50,15 @@ export const GET: RequestHandler = async ({ url,...event }:RequestEvent) => {
 
 	const fs = await import('fs');
 	const fileContent = fs.readFileSync('src/lib/csvexport/template.csv');
-	logWithUser(event as RequestEvent, 'info', `Template CSV generated successfully for type ${type}`);
+	logWithUser(
+		event as RequestEvent,
+		'info',
+		`Template CSV generated successfully for type ${type}`
+	);
 	return new Response(fileContent, {
 		headers: {
 			'Content-Type': 'text/csv',
 			'Content-Disposition': `attachment; filename="template_${type}.csv"`
 		}
 	});
-}
+};

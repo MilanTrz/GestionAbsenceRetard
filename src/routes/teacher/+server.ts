@@ -3,8 +3,8 @@ import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent, RequestHandler } from './$types';
 
 async function getAbsencesForSeance(seanceId: string, event: RequestEvent) {
-  const [rows] = await pool.query(
-    `
+	const [rows] = await pool.query(
+		`
     SELECT DISTINCT
       a.ID AS idAbsence,
       e.ID AS idEtudiant,
@@ -23,65 +23,67 @@ async function getAbsencesForSeance(seanceId: string, event: RequestEvent) {
       AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)
     ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
     `,
-    [seanceId]
-  );
-  logWithUser(event, 'info', 'Fetched absences for seance : '+ JSON.stringify({ seanceId, count: (rows as any[]).length }));
-  return rows as any[];
+		[seanceId]
+	);
+	logWithUser(
+		event,
+		'info',
+		'Fetched absences for seance : ' + JSON.stringify({ seanceId, count: (rows as any[]).length })
+	);
+	return rows as any[];
 }
 
 export const POST: RequestHandler = async (event) => {
-  const { request } = event;
-  try {
-    const body = await request.json();
+	const { request } = event;
+	try {
+		const body = await request.json();
 
-    const classId = body?.classId ? String(body.classId) : '';
-    const requestedStudentId = body?.studentId ? String(body.studentId) : '';
+		const classId = body?.classId ? String(body.classId) : '';
+		const requestedStudentId = body?.studentId ? String(body.studentId) : '';
 
-    const requestedCourseId = body?.courseId ? String(body.courseId) : '';
-    const requestedSeanceId = body?.seanceId ? String(body.seanceId) : '';
+		const requestedCourseId = body?.courseId ? String(body.courseId) : '';
+		const requestedSeanceId = body?.seanceId ? String(body.seanceId) : '';
 
-    const search = body?.search ? String(body.search).trim() : '';
+		const search = body?.search ? String(body.search).trim() : '';
 
-    const [rowsClasses] = await pool.query(`
+		const [rowsClasses] = await pool.query(`
       SELECT ID, NOM, NUMERO_ANNEE
       FROM GROUPE
       ORDER BY NUMERO_ANNEE ASC, NOM ASC
     `);
 
-    const classes = (rowsClasses as any[]).map((r) => ({
-      id: String(r.ID),
-      label: [r.NOM, r.NUMERO_ANNEE ? `A${r.NUMERO_ANNEE}` : '']
-        .filter(Boolean)
-        .join(' - ')
-    }));
+		const classes = (rowsClasses as any[]).map((r) => ({
+			id: String(r.ID),
+			label: [r.NOM, r.NUMERO_ANNEE ? `A${r.NUMERO_ANNEE}` : ''].filter(Boolean).join(' - ')
+		}));
 
-    const isValidClass = classes.some((c) => c.id === classId);
-    const effectiveClassId = isValidClass ? classId : (classes[0]?.id || '');
+		const isValidClass = classes.some((c) => c.id === classId);
+		const effectiveClassId = isValidClass ? classId : classes[0]?.id || '';
 
-    let courses: any[] = [];
-    let seances: any[] = [];
+		let courses: any[] = [];
+		let seances: any[] = [];
 
-    if (effectiveClassId) {
-      const [rowsCourses] = await pool.query(
-        `
+		if (effectiveClassId) {
+			const [rowsCourses] = await pool.query(
+				`
         SELECT DISTINCT c.ID AS id, c.INTITULE AS label
         FROM SEANCE s
         JOIN COURS c ON c.ID = s.ID_COURS
         WHERE s.ID_GROUPE = ?
         ORDER BY c.INTITULE ASC
         `,
-        [effectiveClassId]
-      );
+				[effectiveClassId]
+			);
 
-      courses = (rowsCourses as any[]).map((r) => ({
-        id: String(r.id),
-        label: r.label
-      }));
+			courses = (rowsCourses as any[]).map((r) => ({
+				id: String(r.id),
+				label: r.label
+			}));
 
-      const courseOrNull = requestedCourseId || null;
+			const courseOrNull = requestedCourseId || null;
 
-      const [rowsSeances] = await pool.query(
-        `
+			const [rowsSeances] = await pool.query(
+				`
         SELECT
           s.ID AS id,
           CONCAT(
@@ -96,43 +98,43 @@ export const POST: RequestHandler = async (event) => {
           AND (? IS NULL OR s.ID_COURS = ?)
         ORDER BY s.DATE_SEANCE DESC, s.HEURE_DEBUT DESC
         `,
-        [effectiveClassId, courseOrNull, courseOrNull]
-      );
+				[effectiveClassId, courseOrNull, courseOrNull]
+			);
 
-      seances = (rowsSeances as any[]).map((r) => ({
-        id: String(r.id),
-        label: r.label
-      }));
-    }
+			seances = (rowsSeances as any[]).map((r) => ({
+				id: String(r.id),
+				label: r.label
+			}));
+		}
 
-    let absentsStudents: any[] = [];
-    if (effectiveClassId) {
-      const params: any[] = [];
-      let joinSeance = '';
-      let whereExtra = '';
+		let absentsStudents: any[] = [];
+		if (effectiveClassId) {
+			const params: any[] = [];
+			let joinSeance = '';
+			let whereExtra = '';
 
-      if (requestedSeanceId) {
-        joinSeance = `JOIN SEANCE s ON s.ID = ?`;
-        params.push(requestedSeanceId);
+			if (requestedSeanceId) {
+				joinSeance = `JOIN SEANCE s ON s.ID = ?`;
+				params.push(requestedSeanceId);
 
-        whereExtra = `
+				whereExtra = `
           AND COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) < TIMESTAMP(s.DATE_SEANCE, s.HEURE_FIN)
           AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)
         `;
-      } else if (requestedCourseId) {
-        joinSeance = `JOIN SEANCE s ON s.ID_GROUPE = e.ID_GROUPE AND s.ID_COURS = ?`;
-        params.push(requestedCourseId);
+			} else if (requestedCourseId) {
+				joinSeance = `JOIN SEANCE s ON s.ID_GROUPE = e.ID_GROUPE AND s.ID_COURS = ?`;
+				params.push(requestedCourseId);
 
-        whereExtra = `
+				whereExtra = `
           AND COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) < TIMESTAMP(s.DATE_SEANCE, s.HEURE_FIN)
           AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)
         `;
-      }
+			}
 
-      params.push(effectiveClassId);
+			params.push(effectiveClassId);
 
-      const [rowsAbsences] = await pool.query(
-        `
+			const [rowsAbsences] = await pool.query(
+				`
         SELECT DISTINCT
           a.ID AS idAbsence,
           e.ID AS idEtudiant,
@@ -150,18 +152,18 @@ export const POST: RequestHandler = async (event) => {
         ${whereExtra}
         ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
         `,
-        params
-      );
+				params
+			);
 
-      absentsStudents = rowsAbsences as any[];
-    }
+			absentsStudents = rowsAbsences as any[];
+		}
 
-    let individualStudent = null;
-    const studentId = requestedStudentId;
+		let individualStudent = null;
+		const studentId = requestedStudentId;
 
-    if (studentId) {
-      const [profile] = await pool.query(
-        `
+		if (studentId) {
+			const [profile] = await pool.query(
+				`
         SELECT
           e.ID AS id,
           e.ID_UTILISATEUR AS userId,
@@ -177,14 +179,14 @@ export const POST: RequestHandler = async (event) => {
         WHERE e.ID = ?
         GROUP BY e.ID, e.ID_UTILISATEUR, u.PRENOM, u.NOM, u.EMAIL_UNIVERSITAIRE, g.NOM
         `,
-        [studentId]
-      );
+				[studentId]
+			);
 
-      const p = (profile as any[])?.[0];
+			const p = (profile as any[])?.[0];
 
-      if (p) {
-        const [history] = await pool.query(
-          `
+			if (p) {
+				const [history] = await pool.query(
+					`
           SELECT
             DATE_FORMAT(COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE), '%Y-%m-%d %H:%i') AS date,
             COALESCE(
@@ -210,39 +212,39 @@ export const POST: RequestHandler = async (event) => {
           GROUP BY a.ID
           ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
           `,
-          [studentId]
-        );
+					[studentId]
+				);
 
-        const dsToCatchUp = (history as any[]).reduce(
-          (acc, row) => acc + (Number(row.ds) === 1 ? 1 : 0),
-          0
-        );
+				const dsToCatchUp = (history as any[]).reduce(
+					(acc, row) => acc + (Number(row.ds) === 1 ? 1 : 0),
+					0
+				);
 
-        individualStudent = {
-          id: String(p.id),
-          userId: String(p.userId),
-          name: p.name,
-          classe: p.classe,
-          email: p.email,
-          stats: {
-            totalAbsences: Number(p.totalAbsences),
-            unjustifiedAbsences: Number(p.unjustifiedAbsences),
-            dsToCatchUp
-          },
-          absences: history
-        };
-      }
-    }
+				individualStudent = {
+					id: String(p.id),
+					userId: String(p.userId),
+					name: p.name,
+					classe: p.classe,
+					email: p.email,
+					stats: {
+						totalAbsences: Number(p.totalAbsences),
+						unjustifiedAbsences: Number(p.unjustifiedAbsences),
+						dsToCatchUp
+					},
+					absences: history
+				};
+			}
+		}
 
-    let nextSeance: any = null;
-    let nextAbsentsStudents: any[] = [];
+		let nextSeance: any = null;
+		let nextAbsentsStudents: any[] = [];
 
-    let dsAbsentsStudents: any[] = [];
-    let dsNextAbsentsStudents: any[] = [];
+		let dsAbsentsStudents: any[] = [];
+		let dsNextAbsentsStudents: any[] = [];
 
-    if (effectiveClassId && requestedSeanceId) {
-      const [rowsSelected] = await pool.query(
-        `
+		if (effectiveClassId && requestedSeanceId) {
+			const [rowsSelected] = await pool.query(
+				`
         SELECT
           ID,
           ID_GROUPE,
@@ -251,22 +253,22 @@ export const POST: RequestHandler = async (event) => {
         WHERE ID = ?
         LIMIT 1
         `,
-        [requestedSeanceId]
-      );
+				[requestedSeanceId]
+			);
 
-      const selected = (rowsSelected as any[])?.[0];
+			const selected = (rowsSelected as any[])?.[0];
 
-      if (selected) {
-        const params: any[] = [selected.ID_GROUPE, selected.start_ts];
-        let courseFilter = '';
+			if (selected) {
+				const params: any[] = [selected.ID_GROUPE, selected.start_ts];
+				let courseFilter = '';
 
-        if (requestedCourseId) {
-          courseFilter = ' AND ID_COURS = ? ';
-          params.push(requestedCourseId);
-        }
+				if (requestedCourseId) {
+					courseFilter = ' AND ID_COURS = ? ';
+					params.push(requestedCourseId);
+				}
 
-        const [rowsNext] = await pool.query(
-          `
+				const [rowsNext] = await pool.query(
+					`
           SELECT
             ID AS id,
             CONCAT(
@@ -283,44 +285,44 @@ export const POST: RequestHandler = async (event) => {
           ORDER BY DATE_SEANCE ASC, HEURE_DEBUT ASC
           LIMIT 1
           `,
-          params
-        );
+					params
+				);
 
-        nextSeance = (rowsNext as any[])?.[0] ?? null;
+				nextSeance = (rowsNext as any[])?.[0] ?? null;
 
-        if (nextSeance?.id) {
-          nextAbsentsStudents = await getAbsencesForSeance(String(nextSeance.id), event);
-        }
-      }
-    }
+				if (nextSeance?.id) {
+					nextAbsentsStudents = await getAbsencesForSeance(String(nextSeance.id), event);
+				}
+			}
+		}
 
-    if (requestedSeanceId) {
-      const [rowsSeanceEval] = await pool.query(
-        `SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
-        [requestedSeanceId]
-      );
+		if (requestedSeanceId) {
+			const [rowsSeanceEval] = await pool.query(
+				`SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
+				[requestedSeanceId]
+			);
 
-      const isEval = (rowsSeanceEval as any[])?.[0]?.EST_EVALUATION === 1;
-      dsAbsentsStudents = isEval ? absentsStudents : [];
-    }
+			const isEval = (rowsSeanceEval as any[])?.[0]?.EST_EVALUATION === 1;
+			dsAbsentsStudents = isEval ? absentsStudents : [];
+		}
 
-    if (nextSeance?.id) {
-      const [rowsNextEval] = await pool.query(
-        `SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
-        [String(nextSeance.id)]
-      );
+		if (nextSeance?.id) {
+			const [rowsNextEval] = await pool.query(
+				`SELECT EST_EVALUATION FROM SEANCE WHERE ID = ? LIMIT 1`,
+				[String(nextSeance.id)]
+			);
 
-      const isNextEval = (rowsNextEval as any[])?.[0]?.EST_EVALUATION === 1;
-      dsNextAbsentsStudents = isNextEval ? nextAbsentsStudents : [];
-    }
+			const isNextEval = (rowsNextEval as any[])?.[0]?.EST_EVALUATION === 1;
+			dsNextAbsentsStudents = isNextEval ? nextAbsentsStudents : [];
+		}
 
-let studentSearchResults: any[] = [];
+		let studentSearchResults: any[] = [];
 
-if (search.length >= 1) {
-  const like = `%${search}%`;
+		if (search.length >= 1) {
+			const like = `%${search}%`;
 
-  const [rows] = await pool.query(
-    `
+			const [rows] = await pool.query(
+				`
     SELECT
       e.ID AS idEtudiant,
       e.ID_UTILISATEUR AS idUtilisateur,
@@ -339,21 +341,21 @@ if (search.length >= 1) {
     ORDER BY u.NOM ASC, u.PRENOM ASC
     LIMIT 10
     `,
-    [like, like, like, like, like, like]
-  );
+				[like, like, like, like, like, like]
+			);
 
-  studentSearchResults = (rows as any[]).map((r) => ({
-    idEtudiant: String(r.idEtudiant),
-    idUtilisateur: String(r.idUtilisateur),
-    name: r.name,
-    classe: r.classe ?? ''
-  }));
-}
+			studentSearchResults = (rows as any[]).map((r) => ({
+				idEtudiant: String(r.idEtudiant),
+				idUtilisateur: String(r.idUtilisateur),
+				name: r.name,
+				classe: r.classe ?? ''
+			}));
+		}
 
-let dsGlobalAbsentsStudents: any[] = [];
+		let dsGlobalAbsentsStudents: any[] = [];
 
-const [rowsDsGlobal] = await pool.query(
-  `
+		const [rowsDsGlobal] = await pool.query(
+			`
   SELECT DISTINCT
     a.ID AS idAbsence,
     e.ID AS idEtudiant,
@@ -372,44 +374,43 @@ const [rowsDsGlobal] = await pool.query(
     AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)
   ORDER BY COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) DESC
   `
-);
+		);
 
-dsGlobalAbsentsStudents = rowsDsGlobal as any[];
+		dsGlobalAbsentsStudents = rowsDsGlobal as any[];
 
-  logWithUser(event, 'info', 'Fetched teacher dashboard data');
-    return new Response(
-      JSON.stringify({
-        classes,
-        selectedClassId: effectiveClassId,
+		logWithUser(event, 'info', 'Fetched teacher dashboard data');
+		return new Response(
+			JSON.stringify({
+				classes,
+				selectedClassId: effectiveClassId,
 
-        courses,
-        selectedCourseId: requestedCourseId ? String(requestedCourseId) : '',
+				courses,
+				selectedCourseId: requestedCourseId ? String(requestedCourseId) : '',
 
-        seances,
-        selectedSeanceId: requestedSeanceId ? String(requestedSeanceId) : '',
+				seances,
+				selectedSeanceId: requestedSeanceId ? String(requestedSeanceId) : '',
 
-        absentsStudents,
-        nextSeance,
-        nextAbsentsStudents,
+				absentsStudents,
+				nextSeance,
+				nextAbsentsStudents,
 
-        dsAbsentsStudents,
-        dsNextAbsentsStudents,
+				dsAbsentsStudents,
+				dsNextAbsentsStudents,
 
-        individualStudent,
+				individualStudent,
 
-        studentSearchResults,
-		dsGlobalAbsentsStudents,
+				studentSearchResults,
+				dsGlobalAbsentsStudents
+			}),
 
-      }),
-    
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
-  } catch (error) {
-    logWithUser(event, 'error', 'Error in teacher data handler : '+  error );
-    console.error(error);
-    return new Response(JSON.stringify({ error: String(error) }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    });
-  }
+			{ status: 200, headers: { 'Content-Type': 'application/json' } }
+		);
+	} catch (error) {
+		logWithUser(event, 'error', 'Error in teacher data handler : ' + error);
+		console.error(error);
+		return new Response(JSON.stringify({ error: String(error) }), {
+			status: 500,
+			headers: { 'Content-Type': 'application/json' }
+		});
+	}
 };

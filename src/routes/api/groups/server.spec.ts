@@ -24,7 +24,12 @@ describe('GET /api/groups', () => {
 	});
 
 	it('returns id/name groups when X-Action=getAllGroups', async () => {
-		queryMock.mockResolvedValueOnce([[{ ID: 1, NOM: 'L1A' }, { ID: 2, NOM: 'L1B' }]]);
+		queryMock.mockResolvedValueOnce([
+			[
+				{ ID: 1, NOM: 'L1A' },
+				{ ID: 2, NOM: 'L1B' }
+			]
+		]);
 
 		const request = new Request('http://localhost/api/groups', {
 			headers: { 'X-Action': 'getAllGroups' }

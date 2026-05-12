@@ -41,10 +41,7 @@ export function getSemesterDateRange(
  * Calculate attendance rate based on sessions
  * Used for: total presence rate, per-subject rates, monthly evolution
  */
-export function calculateAttendancePercent(
-	totalSessions: number,
-	missedSessions: number
-): number {
+export function calculateAttendancePercent(totalSessions: number, missedSessions: number): number {
 	if (totalSessions === 0) return 0;
 	const presentSessions = totalSessions - missedSessions;
 	return Math.round((presentSessions / totalSessions) * 100);

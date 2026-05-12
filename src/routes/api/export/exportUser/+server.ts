@@ -85,7 +85,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 
 		const csvWriter = createObjectCsvStringifier({
 			header: [
-				   { id: 'anonymized_id', title: 'ID Anonyme' },
+				{ id: 'anonymized_id', title: 'ID Anonyme' },
 				{ id: 'groupe', title: 'Groupe' },
 				{ id: 'formation', title: 'Formation' },
 				{ id: 'nbConvocation', title: 'NbConvocation' },
@@ -96,7 +96,11 @@ export async function POST({ request, ...event }: RequestEvent) {
 		});
 
 		const csvContent = csvWriter.getHeaderString() + csvWriter.stringifyRecords(exportData);
-		logWithUser(event as RequestEvent, 'info', `CSV export generated successfully for formation ${formation}`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`CSV export generated successfully for formation ${formation}`
+		);
 
 		return new Response(csvContent, {
 			status: 200,

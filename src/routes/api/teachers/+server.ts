@@ -27,7 +27,11 @@ export async function GET(event: RequestEvent) {
 			domain: row.DOMAINE || 'Non spécifié',
 			responsable_annee: row.ROLES || 'Enseignant'
 		}));
-		logWithUser(event, 'info', `Teacher statistics retrieved successfully. Total teachers: ${teachers.length}.`);
+		logWithUser(
+			event,
+			'info',
+			`Teacher statistics retrieved successfully. Total teachers: ${teachers.length}.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Enseignant récupérer avec succès',

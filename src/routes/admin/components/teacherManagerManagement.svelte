@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import Modal from '$lib/components/modal.svelte';
 	import DropDown from '$lib/components/dropDown.svelte';
-	import logoTeacherManager from '$lib/assets/adminInterface/logoAdminTeacherAndManager.png'; 
+	import logoTeacherManager from '$lib/assets/adminInterface/logoAdminTeacherAndManager.png';
 	let teachers: Teacher[];
 	let isModalAffectManager: boolean = false;
 	let isModalAffectTeacher: boolean = false;
@@ -24,15 +24,14 @@
 	let availableFormations: { id: number; name: string; code: number; label: string }[] = [];
 	let selectedFormation: string = '';
 
-
 	$: filteredTeacher = (teachers ?? []).filter((teacher) => {
 		if (!searchTerm) return true;
 		const search = searchTerm.toLowerCase();
 		return (
 			teacher.name.toLowerCase().includes(search) ||
-			teacher.last_name.toLowerCase().includes(search) 
+			teacher.last_name.toLowerCase().includes(search)
 		);
-	})
+	});
 
 	$: totalPages = Math.ceil((filteredTeacher?.length ?? 0) / itemsPerPage);
 	$: paginatedTeachers = (filteredTeacher ?? []).slice(
@@ -155,13 +154,11 @@
 </script>
 
 <section class="rounded-lg border border-gray-200 bg-white">
-	<div class="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+	<div
+		class="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+	>
 		<div class="flex items-center gap-2">
-			<img
-				src={logoTeacherManager}
-				alt="logoGestionUtilisateur"
-				class="h-5 w-5"
-			/>
+			<img src={logoTeacherManager} alt="logoGestionUtilisateur" class="h-5 w-5" />
 			<h4 class="text-sm font-medium text-gray-900">Enseignants & Responsables</h4>
 		</div>
 		<div class="flex flex-col gap-2 sm:flex-row sm:gap-3">
@@ -178,12 +175,12 @@
 		</div>
 	</div>
 	<div class="divide-y divide-gray-100 overflow-x-auto">
-			<input
-				type="text"
-				placeholder="Rechercher..."
-				class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
-				bind:value={searchTerm}
-			/>
+		<input
+			type="text"
+			placeholder="Rechercher..."
+			class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
+			bind:value={searchTerm}
+		/>
 		{#each paginatedTeachers as teacher (teacher.id_teacher)}
 			<div class="px-4 py-3 text-sm">
 				<div class="mb-1 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -203,7 +200,9 @@
 	</div>
 
 	{#if totalPages > 1}
-		<div class="flex flex-col gap-3 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-center">
+		<div
+			class="flex flex-col gap-3 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-center"
+		>
 			<button
 				on:click={() => (currentPage = Math.max(1, currentPage - 1))}
 				disabled={currentPage === 1}

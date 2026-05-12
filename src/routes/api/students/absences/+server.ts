@@ -272,7 +272,11 @@ export const GET: RequestHandler = async (event) => {
 						: undefined
 			};
 		}) as LackRecord[];
-		logWithUser(event, 'info', 'Fetched absences | ' + JSON.stringify({ absences, count, page, limit }));
+		logWithUser(
+			event,
+			'info',
+			'Fetched absences | ' + JSON.stringify({ absences, count, page, limit })
+		);
 		return createPaginatedResponse(absences, count, page, limit);
 	} catch (error) {
 		logWithUser(event, 'error', 'Failed to fetch absences | ' + JSON.stringify({ error }));

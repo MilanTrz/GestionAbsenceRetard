@@ -121,7 +121,7 @@
 		</div>
 	</div>
 
-	<div class="p-6 space-y-3">
+	<div class="space-y-3 p-6">
 		{#if errorClasses}
 			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
 				{errorClasses}
@@ -135,9 +135,12 @@
 		{/if}
 
 		<div>
-			<label class="mb-1 block text-xs font-medium text-slate-600">Classe</label>
+			<label for="attendance-class" class="mb-1 block text-xs font-medium text-slate-600"
+				>Classe</label
+			>
 
 			<select
+				id="attendance-class"
 				class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none disabled:opacity-50"
 				bind:value={selectedClassId}
 				disabled={loadingClasses || classes.length === 0}

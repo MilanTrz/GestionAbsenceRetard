@@ -2,7 +2,7 @@ import pool from '$lib/server/db.js';
 import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent } from '@sveltejs/kit';
 
-export async function PUT({ request, ...event }:RequestEvent) {
+export async function PUT({ request, ...event }: RequestEvent) {
 	const { alertDelay, justificationDeadline, delayThreshold } = await request.json();
 	try {
 		await pool.query(
@@ -12,7 +12,11 @@ export async function PUT({ request, ...event }:RequestEvent) {
              SEUILABSENCE = ?`,
 			[alertDelay, justificationDeadline, delayThreshold]
 		);
-		logWithUser(event as RequestEvent, 'info', `Settings updated successfully with alertDelay: ${alertDelay}, justificationDeadline: ${justificationDeadline}, delayThreshold: ${delayThreshold}.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Settings updated successfully with alertDelay: ${alertDelay}, justificationDeadline: ${justificationDeadline}, delayThreshold: ${delayThreshold}.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Update avec succès'

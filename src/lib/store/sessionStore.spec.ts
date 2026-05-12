@@ -4,7 +4,7 @@ class MemoryStorage {
 	private store = new Map<string, string>();
 
 	getItem(key: string) {
-		return this.store.has(key) ? this.store.get(key) ?? null : null;
+		return this.store.has(key) ? (this.store.get(key) ?? null) : null;
 	}
 
 	setItem(key: string, value: string) {
@@ -50,7 +50,7 @@ describe('sessionStore', () => {
 		expect(local.getItem('rememberMe')).toBe('true');
 		expect(local.getItem('sessionData')).toContain('killian@example.test');
 		expect(session.getItem('sessionData')).toBeNull();
-		
+
 		expect(sessionStore.getRemember()).toBe(true);
 	});
 

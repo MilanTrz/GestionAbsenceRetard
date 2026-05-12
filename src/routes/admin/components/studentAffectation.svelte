@@ -101,12 +101,11 @@
 	});
 </script>
 
-<section class="h-full w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+<section
+	class="h-full w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+>
 	<div class="mb-4 flex items-center justify-between">
-		<img
-			src={logostudentAffect}
-			alt="logoStudentAffect"
-		/>
+		<img src={logostudentAffect} alt="logoStudentAffect" />
 		<h4 class="text-sm font-semibold text-gray-900">Affectation Etudiants</h4>
 		<button
 			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
@@ -114,7 +113,7 @@
 		>
 	</div>
 	<div>
-		{#each paginatedFormations as formation }
+		{#each paginatedFormations as formation}
 			<div class="mb-4 rounded-lg border border-gray-200 bg-white p-4">
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-base font-semibold text-gray-900">{formation.nom}</h3>
@@ -122,7 +121,7 @@
 				</div>
 
 				<div class="space-y-2">
-					{#each paginatedGroups as groupe }
+					{#each paginatedGroups as groupe}
 						<div class="flex items-center gap-2 text-sm text-gray-600">
 							<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
 								<path
