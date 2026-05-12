@@ -64,15 +64,11 @@ export async function GET(event: RequestEvent) {
                 a.ID,
                 a.ID_ETUDIANT,
                 CASE WHEN a.JUSTIFIEE = b'1' THEN 1 ELSE 0 END AS JUSTIFIEE,
-                a.MOTIF,
                 a.SAISIE_PAR,
                 a.DEBUT_ABSENCE,
-                a.FIN_ABSENCE,
-                u.PRENOM,
-                u.NOM
+                a.FIN_ABSENCE
             FROM ABSENCE a
             INNER JOIN ETUDIANT e ON a.ID_ETUDIANT = e.ID
-            INNER JOIN UTILISATEUR u ON e.ID_UTILISATEUR = u.ID
         `);
 
         const workbook = new ExcelJS.Workbook();
@@ -81,14 +77,11 @@ export async function GET(event: RequestEvent) {
    
         worksheet.columns = [
             { header: 'ID', key: 'ID', width: 10 },
-            { header: 'ID Étudiant', key: 'ID_ETUDIANT', width: 15 },
+            { header: 'ID Étudiant Anonyme', key: 'ANON_ID_ETUDIANT', width: 20 },
             { header: 'Justifiée', key: 'JUSTIFIEE', width: 12 },
-            { header: 'Motif', key: 'MOTIF', width: 30 },
             { header: 'Saisi par', key: 'SAISIE_PAR', width: 20 },
             { header: 'Début Absence', key: 'DEBUT_ABSENCE', width: 20 },
-            { header: 'Fin Absence', key: 'FIN_ABSENCE', width: 20 },
-            { header: 'Prénom', key: 'PRENOM', width: 15 },
-            { header: 'Nom', key: 'NOM', width: 15 }
+            { header: 'Fin Absence', key: 'FIN_ABSENCE', width: 20 }
         ];
 
      
@@ -100,14 +93,11 @@ export async function GET(event: RequestEvent) {
             const justifiee = normalizeBooleanToNumber(row.JUSTIFIEE);
             worksheet.addRow({
                 ID: row.ID,
-                ID_ETUDIANT: row.ID_ETUDIANT,
+                ANON_ID_ETUDIANT: `ETU${row.ID_ETUDIANT}`,
                 JUSTIFIEE: justifiee,
-                MOTIF: row.MOTIF,
                 SAISIE_PAR: row.SAISIE_PAR,
                 DEBUT_ABSENCE: row.DEBUT_ABSENCE,
-                FIN_ABSENCE: row.FIN_ABSENCE,
-                PRENOM: row.PRENOM,
-                NOM: row.NOM
+                FIN_ABSENCE: row.FIN_ABSENCE
             });
         });
 

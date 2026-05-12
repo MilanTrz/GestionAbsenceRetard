@@ -21,6 +21,7 @@ export async function GET(event: RequestEvent) {
 		}
 
 		const teachers: Teacher[] = rowsTeacher.map((row) => ({
+			id_teacher: row.ID,
 			name: row.PRENOM,
 			last_name: row.NOM,
 			domain: row.DOMAINE || 'Non spécifié',

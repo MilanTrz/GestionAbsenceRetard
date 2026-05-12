@@ -9,7 +9,7 @@ import { logWithUser } from '$lib/server/logger';
 export async function POST(event: RequestEvent) {
 	const { request, cookies } = event;
 	const { idUser, passwordUser, isChecked } = await request.json();
-	const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
+	const SECRET = process.env.JWT_SECRET;
 	try {
 		let rows: RowDataPacket[];
 		let userId: string = '';
@@ -88,6 +88,13 @@ export async function POST(event: RequestEvent) {
 		}
 		const userPhoneNumber = rows_id[0].TELEPHONE;
 		const userRole = rows_id[0].ROLES;
+
+		if (!SECRET) {
+			logWithUser(event, 'error', 'JWT_SECRET is not configured');
+			return new Response(JSON.stringify({ message: 'Configuration serveur invalide.' }), {
+				status: 500
+			});
+		}
 
 		const token = jwt.sign({ id: userId, userRole: userRole }, SECRET, { expiresIn: '7d' });
 		const cookieOptions: Parameters<typeof cookies.set>[2] = {

@@ -7,6 +7,20 @@ import type { RequestEvent } from './$types';
 export async function POST({ request,...event }:RequestEvent) {
 	const { formation, startDate, endDate } = await request.json();
 	try {
+		const hasDateRange = Boolean(startDate && endDate);
+		const absencesDateFilter = hasDateRange ? 'AND abs.DATE_SAISIE BETWEEN ? AND ?' : '';
+		const retardsDateFilter = hasDateRange ? 'AND ret.DATE_SAISIE BETWEEN ? AND ?' : '';
+		const notificationsDateFilter = hasDateRange ? 'AND n.DATE_NOTIFICATION BETWEEN ? AND ?' : '';
+		const formationFilter = formation && formation.trim() !== '' ? 'AND f.NOM = ?' : '';
+		const queryParams: Array<string> = [];
+
+		if (hasDateRange) {
+			queryParams.push(startDate, endDate, startDate, endDate, startDate, endDate);
+		}
+
+		if (formationFilter) {
+			queryParams.push(formation);
+		}
 		
 		const [formationStats] = await pool.query<RowDataPacket[]>(`
 			SELECT
@@ -20,12 +34,12 @@ export async function POST({ request,...event }:RequestEvent) {
 			LEFT JOIN GROUPE g ON af.ID = g.ID_ANNEE_FORMATION
 			LEFT JOIN ETUDIANT e ON g.ID = e.ID_GROUPE
 			LEFT JOIN UTILISATEUR u ON e.ID_UTILISATEUR = u.ID
-			LEFT JOIN ABSENCE abs ON e.ID = abs.ID_ETUDIANT ${startDate && endDate ? `AND abs.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}'` : ''}
-			LEFT JOIN RETARD ret ON e.ID = ret.ID_ETUDIANT ${startDate && endDate ? `AND ret.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}'` : ''}
-			LEFT JOIN NOTIFICATION n ON e.ID = n.ID_ETUDIANT ${startDate && endDate ? `AND n.DATE_NOTIFICATION BETWEEN '${startDate}' AND '${endDate}'` : ''}
-			WHERE (u.ROLES = 'ETUDIANT' OR u.ID IS NULL) ${formation && formation.trim() !== '' ? `AND f.NOM = '${formation}'` : ''}
+			LEFT JOIN ABSENCE abs ON e.ID = abs.ID_ETUDIANT ${absencesDateFilter}
+			LEFT JOIN RETARD ret ON e.ID = ret.ID_ETUDIANT ${retardsDateFilter}
+			LEFT JOIN NOTIFICATION n ON e.ID = n.ID_ETUDIANT ${notificationsDateFilter}
+			WHERE (u.ROLES = 'ETUDIANT' OR u.ID IS NULL) ${formationFilter}
 			GROUP BY f.ID, f.NOM
-		`);
+		`, queryParams);
 
 		const csvWriter = createObjectCsvStringifier({
 			header: [

@@ -114,7 +114,7 @@
 		>
 	</div>
 	<div>
-		{#each paginatedFormations as formation}
+		{#each paginatedFormations as formation }
 			<div class="mb-4 rounded-lg border border-gray-200 bg-white p-4">
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-base font-semibold text-gray-900">{formation.nom}</h3>
@@ -122,7 +122,7 @@
 				</div>
 
 				<div class="space-y-2">
-					{#each paginatedGroups as groupe}
+					{#each paginatedGroups as groupe }
 						<div class="flex items-center gap-2 text-sm text-gray-600">
 							<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
 								<path

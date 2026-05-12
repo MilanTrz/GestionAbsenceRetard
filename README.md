@@ -47,11 +47,10 @@ src/
 ### Installation
 
 ```bash
-# cloner le dépôt
+
 git clone https://forge.univ-lyon1.fr/nexus-portal/gestion-des-absences/gestionabsencesretards.git
 cd gestionabsencesretards
 
-# installer les dépendances
 npm install
 ```
 
@@ -109,6 +108,11 @@ Démarrer les suites end-to-end avec Playwright :
 ```bash
 npm run test:e2e
 ```
+
+## 📘 Documentation API (Swagger)
+
+
+- Swagger UI: `http://localhost:5173/api/docs`
 
 
 ## 📦 Construction pour la production

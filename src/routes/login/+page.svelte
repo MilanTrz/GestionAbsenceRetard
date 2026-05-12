@@ -57,7 +57,7 @@
 			newspecialIdUser = specialIdUser;
 		} else if (specialIdUser.includes('p')){
 			newspecialIdUser =
-				specialIdUser.includes('p24') || specialIdUser.includes('p25')
+				specialIdUser.includes('p') 
 					? specialIdUser.replace('p', '1')
 					: specialIdUser;
 		} else {
@@ -103,8 +103,10 @@
 		const data = await res.json();
 
 		if (data.user?.userRole) {
+			sessionStore.set(data.user, { remember: sessionStore.getRemember() });
 			redirectByRole(data.user.userRole);
 		}
+		
 	});
 </script>
 
@@ -179,12 +181,21 @@
 
 				<button
 					type="submit"
-					class="w-full rounded-md bg-gray-800 py-2.5 font-medium text-white transition-colors hover:bg-gray-900"
+					class="w-full rounded-md bg-gray-800 py-2.5 font-medium text-white transition-colors hover:bg-gray-900 mb-10"
 				>
 					Se connecter
 				</button>
 			</form>
+			<a href={resolve('/api/cas/login')}>
+				<button
+					type="button"
+					class="w-full rounded-md bg-gray-800 py-2.5 font-medium text-white transition-colors hover:bg-gray-900"
+				>
+					Connexion CAS
+				</button>
+			</a>
 		</div>
+
 
 		<div class="rounded-lg bg-white p-6 text-center shadow">
 			<h4 class="mb-2 text-base font-medium text-gray-800">Pas encore d'accès ?</h4>

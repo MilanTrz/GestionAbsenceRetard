@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { sessionStore } from '$lib/store/sessionStore';
-
 	const session = sessionStore.get();
 	const studentId = session?.userId || 1;
 
@@ -226,6 +225,15 @@
 		return emergencyContacts[currentContactIndex] || null;
 	};
 
+	const delteAccount = async () => {
+		if (confirm('Êtes-vous sûr de vouloir demander la suppression de votre compte ? Cette action est irréversible.')) {
+			await fetch(`/api/users?userId=${studentId}`, {
+				method: 'DELETE',
+				headers: { 'Content-Type': 'application/json' },
+			});
+		}
+	};
+
 	onMount(() => {
 		fetchContacts();
 	});
@@ -283,6 +291,9 @@
 					<input id="classe" type="text" value={classe} disabled class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-slate-50 text-slate-500 cursor-not-allowed" />
 				</div>
 			</div>
+			<button type="button" class="m-6 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 bg-red-500 text-white hover:bg-red-600" on:click={delteAccount}>
+				 Supprimer le compte
+			</button>
 		</div>
 
 		<!-- Haut droite: Préférences de notification -->

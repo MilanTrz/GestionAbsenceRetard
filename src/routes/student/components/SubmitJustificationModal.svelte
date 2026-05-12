@@ -50,7 +50,8 @@
 			});
 
 			if (!uploadRes.ok) {
-				throw new Error('Échec du téléchargement du fichier');
+				const data = await uploadRes.json().catch(() => ({}));
+				throw new Error(data.error || 'Échec du téléchargement du fichier');
 			}
 
 			const uploadData = await uploadRes.json();
