@@ -94,7 +94,7 @@
           type="text"
           value={search}
           on:input={handleSearchInput}
-          placeholder="Filtrer par date, nom de fichier ou contenu"
+          placeholder="Filtrer par date"
           class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
         />
         {#if search}
@@ -141,9 +141,6 @@
                 <div>
                   <h3 class="text-sm font-semibold text-gray-900">{logFile.date}</h3>
                 </div>
-                <span class="rounded-md bg-gray-200 px-3 py-1 text-xs font-medium text-gray-700">
-                  {logFile.lines.length} ligne{logFile.lines.length > 1 ? 's' : ''}
-                </span>
               </div>
 
               <pre class="max-h-[360px] overflow-auto whitespace-pre-wrap bg-white px-4 py-3 font-mono text-sm leading-6 text-gray-800">{logFile.content}</pre>
@@ -152,10 +149,6 @@
         </div>
 
         <div class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div class="text-sm text-gray-600">
-            Affichage de {visibleStart} à {visibleEnd} sur {filteredLogs.length} fichier{filteredLogs.length > 1 ? 's' : ''}
-          </div>
-
           <div class="flex items-center gap-2">
             <button
               type="button"
