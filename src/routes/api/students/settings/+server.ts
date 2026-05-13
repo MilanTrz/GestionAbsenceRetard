@@ -30,7 +30,12 @@ export const GET: RequestHandler = async (event) => {
 		const [contactRows] = await pool.query(contactsQuery, [validation.value]);
 		const emergencyContacts = (contactRows as unknown[]).map((row: unknown) => {
 			const c = row as Record<string, unknown>;
-			logWithUser(event, 'info', 'Fetched emergency contact | ' + JSON.stringify({ contactId: c.id, studentId: validation.value }));
+			logWithUser(
+				event,
+				'info',
+				'Fetched emergency contact | ' +
+					JSON.stringify({ contactId: c.id, studentId: validation.value })
+			);
 			return {
 				id: c.id,
 				name: c.name || '',
@@ -40,7 +45,12 @@ export const GET: RequestHandler = async (event) => {
 				email: c.email || ''
 			};
 		});
-		logWithUser(event, 'info', 'Total emergency contacts fetched | ' + JSON.stringify({ count: emergencyContacts.length, studentId: validation.value }));
+		logWithUser(
+			event,
+			'info',
+			'Total emergency contacts fetched | ' +
+				JSON.stringify({ count: emergencyContacts.length, studentId: validation.value })
+		);
 		return json({
 			notificationPreferences: {
 				emailNotifications: true,
@@ -73,10 +83,24 @@ export const PATCH: RequestHandler = async (event) => {
 				SET email_notifications = ?, sms_notifications = ?, reminders = ?
 				WHERE ID_USER = ?
 			`;
-			await pool.query(prefQuery, [emailNotifications ? 1 : 0, smsNotifications ? 1 : 0, reminders ? 1 : 0, validation.value]);
-			logWithUser(event, 'info', 'Updated notification preferences | ' + JSON.stringify({ studentId: validation.value, notificationPreferences }));
+			await pool.query(prefQuery, [
+				emailNotifications ? 1 : 0,
+				smsNotifications ? 1 : 0,
+				reminders ? 1 : 0,
+				validation.value
+			]);
+			logWithUser(
+				event,
+				'info',
+				'Updated notification preferences | ' +
+					JSON.stringify({ studentId: validation.value, notificationPreferences })
+			);
 		}
-		logWithUser(event, 'info', 'Settings updated successfully | ' + JSON.stringify({ studentId: validation.value }));
+		logWithUser(
+			event,
+			'info',
+			'Settings updated successfully | ' + JSON.stringify({ studentId: validation.value })
+		);
 		return json({ success: true, message: 'Settings updated successfully' });
 	} catch (error) {
 		logWithUser(event, 'error', 'Failed to update settings | ' + JSON.stringify({ error }));
@@ -101,9 +125,21 @@ export const POST: RequestHandler = async (event) => {
 				INSERT INTO CONTACT_URGENCE (ID_ETUDIANT, NOM, PRENOM, RELATION, TELEPHONE, EMAIL)
 				VALUES (?, ?, ?, ?, ?, ?)
 			`;
-			const [result] = await pool.query(insertQuery, [actualStudentId, name, firstName, relation, phone, email]);
+			const [result] = await pool.query(insertQuery, [
+				actualStudentId,
+				name,
+				firstName,
+				relation,
+				phone,
+				email
+			]);
 			const insertResult = result as { insertId: number };
-			logWithUser(event, 'info', 'Added new emergency contact | ' + JSON.stringify({ contactId: insertResult.insertId, studentId: actualStudentId }));
+			logWithUser(
+				event,
+				'info',
+				'Added new emergency contact | ' +
+					JSON.stringify({ contactId: insertResult.insertId, studentId: actualStudentId })
+			);
 			return json({
 				success: true,
 				contact: {
@@ -125,7 +161,12 @@ export const POST: RequestHandler = async (event) => {
 				WHERE ID = ? AND ID_ETUDIANT = ?
 			`;
 			await pool.query(updateQuery, [name, firstName, relation, phone, email, id, actualStudentId]);
-			logWithUser(event, 'info', 'Updated emergency contact | ' + JSON.stringify({ contactId: id, studentId: actualStudentId }));
+			logWithUser(
+				event,
+				'info',
+				'Updated emergency contact | ' +
+					JSON.stringify({ contactId: id, studentId: actualStudentId })
+			);
 			return json({ success: true, message: 'Contact updated' });
 		}
 
@@ -133,13 +174,23 @@ export const POST: RequestHandler = async (event) => {
 			const { id } = contact;
 			const deleteQuery = `DELETE FROM CONTACT_URGENCE WHERE id = ? AND ID_ETUDIANT = ?`;
 			await pool.query(deleteQuery, [id, actualStudentId]);
-			logWithUser(event, 'info', 'Deleted emergency contact | ' + JSON.stringify({ contactId: id, studentId: actualStudentId }));
+			logWithUser(
+				event,
+				'info',
+				'Deleted emergency contact | ' +
+					JSON.stringify({ contactId: id, studentId: actualStudentId })
+			);
 			return json({ success: true, message: 'Contact deleted' });
 		}
 
 		if (action === 'change_password') {
 			if (!oldPassword || !newPassword) {
-				logWithUser(event, 'warn', 'Missing password fields in change password request | ' + JSON.stringify({ studentId: actualStudentId }));
+				logWithUser(
+					event,
+					'warn',
+					'Missing password fields in change password request | ' +
+						JSON.stringify({ studentId: actualStudentId })
+				);
 				return json({ error: 'Missing password fields' }, { status: 400 });
 			}
 
@@ -151,7 +202,12 @@ export const POST: RequestHandler = async (event) => {
 				);
 
 				if (userRows.length === 0) {
-					logWithUser(event, 'warn', 'User record not found for change password request | ' + JSON.stringify({ studentId: actualStudentId }));
+					logWithUser(
+						event,
+						'warn',
+						'User record not found for change password request | ' +
+							JSON.stringify({ studentId: actualStudentId })
+					);
 					return json({ error: 'User not found' }, { status: 404 });
 				}
 
@@ -160,7 +216,12 @@ export const POST: RequestHandler = async (event) => {
 				// Verify old password
 				const isOldPasswordValid = await bcrypt.compare(oldPassword, currentPasswordHash);
 				if (!isOldPasswordValid) {
-					logWithUser(event, 'warn', 'Incorrect old password in change password request | ' + JSON.stringify({ studentId: actualStudentId }));
+					logWithUser(
+						event,
+						'warn',
+						'Incorrect old password in change password request | ' +
+							JSON.stringify({ studentId: actualStudentId })
+					);
 					return json({ error: 'Ancien mot de passe incorrect' }, { status: 400 });
 				}
 
@@ -168,21 +229,39 @@ export const POST: RequestHandler = async (event) => {
 				const hashedNewPassword = await bcrypt.hash(newPassword, 10);
 
 				// Update password
-				await pool.query(
-					'UPDATE UTILISATEUR SET MOT_DE_PASSE = ? WHERE ID = ?',
-					[hashedNewPassword, actualStudentId]
+				await pool.query('UPDATE UTILISATEUR SET MOT_DE_PASSE = ? WHERE ID = ?', [
+					hashedNewPassword,
+					actualStudentId
+				]);
+				logWithUser(
+					event,
+					'info',
+					'Password changed successfully | ' + JSON.stringify({ studentId: actualStudentId })
 				);
-				logWithUser(event, 'info', 'Password changed successfully | ' + JSON.stringify({ studentId: actualStudentId }));
 				return json({ success: true, message: 'Mot de passe modifié avec succès' });
 			} catch (err) {
-				logWithUser(event, 'error', 'Failed to change password | ' + JSON.stringify({ error: err, studentId: actualStudentId }));
+				logWithUser(
+					event,
+					'error',
+					'Failed to change password | ' +
+						JSON.stringify({ error: err, studentId: actualStudentId })
+				);
 				return createErrorResponse(err, 'Failed to change password');
 			}
 		}
-		logWithUser(event, 'warn', 'Invalid action in settings request | ' + JSON.stringify({ action, studentId: actualStudentId }));
+		logWithUser(
+			event,
+			'warn',
+			'Invalid action in settings request | ' +
+				JSON.stringify({ action, studentId: actualStudentId })
+		);
 		return json({ error: 'Invalid action' }, { status: 400 });
 	} catch (error) {
-		logWithUser(event, 'error', 'Failed to manage emergency contacts | ' + JSON.stringify({ error }));
+		logWithUser(
+			event,
+			'error',
+			'Failed to manage emergency contacts | ' + JSON.stringify({ error })
+		);
 		return createErrorResponse(error, 'Failed to manage emergency contacts');
 	}
 };

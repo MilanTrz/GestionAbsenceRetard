@@ -53,7 +53,6 @@
 		}
 	}
 
-
 	const studentsColumns = [
 		{ key: 'id', label: 'Identifiant', align: 'left' },
 		{ key: 'name', label: 'Étudiant', align: 'left' },
@@ -63,19 +62,15 @@
 		{ key: 'Statut', label: 'Statut', align: 'left' }
 	] satisfies TableColumn<studentList>[];
 	/**
-	 * 
+	 *
 	 * @param row
 	 * @param column
 	 * @param value
 	 * @param index
 	 */
-	const cellRenderer = (
-		row: TableRow,
-		column: TableColumn,
-		value: unknown,
-	): string => {
+	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown): string => {
 		const typedRow = row as studentList;
-		
+
 		if (column.key === 'id') {
 			return `<span class="font-medium text-gray-800">${typedRow.id}</span>`;
 		}
@@ -86,22 +81,24 @@
 			return `<span>${typedRow.groupName}</span>`;
 		}
 		if (column.key === 'attendance') {
-			const attendanceClass = typedRow.attendance >= 90
-				? 'font-bold text-green-600'
-				: typedRow.attendance >= 80
-					? 'font-bold text-yellow-500'
-					: 'font-bold text-red-500';
+			const attendanceClass =
+				typedRow.attendance >= 90
+					? 'font-bold text-green-600'
+					: typedRow.attendance >= 80
+						? 'font-bold text-yellow-500'
+						: 'font-bold text-red-500';
 			return `<span class="${attendanceClass}">${typedRow.attendance}%</span>`;
 		}
 		if (column.key === 'nbAbs') {
 			return `<span class="text-xs text-gray-600">Abs: ${typedRow.nbAbs} / Retard: ${typedRow.nbRetard}</span>`;
 		}
 		if (column.key === 'Statut') {
-			const statusClass = typedRow.Statut === 'Régulier'
-				? 'bg-green-100 text-green-700'
-				: typedRow.Statut === 'Alerte'
-					? 'bg-yellow-100 text-yellow-700'
-					: 'bg-red-100 text-red-700';
+			const statusClass =
+				typedRow.Statut === 'Régulier'
+					? 'bg-green-100 text-green-700'
+					: typedRow.Statut === 'Alerte'
+						? 'bg-yellow-100 text-yellow-700'
+						: 'bg-red-100 text-red-700';
 			return `<span class="rounded px-2 py-1 text-xs font-semibold ${statusClass}">${typedRow.Statut}</span>`;
 		}
 		return `<span>${value ?? '-'}</span>`;
@@ -112,30 +109,24 @@
 	<div class="mb-2 flex items-center justify-between">
 		<p class="font-semibold text-gray-700">Liste des étudiants</p>
 		<div class="flex items-center gap-2">
-			<input
-				type="text"
-				placeholder="Rechercher..."
-				class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
-				bind:value={searchTerm}
-			/>
-			<button
-				class="bg-primary-600 hover:bg-primary-700 rounded p-2 text-white"
-				aria-label="Rechercher"
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					class="h-4 w-4"
-					fill="none"
-					viewBox="0 0 24 24"
-					stroke="currentColor"
-					><path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"
-					/></svg
-				>
-			</button>
+			<div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 shadow-sm transition focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
+				<div class="flex items-center gap-2">
+					<svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M21 21l-4.35-4.35m1.1-5.15a7 7 0 11-14 0 7 7 0 0114 0z"
+						/>
+					</svg>
+					<input
+						type="text"
+						placeholder="Rechercher un étudiant..."
+						class="w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+						bind:value={searchTerm}
+					/>
+				</div>
+			</div>
 		</div>
 	</div>
 	<div class="overflow-x-auto rounded-xl bg-white shadow">

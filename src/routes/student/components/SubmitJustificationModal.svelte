@@ -170,9 +170,8 @@
 						</select>
 					</div>
 
-
 					<!-- Upload fichier -->
-					<FileUpload 
+					<FileUpload
 						bind:file
 						label="Fichier justificatif"
 						accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"

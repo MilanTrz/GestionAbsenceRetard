@@ -121,7 +121,7 @@
 		</div>
 	</div>
 
-	<div class="p-6 space-y-3">
+	<div class="space-y-3 p-6">
 		{#if errorClasses}
 			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
 				{errorClasses}

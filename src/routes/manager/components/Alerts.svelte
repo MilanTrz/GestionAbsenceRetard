@@ -56,7 +56,7 @@
 	 */
 	async function addConvocation(userId: number): Promise<void> {
 		try {
-			 await fetch('/api/notifications/convocations', {
+			await fetch('/api/notifications/convocations', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
@@ -76,7 +76,7 @@
 <section class="mb-6">
 	<p class="mb-4 font-semibold text-gray-700">Alertes sur un étudiant</p>
 	<div class="space-y-3">
-		{#each paginatedAlerts as alert}
+		{#each paginatedAlerts as alert (alert.id)}
 			<div
 				class="flex items-center justify-between rounded-lg border p-4 {alert.typeAlert ===
 				'CONVOCATION'

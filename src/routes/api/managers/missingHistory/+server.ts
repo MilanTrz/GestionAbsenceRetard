@@ -49,12 +49,20 @@ export async function POST({ request, ...event }: RequestEvent) {
 			nbAbsence: r.NOMBRE_ABSENTS,
 			totalStudent: r.NOMBRE_ETUDIANTS
 		}));
-		logWithUser(event as RequestEvent, 'info', `Absence history data retrieved successfully for promotion ${promotionName} with ${absenceHistory.length} records.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Absence history data retrieved successfully for promotion ${promotionName} with ${absenceHistory.length} records.`
+		);
 		return new Response(JSON.stringify({ absenceHistory }), {
 			status: 200
 		});
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error retrieving absence history for promotion ${promotionName}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error retrieving absence history for promotion ${promotionName}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

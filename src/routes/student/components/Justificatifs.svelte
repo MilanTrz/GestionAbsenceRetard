@@ -201,8 +201,6 @@
 		}
 	};
 
-
-
 	const getStatusBadgeClass = (status: string) => {
 		switch (status) {
 			case 'En attente':
@@ -225,12 +223,8 @@
 		}
 	};
 
-
-
-
-
 	const justificationColumns = [
-		{ key: 'absence', label: 'Période d\'absence' },
+		{ key: 'absence', label: "Période d'absence" },
 		{ key: 'dateSubmitted', label: 'Déposé le', align: 'center' as const, headerClass: 'w-40' },
 		{ key: 'status', label: 'Statut', align: 'center' as const, headerClass: 'w-32' },
 		{ key: 'comment', label: 'Commentaire' },
@@ -240,7 +234,10 @@
 	const cellRenderer = (row: TableRow, column: TableColumn, value: unknown): string => {
 		const justification = row as JustificationRecord;
 		if (column.key === 'absence') {
-			const dateRange = formatDateRange(justification.absenceStartDate, justification.absenceEndDate);
+			const dateRange = formatDateRange(
+				justification.absenceStartDate,
+				justification.absenceEndDate
+			);
 			return `<p class="text-sm font-semibold text-slate-900">${dateRange}</p>`;
 		}
 		if (column.key === 'dateSubmitted') {
@@ -349,7 +346,7 @@
 
 		<!-- svelte-ignore a11y-click-events-have-key-events -->
 		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="px-2 pb-2 pt-4 sm:px-4" on:click={handleTableClick}>
+		<div class="px-2 pt-4 pb-2 sm:px-4" on:click={handleTableClick}>
 			{#if isLoading}
 				<div class="py-12 text-center">
 					<p class="text-slate-500">Chargement des données...</p>

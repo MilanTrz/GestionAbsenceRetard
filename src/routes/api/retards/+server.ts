@@ -4,7 +4,7 @@ import pool from '$lib/server/db';
 import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent } from './$types';
 
-export const GET: RequestHandler = async ({ url,...event }) => {
+export const GET: RequestHandler = async ({ url, ...event }) => {
 	try {
 		const studentId = url.searchParams.get('studentId');
 		const page = parseInt(url.searchParams.get('page') || '1');
@@ -55,7 +55,11 @@ export const GET: RequestHandler = async ({ url,...event }) => {
 				dateRecorded: r.dateRecorded
 			};
 		});
-		logWithUser(event as RequestEvent, 'info', `Retards for student ID ${studentId} retrieved successfully. Total retards: ${retards.length}.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Retards for student ID ${studentId} retrieved successfully. Total retards: ${retards.length}.`
+		);
 		return json({
 			data: retards,
 			pagination: {

@@ -66,7 +66,7 @@
 	 * Fetches the list of students for the selected promotion group and updates the component state with the retrieved data.
 	 * @return {Promise<void>} A promise that resolves when the student list has been successfully fetched and the component state has been updated.
 	 * @throws {Error} Throws an error if there is an issue with the network request
-	*/
+	 */
 	async function getStudentListByPromotion(): Promise<void> {
 		try {
 			const response = await fetch('/api/managers/students', {

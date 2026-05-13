@@ -3,8 +3,8 @@ import type { User, UserPublic, UserRow } from '$lib/models/User';
 import bcrypt from 'bcryptjs';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
-import {sendMail} from '$lib/utils/send-mail';
-import {logWithUser} from '$lib/server/logger';
+import { sendMail } from '$lib/utils/send-mail';
+import { logWithUser } from '$lib/server/logger';
 
 function mapUserRow(row: UserRow): UserPublic {
 	const baseUser: UserPublic = {
@@ -85,12 +85,20 @@ export async function POST({ request, ...event }: RequestEvent) {
 
 		await pool.query(
 			'INSERT INTO UTILISATEUR (ID,PRENOM, NOM, MOT_DE_PASSE,TELEPHONE,EMAIL_UNIVERSITAIRE,ROLES) VALUES (?, ?, ?, ?, ?,?,?)',
-			[user.id, user.name, user.lastName, hashedPassword, user.phone, user.univEmail, (user.role).toUpperCase()]
+			[
+				user.id,
+				user.name,
+				user.lastName,
+				hashedPassword,
+				user.phone,
+				user.univEmail,
+				user.role.toUpperCase()
+			]
 		);
 		try {
 			await sendMail({
 				toEmail: user.univEmail,
-				text: `Bienvenue à l'IUT LYON 1  ${user.name + " " + user.lastName} , votre compte a été créé avec succès.
+				text: `Bienvenue à l'IUT LYON 1  ${user.name + ' ' + user.lastName} , votre compte a été créé avec succès.
 				IDENTIFIANT : ${user.univEmail}
 				MOT DE PASSE : ${user.password}
 				Vous pouvez maintenant vous connecter à l'application.`,
@@ -118,7 +126,8 @@ export async function DELETE({ url, ...event }: RequestEvent) {
 	try {
 		const [rows] = await pool.query<RowDataPacket[]>(
 			'SELECT EMAIL_UNIVERSITAIRE,ROLES FROM UTILISATEUR WHERE ID = ?',
-			[userId]);
+			[userId]
+		);
 		const userEmail = rows[0].EMAIL_UNIVERSITAIRE;
 		const roleUser = rows[0].ROLES;
 		try {
@@ -128,26 +137,23 @@ export async function DELETE({ url, ...event }: RequestEvent) {
 				subject: 'Suppression de compte'
 			});
 			await pool.query('DELETE FROM UTILISATEUR WHERE ID = ?', [userId]);
-			switch(roleUser){
-				case "ETUDIANT":
-					await pool.query('DELETE FROM ETUDIANT WHERE ID_UTILISATEUR = ?',[userId])
+			switch (roleUser) {
+				case 'ETUDIANT':
+					await pool.query('DELETE FROM ETUDIANT WHERE ID_UTILISATEUR = ?', [userId]);
 					break;
-				case  "ENSEIGNANT":
-					await pool.query('DELTETE FROM ENSEIGNANT WHERE ID_UTILISATEUR = ?',[userId])
+				case 'ENSEIGNANT':
+					await pool.query('DELTETE FROM ENSEIGNANT WHERE ID_UTILISATEUR = ?', [userId]);
 					break;
-				case "RESPONSABLE":
-					await pool.query('DELETE FROM RESPONSABLE_ANNEE WHERE ID_UTILISATEUR = ?',[userId])
+				case 'RESPONSABLE':
+					await pool.query('DELETE FROM RESPONSABLE_ANNEE WHERE ID_UTILISATEUR = ?', [userId]);
 					break;
-				case "SECRETAIRE":
-					await pool.query('DELETE FROM SECRETAIRE WHERE ID_UTILISATEUR = ?',[userId])
+				case 'SECRETAIRE':
+					await pool.query('DELETE FROM SECRETAIRE WHERE ID_UTILISATEUR = ?', [userId]);
 					break;
-
 			}
-				
 		} catch (mailError) {
 			console.error('Erreur envoi email suppression compte', mailError);
 		}
-		
 
 		logWithUser(event as RequestEvent, 'info', 'User deleted successfully.');
 		return new Response(
@@ -174,7 +180,7 @@ export async function PUT({ request, ...event }: RequestEvent) {
 			user.lastName,
 			user.phone,
 			user.univEmail,
-			(user.role).toUpperCase(),
+			user.role.toUpperCase(),
 			user.id
 		]);
 		try {

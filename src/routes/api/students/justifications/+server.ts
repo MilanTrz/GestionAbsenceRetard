@@ -103,7 +103,11 @@ export const GET: RequestHandler = async (event) => {
 			let statusStr = 'En attente';
 			if (statusValue === 1) statusStr = 'Approuvée';
 			else if (statusValue === 2) statusStr = 'Rejetée';
-			logWithUser(event, 'info', 'Mapping justification record | ' + JSON.stringify({ record: r, statusValue, statusStr }));
+			logWithUser(
+				event,
+				'info',
+				'Mapping justification record | ' + JSON.stringify({ record: r, statusValue, statusStr })
+			);
 			return {
 				id: String(r.id),
 				absenceId: String(r.absenceId),
@@ -118,7 +122,11 @@ export const GET: RequestHandler = async (event) => {
 				validationDate: r.validationDate ?? null
 			};
 		});
-		logWithUser(event, 'info', 'Fetched justifications | ' + JSON.stringify({ justifications, count, page, limit }));
+		logWithUser(
+			event,
+			'info',
+			'Fetched justifications | ' + JSON.stringify({ justifications, count, page, limit })
+		);
 		return createPaginatedResponse(justifications, count, page, limit);
 	} catch (error) {
 		logWithUser(event, 'error', 'Failed to fetch justifications | ' + JSON.stringify({ error }));
@@ -135,12 +143,22 @@ export const POST: RequestHandler = async (event) => {
 		const fileUrl = formData.get('fileUrl') as string | null;
 
 		if (!studentIdParam || !absenceId) {
-			logWithUser(event, 'warn', 'Missing required fields in justification submission | ' + JSON.stringify({ studentIdParam, absenceId }));
+			logWithUser(
+				event,
+				'warn',
+				'Missing required fields in justification submission | ' +
+					JSON.stringify({ studentIdParam, absenceId })
+			);
 			return json({ error: 'studentId and absenceId are required' }, { status: 400 });
 		}
 
 		if (!fileUrl) {
-			logWithUser(event, 'warn', 'Missing fileUrl in justification submission | ' + JSON.stringify({ studentIdParam, absenceId }));
+			logWithUser(
+				event,
+				'warn',
+				'Missing fileUrl in justification submission | ' +
+					JSON.stringify({ studentIdParam, absenceId })
+			);
 			return json({ error: 'fileUrl is required' }, { status: 400 });
 		}
 
@@ -154,7 +172,12 @@ export const POST: RequestHandler = async (event) => {
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
 
 		if (!student?.ID) {
-			logWithUser(event, 'warn', 'Student record not found for justification submission | ' + JSON.stringify({ studentIdParam }));
+			logWithUser(
+				event,
+				'warn',
+				'Student record not found for justification submission | ' +
+					JSON.stringify({ studentIdParam })
+			);
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -167,7 +190,12 @@ export const POST: RequestHandler = async (event) => {
 		);
 		const absence = (absenceRows as unknown[])[0] as Record<string, unknown> | undefined;
 		if (!absence?.id) {
-			logWithUser(event, 'warn', 'Absence record not found for justification submission | ' + JSON.stringify({ absenceId, actualStudentId }));
+			logWithUser(
+				event,
+				'warn',
+				'Absence record not found for justification submission | ' +
+					JSON.stringify({ absenceId, actualStudentId })
+			);
 			return json({ error: 'Absence not found for this student' }, { status: 404 });
 		}
 
@@ -177,7 +205,11 @@ export const POST: RequestHandler = async (event) => {
 			[absenceId]
 		);
 		if ((existingRows as unknown[]).length > 0) {
-			logWithUser(event, 'warn', 'Justification already exists for this absence | ' + JSON.stringify({ absenceId }));
+			logWithUser(
+				event,
+				'warn',
+				'Justification already exists for this absence | ' + JSON.stringify({ absenceId })
+			);
 			return json({ error: 'Justification already exists for this absence' }, { status: 409 });
 		}
 
@@ -188,7 +220,12 @@ export const POST: RequestHandler = async (event) => {
 			 VALUES (?, ?, ?, ?)`,
 			[absenceId, fileUrl, currentDate, 0]
 		);
-		logWithUser(event, 'info', 'Justification submitted successfully | ' + JSON.stringify({ absenceId, studentId: actualStudentId }));
+		logWithUser(
+			event,
+			'info',
+			'Justification submitted successfully | ' +
+				JSON.stringify({ absenceId, studentId: actualStudentId })
+		);
 		return json(
 			{
 				success: true,

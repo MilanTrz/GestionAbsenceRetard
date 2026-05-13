@@ -20,7 +20,12 @@ export const GET: RequestHandler = async (event) => {
 		);
 
 		if (studentRows.length === 0) {
-			logWithUser(event, 'warn', 'Student record not found for recent declarations request | ' + JSON.stringify({ studentIdParam }));
+			logWithUser(
+				event,
+				'warn',
+				'Student record not found for recent declarations request | ' +
+					JSON.stringify({ studentIdParam })
+			);
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -47,13 +52,21 @@ export const GET: RequestHandler = async (event) => {
 			LIMIT 10`,
 			[studentId]
 		);
-		logWithUser(event, 'info', 'Fetched recent declarations | ' + JSON.stringify({ studentId, count: declarations.length }));
+		logWithUser(
+			event,
+			'info',
+			'Fetched recent declarations | ' + JSON.stringify({ studentId, count: declarations.length })
+		);
 		return json({
 			success: true,
 			data: declarations
 		});
 	} catch (error) {
-		logWithUser(event, 'error', 'Failed to fetch recent declarations | ' + JSON.stringify({ error }));
+		logWithUser(
+			event,
+			'error',
+			'Failed to fetch recent declarations | ' + JSON.stringify({ error })
+		);
 		const message = error instanceof Error ? error.message : String(error);
 		console.error('API Error in /student/api/recent-declarations:', message);
 		return json({ error: `Failed to fetch recent declarations. ${message}` }, { status: 500 });

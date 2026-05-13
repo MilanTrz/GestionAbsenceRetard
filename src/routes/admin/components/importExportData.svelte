@@ -21,9 +21,9 @@
 		const target = e.target as HTMLInputElement;
 		file = target.files?.[0] ?? null;
 		if (!file) return;
-		
+
 		const base64File = await fileToBase64(file);
-		
+
 		if (selectedSection == 'users') {
 			await fetch('/api/import/importUser', {
 				method: 'POST',
@@ -70,7 +70,6 @@
 		}
 	}
 
-	
 	async function getAllFormations() {
 		try {
 			const response = await fetch('/api/formations/incidents', {
@@ -78,7 +77,10 @@
 				headers: { 'Content-Type': 'application/json' }
 			});
 			const data = await response.json();
-			formationList = (data.formations ?? []).map((f: { name: string }, i: number) => ({ id: i, name: f.name }));
+			formationList = (data.formations ?? []).map((f: { name: string }, i: number) => ({
+				id: i,
+				name: f.name
+			}));
 		} catch (e) {
 			console.error('getAllFormations error', e);
 		}
@@ -160,18 +162,20 @@
 <section class="p-4 sm:p-6">
 	<section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 		<div class="flex w-full flex-col rounded-lg border-2 border-gray-300 p-4 sm:p-6">
-		<p class="mb-4 flex items-center gap-2 font-medium text-gray-700">
-					<span>Import de données</span>
-				</p>
+			<p class="mb-4 flex items-center gap-2 font-medium text-gray-700">
+				<span>Import de données</span>
+			</p>
 			<div class="mb-6 flex flex-col gap-2 sm:flex-row sm:gap-3">
-			
 				<button
 					type="button"
 					on:click={() => {
 						selectedSection = 'users';
 						file = null;
 					}}
-					class="flex flex-1 items-center justify-center gap-2 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection === 'users' ? 'bg-blue-600 ring-2 ring-blue-400' : 'bg-gray-500 hover:bg-gray-600'}"
+					class="flex flex-1 items-center justify-center gap-2 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection ===
+					'users'
+						? 'bg-blue-600 ring-2 ring-blue-400'
+						: 'bg-gray-500 hover:bg-gray-600'}"
 				>
 					<span>Import utilisateurs</span>
 				</button>
@@ -181,7 +185,10 @@
 						selectedSection = 'absences';
 						file = null;
 					}}
-					class="flex-1 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection === 'absences' ? 'bg-blue-600 ring-2 ring-blue-400' : 'bg-gray-500 hover:bg-gray-600'}"
+					class="flex-1 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection ===
+					'absences'
+						? 'bg-blue-600 ring-2 ring-blue-400'
+						: 'bg-gray-500 hover:bg-gray-600'}"
 				>
 					Import absences
 				</button>
@@ -191,7 +198,10 @@
 						selectedSection = 'retards';
 						file = null;
 					}}
-					class="flex-1 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection === 'retards' ? 'bg-blue-600 ring-2 ring-blue-400' : 'bg-gray-500 hover:bg-gray-600'}"
+					class="flex-1 rounded px-4 py-3 text-sm text-white transition-colors {selectedSection ===
+					'retards'
+						? 'bg-blue-600 ring-2 ring-blue-400'
+						: 'bg-gray-500 hover:bg-gray-600'}"
 				>
 					Import retards
 				</button>
@@ -199,7 +209,7 @@
 
 			{#if selectedSection === 'users'}
 				<div
-					class="mb-6 flex grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-8 sm:p-16 text-center"
+					class="mb-6 flex grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-8 text-center sm:p-16"
 				>
 					<div class="flex flex-col items-center gap-3">
 						<p class="mb-3 text-sm text-gray-600">Glissez vos fichiers<br />ici ou</p>
@@ -228,7 +238,7 @@
 				</div>
 			{:else}
 				<div
-					class="mb-6 flex grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-8 sm:p-16 text-center"
+					class="mb-6 flex grow flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-8 text-center sm:p-16"
 				>
 					<div class="flex flex-col items-center gap-3">
 						<p class="mb-3 text-sm text-gray-600">Glissez vos fichiers<br />ici ou</p>

@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-
 	let totalAbsence: number = 0;
 	let totalRetard: number = 0;
 
-	let rawFormations: {id: number, name: string; incidents: number }[] = [];
+	let rawFormations: { id: number; name: string; incidents: number }[] = [];
 	let currentPage: number = 1;
 	const itemsPerPage: number = 4;
 
@@ -13,7 +12,7 @@
 	const schoolYears = [
 		`2025-2026`,
 		`${currentYear - 2}-${currentYear - 1}`,
-		`${currentYear - 3}-${currentYear -  2}`,
+		`${currentYear - 3}-${currentYear - 2}`
 	];
 	let selectedYear = '2025-2026';
 
@@ -81,7 +80,6 @@
 <section class="rounded-lg bg-white p-4 shadow-sm sm:p-5">
 	<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 		<div class="flex items-center gap-2">
-			
 			<svg
 				class="h-5 w-5 text-gray-500"
 				xmlns="http://www.w3.org/2000/svg"
@@ -96,12 +94,10 @@
 					d="M3 7h18M3 12h18M3 17h18"
 				/>
 			</svg>
-			<h4 class="text-sm font-semibold text-gray-900">
-				Statistiques Globales
-			</h4>
-		</div>	
+			<h4 class="text-sm font-semibold text-gray-900">Statistiques Globales</h4>
+		</div>
 		<select
-			class="cursor-pointer rounded-lg border border-gray-300 bg-white px-7 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none "
+			class="cursor-pointer rounded-lg border border-gray-300 bg-white px-7 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			bind:value={selectedYear}
 			on:change={loadData}
 		>

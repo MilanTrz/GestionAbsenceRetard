@@ -19,9 +19,7 @@ function createSessionStore() {
 
 	const readStoredData = () => {
 		if (!isBrowser) return null;
-		const stored = isRemembered()
-			? localStorage.getItem(dataKey)
-			: sessionStorage.getItem(dataKey);
+		const stored = isRemembered() ? localStorage.getItem(dataKey) : sessionStorage.getItem(dataKey);
 		if (!stored) return null;
 		try {
 			return JSON.parse(stored) as sessionData;

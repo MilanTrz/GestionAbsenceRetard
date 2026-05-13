@@ -11,8 +11,8 @@ export type ImpactedCourse = {
 };
 
 /*
-* Représente le manquement d'un étudiant (absence ou retard).
-*/
+ * Représente le manquement d'un étudiant (absence ou retard).
+ */
 export type LackRecord = {
 	id: string;
 	type: AbsenceType;

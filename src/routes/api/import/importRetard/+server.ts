@@ -11,7 +11,7 @@ interface RetardData {
 	date_saisie: string;
 }
 
-export async function POST({ request,...event }:RequestEvent) {
+export async function POST({ request, ...event }: RequestEvent) {
 	try {
 		const { file } = await request.json();
 
@@ -31,7 +31,11 @@ export async function POST({ request,...event }:RequestEvent) {
 		});
 
 		if (results.errors.length > 0) {
-			logWithUser(event as RequestEvent, 'error', `CSV parsing errors: ${JSON.stringify(results.errors)}`);
+			logWithUser(
+				event as RequestEvent,
+				'error',
+				`CSV parsing errors: ${JSON.stringify(results.errors)}`
+			);
 			return new Response(
 				JSON.stringify({
 					message: 'Erreur de parsing CSV.',
@@ -59,7 +63,11 @@ export async function POST({ request,...event }:RequestEvent) {
 			);
 			insertedCount++;
 		}
-		logWithUser(event as RequestEvent, 'info', `Inserted ${insertedCount} retards into the database successfully.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Inserted ${insertedCount} retards into the database successfully.`
+		);
 		return new Response(
 			JSON.stringify({ message: `${insertedCount} retards insérés avec succès` }),
 			{

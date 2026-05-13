@@ -6,7 +6,7 @@ import type { RequestEvent } from '@sveltejs/kit';
  * Fetches a list of teachers who are not currently assigned as responsible for any year, allowing them to be selected for assignment as responsible for a year.
  * @return {Response} A response containing the list of teachers who are not responsible for any year, or an error message if the operation fails.
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
- * 
+ *
  */
 
 export async function GET(event: RequestEvent) {
@@ -28,7 +28,11 @@ export async function GET(event: RequestEvent) {
 			lastName: row.NOM,
 			label: `${row.PRENOM} ${row.NOM} (${row.ID})`
 		}));
-		logWithUser(event, 'info', `Unaffected managers retrieved successfully. Total managers: ${managers.length}.`);
+		logWithUser(
+			event,
+			'info',
+			`Unaffected managers retrieved successfully. Total managers: ${managers.length}.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Enseignants non responsables récupérés avec succès',

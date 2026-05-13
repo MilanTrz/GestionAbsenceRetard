@@ -3,9 +3,9 @@
 	import { sessionStore } from '$lib/store/sessionStore';
 	import logo from '$lib/assets/headerImage/Vector.svg';
 	import { resolve } from '$app/paths';
-	
+
 	let isMenuOpen = false;
-	
+
 	const roleRedirectMap: Record<string, string> = {
 		ADMINISTRATEUR: '/admin',
 		SECRETAIRE: '/secretary',
@@ -39,12 +39,10 @@
 {#if $sessionStore?.userRole}
 	{@const roles = getRoles($sessionStore.userRole)}
 	<nav class="bg-white px-4 py-3 shadow-sm lg:px-8 lg:py-4">
-		<div class="hidden lg:flex items-center justify-between gap-4">
+		<div class="hidden items-center justify-between gap-4 lg:flex">
 			<div class="flex items-center gap-3">
 				<img src={logo} alt="logoHeader" width="30" height="24" />
-				<h4 class="text-xl font-bold text-gray-800">
-					Gestion des Absences
-				</h4>
+				<h4 class="text-xl font-bold text-gray-800">Gestion des Absences</h4>
 			</div>
 			<div class="flex items-center gap-4">
 				{#if roles.length > 0}
@@ -70,9 +68,7 @@
 			<div class="flex items-center justify-between">
 				<div class="flex items-center gap-3">
 					<img src={logo} alt="logoHeader" width="30" height="24" />
-					<h4 class="text-lg font-bold text-gray-800">
-						Gestion des Absences
-					</h4>
+					<h4 class="text-lg font-bold text-gray-800">Gestion des Absences</h4>
 				</div>
 				<button
 					class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-100"
@@ -81,14 +77,14 @@
 					☰ Menu
 				</button>
 			</div>
-			
+
 			{#if isMenuOpen}
 				<div class="mt-3 rounded-lg border border-gray-300 bg-white shadow-lg">
 					{#if roles.length > 0}
 						<div class="border-b border-gray-200">
 							{#each roles as role (role)}
 								<button
-									class="block w-full text-left px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition first:rounded-t-lg"
+									class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-700 transition first:rounded-t-lg hover:bg-gray-100"
 									on:click={() => goToRole(role)}
 								>
 									{role}
@@ -96,11 +92,11 @@
 							{/each}
 						</div>
 					{/if}
-					<div class="px-4 py-2 text-sm font-medium text-gray-700 border-b border-gray-200">
+					<div class="border-b border-gray-200 px-4 py-2 text-sm font-medium text-gray-700">
 						{$sessionStore.userName}
 					</div>
 					<button
-						class="block w-full text-left px-4 py-2 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 transition rounded-b-lg"
+						class="block w-full rounded-b-lg bg-purple-600 px-4 py-2 text-left text-sm font-medium text-white transition hover:bg-purple-700"
 						on:click={logout}
 					>
 						Se deconnecter

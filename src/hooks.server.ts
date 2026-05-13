@@ -70,7 +70,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (token) {
 		try {
 			if (!SECRET) {
-				console.log("check SECRET")
+				console.log('check SECRET');
 				throw new Error('JWT_SECRET is not configured');
 			}
 			const decoded = jwt.verify(token, SECRET) as { id: number; userRole: string };

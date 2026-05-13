@@ -21,7 +21,12 @@ export const GET: RequestHandler = async (event) => {
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
 
 		if (!student?.ID) {
-			logWithUser(event, 'warn', 'Student record not found when fetching notifications | ' + JSON.stringify({ studentId: validation.value }));
+			logWithUser(
+				event,
+				'warn',
+				'Student record not found when fetching notifications | ' +
+					JSON.stringify({ studentId: validation.value })
+			);
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -49,7 +54,12 @@ export const GET: RequestHandler = async (event) => {
 		// Format response
 		const notifications = (rows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
-			logWithUser(event, 'info', 'Fetched notification | ' + JSON.stringify({ notificationId: r.ID, studentId: r.ID_ETUDIANT, type: r.TYPE }));
+			logWithUser(
+				event,
+				'info',
+				'Fetched notification | ' +
+					JSON.stringify({ notificationId: r.ID, studentId: r.ID_ETUDIANT, type: r.TYPE })
+			);
 			return {
 				id: r.ID,
 				studentId: r.ID_ETUDIANT,
@@ -61,7 +71,12 @@ export const GET: RequestHandler = async (event) => {
 				type: r.TYPE
 			};
 		});
-		logWithUser(event, 'info', 'Total notifications fetched | ' + JSON.stringify({ count: notifications.length, studentId: actualStudentId }));
+		logWithUser(
+			event,
+			'info',
+			'Total notifications fetched | ' +
+				JSON.stringify({ count: notifications.length, studentId: actualStudentId })
+		);
 		return json({
 			notifications,
 			total: notifications.length

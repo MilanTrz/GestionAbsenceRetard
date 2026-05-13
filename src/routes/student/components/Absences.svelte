@@ -140,11 +140,11 @@
 			}
 			const startTime = formatDateTime(record.lackDate);
 			const endTime = isValidDate(end) ? formatDateTime(end) : startTime;
-			
+
 			if (record.type === 'Retard') {
 				return `<p class="text-sm font-semibold text-slate-900"><span class="text-slate-500">Le</span> <span class="ml-2">${startTime}</span></p>`;
 			}
-			
+
 			return `<div class="space-y-1 text-sm font-semibold text-slate-900">
 				<p><span class="text-slate-500">Du</span> <span class="ml-2">${startTime}</span></p>
 				<p><span class="text-slate-500">Au</span> <span class="ml-2">${endTime}</span></p>
@@ -165,9 +165,10 @@
 				includeCounts: true
 			});
 			const courseItems = `<p class="text-sm font-semibold text-slate-900">${summary.labels.join(', ')}</p>`;
-			const evaluationBadge = summary.evaluationCount > 0
-				? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>${summary.evaluationCount} eval${summary.evaluationCount > 1 ? 's' : ''}</span>`
-				: '';
+			const evaluationBadge =
+				summary.evaluationCount > 0
+					? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>${summary.evaluationCount} eval${summary.evaluationCount > 1 ? 's' : ''}</span>`
+					: '';
 			return `<div class="flex flex-wrap items-center gap-2">${courseItems}${evaluationBadge}</div>`;
 		}
 		if (column.key === 'reason') {
@@ -252,10 +253,34 @@
 	};
 
 	$: absenceStats = [
-		{ label: 'Absences', value: String(cardStats.totalAbsences), iconClass: 'fa-solid fa-user-minus', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' },
-		{ label: 'Injustifiées', value: String(cardStats.unjustified), iconClass: 'fa-solid fa-circle-exclamation', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-		{ label: 'Justifiées', value: String(cardStats.justified), iconClass: 'fa-solid fa-file-circle-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
-		{ label: 'Taux de présence', value: cardStats.attendanceRateFormatted, iconClass: 'fa-solid fa-user-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' }
+		{
+			label: 'Absences',
+			value: String(cardStats.totalAbsences),
+			iconClass: 'fa-solid fa-user-minus',
+			iconBg: 'bg-indigo-50 text-indigo-600',
+			iconRing: 'ring-indigo-100'
+		},
+		{
+			label: 'Injustifiées',
+			value: String(cardStats.unjustified),
+			iconClass: 'fa-solid fa-circle-exclamation',
+			iconBg: 'bg-rose-50 text-rose-600',
+			iconRing: 'ring-rose-100'
+		},
+		{
+			label: 'Justifiées',
+			value: String(cardStats.justified),
+			iconClass: 'fa-solid fa-file-circle-check',
+			iconBg: 'bg-emerald-50 text-emerald-600',
+			iconRing: 'ring-emerald-100'
+		},
+		{
+			label: 'Taux de présence',
+			value: cardStats.attendanceRateFormatted,
+			iconClass: 'fa-solid fa-user-check',
+			iconBg: 'bg-emerald-50 text-emerald-600',
+			iconRing: 'ring-emerald-100'
+		}
 	];
 
 	const handleTableClick = async (event: MouseEvent) => {
@@ -416,7 +441,9 @@
 						<i class="fa-solid fa-arrow-left"></i>
 						Précédent
 					</button>
-					<span class="text-sm font-medium text-slate-500">Page {totalCount > 0 ? currentPage : 0} / {totalPages}</span>
+					<span class="text-sm font-medium text-slate-500"
+						>Page {totalCount > 0 ? currentPage : 0} / {totalPages}</span
+					>
 					<button
 						type="button"
 						class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"

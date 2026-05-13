@@ -209,13 +209,17 @@
 		</button>
 	</div>
 
-	<div class="p-6 space-y-5">
+	<div class="space-y-5 p-6">
 		{#if errorMsg}
-			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>
+			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+				{errorMsg}
+			</div>
 		{/if}
 
 		{#if successMsg}
-			<div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{successMsg}</div>
+			<div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+				{successMsg}
+			</div>
 		{/if}
 
 		<div class="grid gap-4 lg:grid-cols-2">
@@ -231,7 +235,6 @@
 						{/if}
 					</div>
 				{/if}
-
 			</div>
 
 			<div class="space-y-3">

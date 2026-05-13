@@ -3,10 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
-
-
 	onMount(() => {
 		goto(resolve('/login'), { replaceState: true });
 	});
 </script>
-

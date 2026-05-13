@@ -1,14 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { YearTracking } from '$lib/models/YearTracking';
 	import { Chart, registerables } from 'chart.js';
 
 	Chart.register(...registerables);
 	let selectedYear = '';
 	let availableYears: string[] = [];
 	let showYearDropdown = false;
-
-	let suivisAnnuels: YearTracking[] = [];
 
 	let tauxAbandon = 0;
 	let moyenneAbsence = 0;
@@ -32,19 +29,7 @@
 		selectedYear = '2025-2026';
 	}
 
-	async function getAllStudentPromotions() {
-		try {
-			const response = await fetch('/api/students', {
-				method: 'GET',
-				headers: { 'Content-Type': 'application/json' }
-			});
-			const data = await response.json();
-			suivisAnnuels = data.promotions ?? [];
-		} catch (e) {
-			console.error('getAllStudentPromotions error', e);
-		}
-	}
-
+	
 	async function getStatsForAllPromotion() {
 		try {
 			const response = await fetch('/api/statistics/promotions', {
@@ -114,7 +99,6 @@
 
 	onMount(() => {
 		generateYears();
-		getAllStudentPromotions();
 		getStatsForAllPromotion();
 		setTimeout(() => {
 			initChart();
@@ -154,7 +138,7 @@
 				<div
 					class="absolute right-0 z-10 mt-2 w-32 rounded-md border border-gray-200 bg-white shadow-lg"
 				>
-					{#each availableYears as year}
+					{#each availableYears as year (year)} 
 						<button
 							on:click={() => selectYear(year)}
 							class="block w-full px-4 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 {year ===
