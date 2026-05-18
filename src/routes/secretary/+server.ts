@@ -435,15 +435,21 @@ async function createAbsence(payload: {
 }) {
 	const motif = asString(payload.motif).slice(0, 45);
 	const saisiePar = 'secretary';
+	
+	const studentId = Number(payload.studentId);
+
+	if (!Number.isFinite(studentId)) {
+		throw new Error('Invalid studentId: ' + payload.studentId);
+	}
+
 
 	const [result] = await pool.query(
-		`
-		INSERT INTO ABSENCE (ID_ETUDIANT, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF, DEBUT_ABSENCE, FIN_ABSENCE)
-		VALUES (?, b'0', CURRENT_TIMESTAMP(), ?, ?, ?, ?)
-		`,
-		[payload.studentId, saisiePar, motif, payload.debutAbsence, payload.finAbsence]
+		`INSERT INTO ABSENCE 
+		(ID_ETUDIANT, JUSTIFIEE, DATE_SAISIE, SAISIE_PAR, MOTIF, DEBUT_ABSENCE, FIN_ABSENCE)
+		VALUES (?, b'0', CURRENT_TIMESTAMP(), ?, ?, ?, ?)`,
+		[studentId, saisiePar, motif, payload.debutAbsence, payload.finAbsence]
 	);
-
+	
 	const insertId = (result as any)?.insertId ?? null;
 	const affectedRows = (result as any)?.affectedRows ?? null;
 
@@ -643,7 +649,7 @@ export const POST: RequestHandler = async ({ request }: { request: Request }) =>
 			return json({ individualStudent });
 		}
 
-		if (search.length >= 1) {
+		if (action === '' && search.trim().length > 0) {
 			const studentSearchResults = await searchStudentsGlobal(search, classId);
 			return json({ studentSearchResults });
 		}

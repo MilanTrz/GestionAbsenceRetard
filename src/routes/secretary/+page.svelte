@@ -8,6 +8,7 @@
 	import ImportExportData from '../admin/components/importExportData.svelte';
 	import AddAbsenceRetard from '$lib/components/secretary/AddAbsenceRetard.svelte';
 	import AttendanceSheet from '$lib/components/secretary/AttendanceSheet.svelte';
+	import EdtClassesList from '$lib/components/secretary/EdtClassesList.svelte';
 
 	let loadingCards = false;
 	let errorCards = '';
@@ -146,6 +147,7 @@ function onSelectStudent(e: CustomEvent) {
 			</div>
 		{/if}
 
+<EdtClassesList />
 		<section class="grid gap-6 lg:grid-cols-3">
 			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-1">
 				<div class="border-b border-slate-100 px-6 py-4">
