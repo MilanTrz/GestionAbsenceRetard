@@ -99,6 +99,8 @@
 				}
 
 				successMsg = 'Absence enregistrée';
+				selectedEventId = '';
+				modalOpen = false;
 			}
 		} finally {
 			loadingSubmit = false;
@@ -133,7 +135,13 @@
 </section>
 
 {#if modalOpen}
-	<Modal openModal={modalOpen} onClose={closeModal}>
+		<Modal
+			openModal={modalOpen}
+			onClose={closeModal}
+			onSave={submit}
+			title={selectedType === 'absence' ? 'Déclarer une absence' : 'Déclarer un retard'}
+			showActions={true}
+		>		
 		<div class="p-4 space-y-4">
 
 			<h2 class="text-lg font-semibold">
@@ -161,12 +169,7 @@
 				</div>
 			{/if}
 
-			<div class="flex justify-end gap-2">
-				<button on:click={closeModal}>Annuler</button>
-				<button on:click={submit} class="bg-green-600 text-white px-3 py-2 rounded">
-					Valider
-				</button>
-			</div>
+			
 
 		</div>
 	</Modal>
