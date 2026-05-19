@@ -456,24 +456,83 @@ async function createAbsence(payload: {
 	return { ok: true, insertId, affectedRows };
 }
 
-async function createRetard(payload: { studentId: string; seanceId: string; motif: string }) {
-	const motif = asString(payload.motif).slice(0, 50);
-	const saisiePar = 'secretary';
+type EventDTO = {
+	id: string;
+	start: string;
+	end: string;
+	location?: string | null;
+};
+
+function toMySQLDate(d: string) {
+	return new Date(d).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+
+async function getOrCreateSeance(ev: EventDTO) {
+	const [rows] = await pool.query(
+		`
+		SELECT ID
+		FROM SEANCE
+		WHERE ICS_UID = ?
+		LIMIT 1
+		`,
+		[ev.id]
+	);
+
+	if ((rows as any[]).length > 0) {
+		return (rows as any[])[0].ID;
+	}
+
+	const start = new Date(ev.start);
+	const end = new Date(ev.end);
+
+	const dateSeance = start.toISOString().split('T')[0];
+
+	const heureDebut = start.toTimeString().slice(0, 8);
+	const heureFin = end.toTimeString().slice(0, 8);
 
 	const [result] = await pool.query(
+		`
+		INSERT INTO SEANCE (
+			ICS_UID,
+			DATE_SEANCE,
+			HEURE_DEBUT,
+			HEURE_FIN,
+			EST_EVALUATION
+		)
+		VALUES (?, ?, ?, ?, 0)
+		`,
+		[
+			ev.id,
+			dateSeance,
+			heureDebut,
+			heureFin
+		]
+	);
+
+	return (result as any).insertId;
+}
+
+async function createRetard(payload: { studentId: string; event: EventDTO; motif: string }) {
+	const motif = asString(payload.motif).slice(0, 50);
+
+	const seanceId = await getOrCreateSeance(payload.event);
+
+	await pool.query(
 		`
 		INSERT INTO RETARD (ID_ETUDIANT, ID_SEANCE, MOTIF, SAISIE_PAR, DATE_SAISIE)
 		VALUES (?, ?, ?, ?, NOW())
 		`,
-		[payload.studentId, payload.seanceId, motif, saisiePar]
+		[
+			payload.studentId,
+			seanceId,
+			motif,
+			'secretary'
+		]
 	);
 
-	const insertId = (result as any)?.insertId ?? null;
-	const affectedRows = (result as any)?.affectedRows ?? null;
-
-	return { ok: true, insertId, affectedRows };
+	return { ok: true, seanceId };
 }
-
 
 async function validateJustificatif(idJustificatif: string, idAbsence: string) {
 	const validePar = 'secretary';
@@ -709,12 +768,12 @@ export const POST: RequestHandler = async ({ request }: { request: Request }) =>
 
 		if (action === 'createRetard') {
 			const sid = asString(body?.studentId);
-			const seanceId = asString(body?.seanceId);
+			const event = body?.event ? (body.event as EventDTO) : null;
 			const motif = asString(body?.motif);
 
-			if (!sid || !seanceId) return json({ error: 'Missing studentId or seanceId' }, 400);
+			if (!sid || !event) return json({ error: 'Missing studentId or event	' }, 400);
 
-			return json(await createRetard({ studentId: sid, seanceId, motif }));
+			return json(await createRetard({ studentId: sid, event, motif }));
 		}
 		if (action === 'deleteAbsence') {
 			const idAbsence = asString(body?.idAbsence);

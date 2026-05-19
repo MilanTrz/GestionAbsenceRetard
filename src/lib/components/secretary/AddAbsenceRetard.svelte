@@ -30,6 +30,39 @@
 	let errorMsg = '';
 	let successMsg = '';
 
+	let currentWeekStart: Date = getMonday(new Date());
+
+	function getMonday(date: Date) {
+		const d = new Date(date);
+		const day = d.getDay();
+		const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+		return new Date(d.setDate(diff));
+	}
+
+	function addDays(date: Date, days: number) {
+		const d = new Date(date);
+		d.setDate(d.getDate() + days);
+		return d;
+	}
+
+	function nextWeek() {
+		currentWeekStart = addDays(currentWeekStart, 7);
+		loadWeek();
+	}
+
+	function prevWeek() {
+		currentWeekStart = addDays(currentWeekStart, -7);
+		loadWeek();
+	}
+
+	function isSameDay(a: Date, b: Date) {
+		return (
+			a.getFullYear() === b.getFullYear() &&
+			a.getMonth() === b.getMonth() &&
+			a.getDate() === b.getDate()
+		);
+	}
+
 	function onSelectStudent(e: CustomEvent<any>) {
 		selectedStudent = e.detail;
 	}
@@ -49,10 +82,15 @@
 	}
 
 	async function loadWeek() {
+		if (!selectedStudent) return;
+
 		loadingWeek = true;
 
 		try {
-			const res = await fetch(`/api/edt/${selectedStudent?.classe}/week`);
+			const res = await fetch(
+				`/api/edt/${selectedStudent.classe}/week?start=${currentWeekStart.toISOString()}`
+			);
+
 			const data = await res.json();
 			weekEvents = data.events ?? [];
 		} finally {
@@ -60,11 +98,26 @@
 		}
 	}
 
+	// groupement semaine
+	$: weekDays = Array.from({ length: 5 }).map((_, i) => {
+		const day = addDays(currentWeekStart, i);
+
+		return {
+			date: day,
+			events: weekEvents.filter(e => isSameDay(new Date(e.start), day))
+		};
+	});
+
+	function selectEvent(id: string) {
+		selectedEventId = id;
+	}
+
 	async function submit() {
 		errorMsg = '';
 		successMsg = '';
 
 		if (!selectedStudent) return;
+
 		if (selectedType === 'absence' && !selectedEventId) {
 			errorMsg = 'Sélectionne un cours';
 			return;
@@ -74,7 +127,7 @@
 
 		try {
 			if (selectedType === 'absence') {
-				const ev = weekEvents.find((e) => e.id === selectedEventId);
+				const ev = weekEvents.find(e => e.id === selectedEventId);
 
 				if (!ev) {
 					errorMsg = 'Cours invalide';
@@ -99,14 +152,44 @@
 				}
 
 				successMsg = 'Absence enregistrée';
-				selectedEventId = '';
 				modalOpen = false;
 			}
+
+
+			if (selectedType === 'retard') {
+			const ev = weekEvents.find((e) => e.id === selectedEventId);
+
+			if (!ev) {
+				errorMsg = 'Cours invalide';
+				return;
+			}
+
+			const res = await fetch('/secretary', {
+				
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+				action: 'createRetard',
+				studentId: selectedStudent.idEtudiant,
+				event: ev,
+				motif: ''
+				})
+			});
+
+			if (!res.ok) {
+				errorMsg = 'Erreur serveur';
+				return;
+			}
+
+			successMsg = 'Retard enregistré';
+			modalOpen = false;
+		}
 		} finally {
 			loadingSubmit = false;
 		}
 	}
 </script>
+
 <section class="rounded-2xl border bg-white p-6 shadow-sm space-y-4">
 
 	<StudentSearchBar on:selectStudent={onSelectStudent} />
@@ -142,35 +225,64 @@
 			title={selectedType === 'absence' ? 'Déclarer une absence' : 'Déclarer un retard'}
 			showActions={true}
 		>		
-		<div class="p-4 space-y-4">
+	<div class="w-[90vw] max-w-6xl h-[80vh] flex flex-col p-4 space-y-4">
+	<h2 class="text-lg font-semibold">
+		{selectedType === 'absence' ? 'Absence' : 'Retard'}
+	</h2>
 
-			<h2 class="text-lg font-semibold">
-				{selectedType === 'absence' ? 'Absence' : 'Retard'}
-			</h2>
+	<div class="flex items-center justify-between">
+		<button class="border px-2 py-1 rounded" on:click={prevWeek}>
+			←
+		</button>
 
-			{#if loadingWeek}
-				<p>Chargement...</p>
-			{:else}
-				<div class="space-y-2 max-h-96 overflow-auto">
+		<div class="text-sm font-medium">
+			Semaine du {currentWeekStart.toLocaleDateString('fr-FR')}
+		</div>
 
-					{#each weekEvents as ev}
-						<button
-							class="w-full text-left p-3 border rounded"
-							class:bg-indigo-100={selectedEventId === ev.id}
-							on:click={() => (selectedEventId = ev.id)}
-						>
-							<div class="font-medium">{ev.summary}</div>
-							<div class="text-xs text-slate-500">
-								{new Date(ev.start).toLocaleString()} → {new Date(ev.end).toLocaleString()}
-							</div>
-						</button>
-					{/each}
+		<button class="border px-2 py-1 rounded" on:click={nextWeek}>
+			→
+		</button>
+	</div>
+
+	{#if loadingWeek}
+		<p>Chargement...</p>
+	{:else}
+		<div class="grid grid-cols-5 gap-2 max-h-96 overflow-auto">
+
+			{#each weekDays as day}
+				<div class="border rounded p-2 min-h-[200px]">
+
+					<div class="text-xs font-semibold mb-2">
+						{day.date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}
+					</div>
+
+					<div class="space-y-2">
+						{#each day.events as ev}
+							<button
+								class="w-full text-left p-2 border rounded text-xs"
+								class:bg-indigo-100={selectedEventId === ev.id}
+								on:click={() => selectEvent(ev.id)}
+							>
+								<div class="font-medium">{ev.summary}</div>
+								<div class="text-[10px] text-slate-500">
+									{new Date(ev.start).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+									→
+									{new Date(ev.end).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+								</div>
+							</button>
+						{/each}
+
+						{#if day.events.length === 0}
+							<p class="text-xs text-slate-400">Aucun cours</p>
+						{/if}
+					</div>
 
 				</div>
-			{/if}
-
-			
+			{/each}
 
 		</div>
+	{/if}
+
+</div>
 	</Modal>
 {/if}

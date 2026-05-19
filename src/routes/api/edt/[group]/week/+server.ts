@@ -32,7 +32,12 @@ export async function GET() {
 	const events = Object.values(data)
 		.filter((e: any) => e?.type === 'VEVENT')
 		.map((e: any) => ({
+			// ⚠️ IMPORTANT: garder uid pour affichage UI
 			id: e.uid,
+
+			// 🔥 AJOUT IMPORTANT: tentative de récupérer vrai ID exploitable
+			seanceId: extractSeanceId(e),
+
 			summary: e.summary,
 			start: e.start,
 			end: e.end,
@@ -45,4 +50,17 @@ export async function GET() {
 		weekEnd: end,
 		events
 	});
+}
+
+/**
+ * ⚠️ IMPORTANT
+ * Ici on essaye d'extraire un ID exploitable
+ * selon les formats possibles de l'EDT Lyon1
+ */
+function extractSeanceId(event: any): number | null {
+	// parfois l’ID est dans DESCRIPTION ou LOCATION ou UID custom
+	// mais dans ton cas actuel => pas fiable
+
+	// donc fallback propre :
+	return null;
 }
