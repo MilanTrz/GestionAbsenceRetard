@@ -30,9 +30,7 @@
 	let pagination: Pagination = { page: 1, pageSize: 10, totalRows: 0, totalPages: 1 };
 	let sortColumn: 'student' | 'module' | 'date' | 'type' | 'status' = 'date';
 	let sortDirection: 'asc' | 'desc' = 'desc';
-	let selectedStudent: string | null = null;
-
-	// ── Modal state ──
+	let selectedStudent: string = '';
 	let editModalOpen = false;
 	let editingAbsence: {
 		idAbsence: string;
@@ -244,8 +242,8 @@
 	}
 
 	function handleSelect(event: any) {
-		selectedStudent = event.detail?.idEtudiant ?? null;
-		loadRecentAbsences(1);
+	selectedStudent = String(event.detail?.idEtudiant ?? '');
+	loadRecentAbsences(1);
 	}
 
 	onMount(() => loadRecentAbsences(1));
@@ -314,7 +312,7 @@
 						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">Aucune absence.</td>
 					</tr>
 				{:else}
-					{#each recentAbsences.filter(a => !selectedStudent || a.idEtudiant === selectedStudent) as a, i (a.idAbsence + '-' + i)}
+						{#each recentAbsences as a, i (a.idAbsence + '-' + i)}
 						<tr class="hover:bg-slate-50 transition-colors">
 							<td class="px-6 py-4 text-sm font-medium text-slate-900">
 								{a.studentName}

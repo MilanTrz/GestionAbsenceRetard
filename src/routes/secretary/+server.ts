@@ -207,7 +207,7 @@ async function getDashboardCards() {
 }
 
 
-async function getRecentAbsencesPaged(page: number, pageSize: number, orderBy: string = 'date', sortDirection: string = 'DESC') {
+async function getRecentAbsencesPaged(page: number, pageSize: number, orderBy: string = 'date', sortDirection: string = 'DESC', studentId: string | null = null) {
 	const safePageSize = clamp(pageSize, 1, 200);
 
 	const [rowsCount] = await pool.query(`
@@ -278,11 +278,16 @@ async function getRecentAbsencesPaged(page: number, pageSize: number, orderBy: s
 
 		LEFT JOIN COURS c
 			ON c.ID = s.ID_COURS
-
+		WHERE (? IS NULL OR e.ID = ?)
 		ORDER BY ${orderBy} ${sortDirection}
 		LIMIT ? OFFSET ?
 		`,
-		[safePageSize, offset]
+		[
+		studentId,
+		studentId,
+		safePageSize,
+		offset
+	]
 	);
 
 	return {
@@ -652,7 +657,7 @@ export const POST: RequestHandler = async ({ request }: { request: Request }) =>
 		const action = body?.action ? String(body.action) : '';
 		const search = asString(body?.search);
 		const classId = body?.classId ? asString(body.classId) : null;
-		const studentId = body?.studentId ? asString(body.studentId) : '';
+		const studentId = body?.studentId ? asString(body.studentId) : null;
 
 		if (action === 'classesList') {
 			const classes = await getClassesList();
@@ -736,7 +741,8 @@ export const POST: RequestHandler = async ({ request }: { request: Request }) =>
 				page,
 				pageSize,
 				orderBy,
-				sortDirection
+				sortDirection,
+				studentId
 			);
 			return json({ recentAbsences: rows, pagination });
 		}

@@ -76,7 +76,7 @@
 		}
 	}
 
-function onSelectStudent(e: CustomEvent) {
+	function onSelectStudent(e: CustomEvent) {
 		const detail = e.detail;
 
 		selectedStudent = {
@@ -85,9 +85,7 @@ function onSelectStudent(e: CustomEvent) {
 			classe: detail.classe
 		};
 
-		if (detail.idEtudiant !== selectedStudent?.idEtudiant) {
-			loadStudentDetails(detail.idEtudiant);
-		}	
+		loadStudentDetails(detail.idEtudiant);
 	}
 
 
