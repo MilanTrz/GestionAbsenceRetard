@@ -2,7 +2,6 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { existsSync } from 'node:fs';
 import { logWithUser } from '$lib/server/logger';
 
 
@@ -19,16 +18,15 @@ export const POST: RequestHandler = async (event) => {
 		}
 
 		// Create uploads directory if it doesn't exist
-		const uploadsDir = join(process.cwd(), 'static', 'uploads');
-		if (!existsSync(uploadsDir)) {
-			await mkdir(uploadsDir, { recursive: true });
-		}
+		const uploadsDir = join(process.cwd(), 'uploads');
+		await mkdir(uploadsDir, { recursive: true });
 
 		// Generate unique filename
 		const timestamp = Date.now();
 		const sanitizedName = file.name.replaceAll(/[^a-zA-Z0-9.-]/g, '_');
-		const filename = prefix
-			? `${prefix}-${timestamp}-${sanitizedName}`
+		const sanitizedPrefix = prefix?.replaceAll(/[^a-zA-Z0-9.-]/g, '_') || '';
+		const filename = sanitizedPrefix
+			? `${sanitizedPrefix}-${timestamp}-${sanitizedName}`
 			: `${timestamp}-${sanitizedName}`;
 		const filepath = join(uploadsDir, filename);
 

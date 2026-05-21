@@ -113,13 +113,13 @@
 	<div class="mb-6 space-y-4">
 		<div>
 			<label for="alertDelay" class="mb-1.5 block text-sm font-medium text-gray-700">
-				Seuil d'alerte retards
+				Seuil d'absences injustifiées 
 			</label>
 			<input
 				id="alertDelay"
 				type="number"
 				bind:value={alertDelay}
-				placeholder="3"
+				placeholder="5"
 				class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
@@ -139,13 +139,13 @@
 
 		<div>
 			<label for="delayThreshold" class="mb-1.5 block text-sm font-medium text-gray-700">
-				Seuil de retard
+				Seuil d'absences
 			</label>
 			<input
 				id="delayThreshold"
 				type="text"
 				bind:value={delayThreshold}
-				placeholder="10%"
+				placeholder="20 heures"
 				class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
@@ -154,7 +154,7 @@
 	<div>
 		<p class="mb-3 text-sm font-medium text-gray-700">Types de motifs</p>
 		<div class="flex flex-wrap items-center gap-2">
-			{#each authorizedReason as reason}
+			{#each authorizedReason as reason (reason)}
 				<div
 					class="inline-flex items-center gap-2 rounded-md bg-gray-100 px-3 py-1.5 text-sm text-gray-700"
 				>

@@ -73,9 +73,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 						) / 100;
 
 			return {
-				id: row.ID,
-				prenom: row.PRENOM,
-				nom: row.NOM,
+				anonymized_id: `ETU${row.ID_ETUDIANT}`,
 				groupe: row.NOM_GROUPE,
 				formation: row.NOM_FORMATION,
 				nbConvocation: convocMap.get(row.ID_ETUDIANT) ?? 0,
@@ -87,9 +85,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 
 		const csvWriter = createObjectCsvStringifier({
 			header: [
-				{ id: 'id', title: 'ID' },
-				{ id: 'prenom', title: 'Prenom' },
-				{ id: 'nom', title: 'Nom' },
+				   { id: 'anonymized_id', title: 'ID Anonyme' },
 				{ id: 'groupe', title: 'Groupe' },
 				{ id: 'formation', title: 'Formation' },
 				{ id: 'nbConvocation', title: 'NbConvocation' },

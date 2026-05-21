@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	let groupList: string[] = [];
-	let selectedGroup: string = '';
 	let formationList: { id: number; name: string }[] = [];
 	let selectedFormation: string = '';
 	let file: File | null = null;
@@ -296,7 +295,7 @@
 						class="w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 					>
 						<option value="">Toutes les formations</option>
-						{#each formationList as f}
+						{#each formationList as f (f.id)}
 							<option value={f.name}>{f.name}</option>
 						{/each}
 					</select>

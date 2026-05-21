@@ -7,6 +7,10 @@ import type { RequestEvent } from './$types';
 export async function POST({ request,...event }:RequestEvent) {
 	const { startDate, endDate } = await request.json();
 	try {
+		const hasDateRange = Boolean(startDate && endDate);
+		const dateFilter = hasDateRange ? 'WHERE DATE_SAISIE BETWEEN ? AND ?' : '';
+		const dateParams = hasDateRange ? [startDate, endDate] : [];
+
 		const [studentsResult] = await pool.query<RowDataPacket[]>(`
 			SELECT COUNT(DISTINCT u.ID) AS total_students
 			FROM UTILISATEUR u
@@ -18,21 +22,21 @@ export async function POST({ request,...event }:RequestEvent) {
 			SELECT COUNT(DISTINCT abs.ID) AS total_absences
 			FROM ABSENCE abs
 			INNER JOIN ETUDIANT e ON abs.ID_ETUDIANT = e.ID
-			${startDate && endDate ? `WHERE abs.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}'` : ''}
-		`);
+			${dateFilter.replace('DATE_SAISIE', 'abs.DATE_SAISIE')}
+		`, dateParams);
 		const [retardsResult] = await pool.query<RowDataPacket[]>(`
 			SELECT COUNT(DISTINCT ret.ID) AS total_retards
 			FROM RETARD ret
 			INNER JOIN ETUDIANT e ON ret.ID_ETUDIANT = e.ID
-			${startDate && endDate ? `WHERE ret.DATE_SAISIE BETWEEN '${startDate}' AND '${endDate}'` : ''}
-		`);
+			${dateFilter.replace('DATE_SAISIE', 'ret.DATE_SAISIE')}
+		`, dateParams);
 
 		const [notificationsResult] = await pool.query<RowDataPacket[]>(`
 			SELECT COUNT(DISTINCT n.ID) AS total_notifications
 			FROM NOTIFICATION n
 			INNER JOIN ETUDIANT e ON n.ID_ETUDIANT = e.ID
-			${startDate && endDate ? `WHERE n.DATE_NOTIFICATION BETWEEN '${startDate}' AND '${endDate}'` : ''}
-		`);
+			${hasDateRange ? 'WHERE n.DATE_NOTIFICATION BETWEEN ? AND ?' : ''}
+		`, dateParams);
 
 		const result = {
 			total_students: studentsResult[0]?.total_students || 0,

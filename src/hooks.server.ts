@@ -1,7 +1,7 @@
 import { redirect, type Handle } from '@sveltejs/kit';
 import jwt from 'jsonwebtoken';
 
-const SECRET = process.env.JWT_SECRET || 'mon_super_secret_pour_jwt';
+const SECRET = process.env.JWT_SECRET || 'peytavie_samba_les_meilleurs_profs';
 const EXPORT_ABSENT_PASSWORD = process.env.EXPORT_ABSENT_PASSWORD;
 
 const roleRedirectMap: Record<string, string> = {
@@ -20,7 +20,15 @@ const protectedRouteRoles: Array<{ prefix: string; roles: string[] }> = [
 	{ prefix: '/student', roles: ['ETUDIANT'] }
 ];
 
-const publicPaths = new Set(['/login', '/']);
+const publicPaths = new Set([
+	'/login',
+	'/',
+	'/password-init',
+	'/api/password-init',
+	'/api/cas/login',
+	'/cas/callback',
+	'/api/docs'
+]);
 
 function getRoles(roleValue: string) {
 	return roleValue
@@ -43,8 +51,7 @@ function isPublicAsset(pathname: string) {
 		pathname.startsWith('/_app') ||
 		pathname.startsWith('/favicon') ||
 		pathname.startsWith('/robots.txt') ||
-		pathname.startsWith('/src/') ||
-		pathname.startsWith('/uploads/')
+		pathname.startsWith('/src/')
 	);
 }
 
@@ -67,9 +74,12 @@ function canAccessExportAbsentWithPassword(event: Parameters<Handle>[0]['event']
 export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get('session');
 	const pathname = event.url.pathname;
-
 	if (token) {
 		try {
+			if (!SECRET) {
+				console.log("check SECRET")
+				throw new Error('JWT_SECRET is not configured');
+			}
 			const decoded = jwt.verify(token, SECRET) as { id: number; userRole: string };
 			event.locals.user = { id: decoded.id, userRole: decoded.userRole };
 		} catch {

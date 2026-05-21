@@ -73,7 +73,6 @@
 		row: TableRow,
 		column: TableColumn,
 		value: unknown,
-		index: number
 	): string => {
 		const typedRow = row as studentList;
 		
