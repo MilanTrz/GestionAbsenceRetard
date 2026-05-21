@@ -296,8 +296,8 @@ export const POST: RequestHandler = async (event) => {
     let individualStudent = null;
     const studentId = requestedStudentId;
 
-    if (studentId) {
-      const [profile] = await pool.query(
+if (studentId && studentId !== 'null' && studentId !== 'undefined' && studentId !== '') {
+        const [profile] = await pool.query(
         `SELECT
           e.ID AS id,
           e.ID_UTILISATEUR AS userId,

@@ -19,7 +19,6 @@
   let dsAbsentsStudents: any[] = [];
   let dsNextAbsentsStudents: any[] = [];
   let dsGlobalAbsentsStudents: any[] = [];
-  $: console.log('dsGlobalAbsentsStudents:', dsGlobalAbsentsStudents);
 
 
   $: dsToCatchUpStudents = Array.from(
@@ -73,12 +72,23 @@
     individualStudent = data.individualStudent ?? individualStudent;
   }
 
-  async function loadIndividualStudent(studentRow: any) {
-    const studentId = studentRow?.idEtudiant ?? studentRow?.id ?? null;
-    if (!studentId) return;
-    selectedStudentId = String(studentId);
-    await loadTeacher({ studentId: selectedStudentId });
+  async function loadIndividualStudent(detail: any) {
+  const studentId = detail?.idEtudiant;
+
+  if (!studentId) {
+    console.warn('No studentId received:', detail);
+    return;
   }
+
+  selectedStudentId = String(studentId);
+
+  await loadTeacher({
+    classId: selectedClass,
+    courseId: selectedCourse,
+    seanceId: selectedSeance,
+    studentId: selectedStudentId
+  });
+}
 
   onMount(() => loadTeacher());
 </script>
