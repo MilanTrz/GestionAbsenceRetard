@@ -15,7 +15,7 @@
   let currentPage = 1;
   const pageSize = 4;
 
-  const LOGS_API = '/api/admin/logs';
+  const LOGS_API = '/api/admin/check-logs';
 
   function getErrorMessage(error: unknown) {
 	  return error instanceof Error ? error.message : 'Erreur inconnue lors du chargement des logs';
