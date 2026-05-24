@@ -27,32 +27,32 @@
     ).values()
   );
 
-  let individualStudent: any = {
-    id: '',
-    userId: '',
-    name: 'Aucun étudiant sélectionné',
-    classe: '',
-    email: '',
-    stats: { totalAbsences: 0, unjustifiedAbsences: 0, dsToCatchUp: 0 },
-    absences: []
-  };
+	let individualStudent: any = {
+		id: '',
+		userId: '',
+		name: 'Aucun étudiant sélectionné',
+		classe: '',
+		email: '',
+		stats: { totalAbsences: 0, unjustifiedAbsences: 0, dsToCatchUp: 0 },
+		absences: []
+	};
 
-  async function loadTeacher(opts?: {
-    classId?: string | null;
-    courseId?: string | null;
-    seanceId?: string | null;
-    studentId?: string | null;
-  }) {
-    const res = await fetch('/teacher', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        classId: opts?.classId ?? selectedClass ?? null,
-        courseId: opts?.courseId ?? selectedCourse ?? null,
-        seanceId: opts?.seanceId ?? selectedSeance ?? null,
-        studentId: opts?.studentId ?? selectedStudentId ?? null
-      })
-    });
+	async function loadTeacher(opts?: {
+		classId?: string | null;
+		courseId?: string | null;
+		seanceId?: string | null;
+		studentId?: string | null;
+	}) {
+		const res = await fetch('/teacher', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				classId: opts?.classId ?? selectedClass ?? null,
+				courseId: opts?.courseId ?? selectedCourse ?? null,
+				seanceId: opts?.seanceId ?? selectedSeance ?? null,
+				studentId: opts?.studentId ?? selectedStudentId ?? null
+			})
+		});
 
     if (!res.ok) return;
     const data = await res.json();
@@ -94,16 +94,16 @@
 </script>
 
 <div class="min-h-screen bg-gray-50">
-  <header class="border-b bg-white shadow-sm">
-    <div class="px-6 py-4 lg:px-8">
-      <div class="flex items-center justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
-          <p class="mt-1 text-sm text-gray-500">Suivi des absences, séances et DS à rattraper.</p>
-        </div>
-      </div>
-    </div>
-  </header>
+	<header class="border-b bg-white shadow-sm">
+		<div class="px-6 py-4 lg:px-8">
+			<div class="flex items-center justify-between gap-4">
+				<div>
+					<h1 class="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
+					<p class="mt-1 text-sm text-gray-500">Suivi des absences, séances et DS à rattraper.</p>
+				</div>
+			</div>
+		</div>
+	</header>
 
   <main class="space-y-8 p-6 lg:p-8">
 

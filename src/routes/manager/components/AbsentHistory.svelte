@@ -37,7 +37,7 @@
 	}
 	/**
 	 * Fetches the absence history for the selected promotion and updates the component state.
-	 * This function sends a POST request to the server with the selected promotion name and expects a response containing the absence history data. 
+	 * This function sends a POST request to the server with the selected promotion name and expects a response containing the absence history data.
 	 * @returns {Promise<void>} A promise that resolves when the absence history has been successfully fetched and the component state has been updated.
 	 * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
 	 */
@@ -95,7 +95,7 @@
 		}).format(parsed);
 	}
 	/**
-	 * Calculates the academic start year based on the given date. 
+	 * Calculates the academic start year based on the given date.
 	 * @param {Date} date - The date for which to calculate the academic start year
 	 * @param date
 	 * @return {number} The academic start year corresponding to the given date.

@@ -13,8 +13,8 @@ function toDateStr(val: any): string {
 }
 
 async function getAbsencesForSeance(seanceId: string, event: RequestEvent) {
-  const [rows] = await pool.query(
-    `
+	const [rows] = await pool.query(
+		`
     SELECT DISTINCT
       a.ID AS idAbsence,
       e.ID AS idEtudiant,
@@ -40,9 +40,9 @@ async function getAbsencesForSeance(seanceId: string, event: RequestEvent) {
 }
 
 export const POST: RequestHandler = async (event) => {
-  const { request } = event;
-  try {
-    const body = await request.json();
+	const { request } = event;
+	try {
+		const body = await request.json();
 
     // ── Action : charger les étudiants ──────────────────────────────────────
     if (body?.action === 'load-students') {
@@ -221,11 +221,11 @@ export const POST: RequestHandler = async (event) => {
       label: [r.NOM, r.NUMERO_ANNEE ? `A${r.NUMERO_ANNEE}` : ''].filter(Boolean).join(' - ')
     }));
 
-    const isValidClass = classes.some((c) => c.id === classId);
-    const effectiveClassId = isValidClass ? classId : (classes[0]?.id || '');
+		const isValidClass = classes.some((c) => c.id === classId);
+		const effectiveClassId = isValidClass ? classId : classes[0]?.id || '';
 
-    let courses: any[] = [];
-    let seances: any[] = [];
+		let courses: any[] = [];
+		let seances: any[] = [];
 
     if (effectiveClassId) {
       const [rowsCourses] = await pool.query(
@@ -249,11 +249,11 @@ export const POST: RequestHandler = async (event) => {
       seances = (rowsSeances as any[]).map((r) => ({ id: String(r.id), label: r.label }));
     }
 
-    let absentsStudents: any[] = [];
-    if (effectiveClassId) {
-      const params: any[] = [];
-      let joinSeance = '';
-      let whereExtra = '';
+		let absentsStudents: any[] = [];
+		if (effectiveClassId) {
+			const params: any[] = [];
+			let joinSeance = '';
+			let whereExtra = '';
 
       if (requestedSeanceId) {
         joinSeance = `JOIN SEANCE s ON s.ID = ?`;
@@ -269,7 +269,7 @@ export const POST: RequestHandler = async (event) => {
           AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(s.DATE_SEANCE, s.HEURE_DEBUT)`;
       }
 
-      params.push(effectiveClassId);
+			params.push(effectiveClassId);
 
       const [rowsAbsences] = await pool.query(
         `SELECT DISTINCT
@@ -293,8 +293,8 @@ export const POST: RequestHandler = async (event) => {
       absentsStudents = rowsAbsences as any[];
     }
 
-    let individualStudent = null;
-    const studentId = requestedStudentId;
+		let individualStudent = null;
+		const studentId = requestedStudentId;
 
 if (studentId && studentId !== 'null' && studentId !== 'undefined' && studentId !== '') {
         const [profile] = await pool.query(
@@ -315,7 +315,7 @@ if (studentId && studentId !== 'null' && studentId !== 'undefined' && studentId 
         [studentId]
       );
 
-      const p = (profile as any[])?.[0];
+			const p = (profile as any[])?.[0];
 
       if (p) {
         const [history] = await pool.query(
@@ -344,21 +344,21 @@ if (studentId && studentId !== 'null' && studentId !== 'undefined' && studentId 
           (acc, row) => acc + (Number(row.ds) === 1 ? 1 : 0), 0
         );
 
-        individualStudent = {
-          id: String(p.id),
-          userId: String(p.userId),
-          name: p.name,
-          classe: p.classe,
-          email: p.email,
-          stats: {
-            totalAbsences: Number(p.totalAbsences),
-            unjustifiedAbsences: Number(p.unjustifiedAbsences),
-            dsToCatchUp
-          },
-          absences: history
-        };
-      }
-    }
+				individualStudent = {
+					id: String(p.id),
+					userId: String(p.userId),
+					name: p.name,
+					classe: p.classe,
+					email: p.email,
+					stats: {
+						totalAbsences: Number(p.totalAbsences),
+						unjustifiedAbsences: Number(p.unjustifiedAbsences),
+						dsToCatchUp
+					},
+					absences: history
+				};
+			}
+		}
 
     let nextSeance: any = null;
     let nextAbsentsStudents: any[] = [];
@@ -391,11 +391,11 @@ if (studentId && studentId !== 'null' && studentId !== 'undefined' && studentId 
         );
         nextSeance = (rowsNext as any[])?.[0] ?? null;
 
-        if (nextSeance?.id) {
-          nextAbsentsStudents = await getAbsencesForSeance(String(nextSeance.id), event);
-        }
-      }
-    }
+				if (nextSeance?.id) {
+					nextAbsentsStudents = await getAbsencesForSeance(String(nextSeance.id), event);
+				}
+			}
+		}
 
     if (requestedSeanceId) {
       const [rowsSeanceEval] = await pool.query(

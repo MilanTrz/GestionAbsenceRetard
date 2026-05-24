@@ -40,6 +40,7 @@ export async function GET(event: RequestEvent) {
 		);
 		type DBRow = RowDataPacket & { name?: string; incidents?: number | string };
 		const formations: FormationResult[] = ((rowsIncident || []) as DBRow[]).map((formation) => ({
+			id: formation.ID,
 			name: String(formation.name ?? ''),
 			incidents: Number(formation.incidents ?? 0),
 			progress: 0

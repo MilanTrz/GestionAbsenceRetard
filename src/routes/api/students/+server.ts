@@ -24,7 +24,11 @@ export async function GET(event: RequestEvent) {
 			annee_universitaire: String(row.annee_universitaire ?? ''),
 			numero_annee: String(row.numero_annee ?? '')
 		}));
-		logWithUser(event, 'info', `Promotions statistics retrieved successfully. Total promotions: ${promotions.length}.`);
+		logWithUser(
+			event,
+			'info',
+			`Promotions statistics retrieved successfully. Total promotions: ${promotions.length}.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Récupération avec succès',

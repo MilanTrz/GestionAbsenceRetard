@@ -251,6 +251,18 @@
 
 			{#each weekDays as day}
 				<div class="border rounded p-2 min-h-[200px]">
+	<div class="space-y-5 p-6">
+		{#if errorMsg}
+			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+				{errorMsg}
+			</div>
+		{/if}
+
+		{#if successMsg}
+			<div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+				{successMsg}
+			</div>
+		{/if}
 
 					<div class="text-xs font-semibold mb-2">
 						{day.date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}
@@ -276,7 +288,6 @@
 							<p class="text-xs text-slate-400">Aucun cours</p>
 						{/if}
 					</div>
-
 				</div>
 			{/each}
 

@@ -9,7 +9,6 @@ import { logWithUser } from '$lib/server/logger';
  * @throws {Error} Throws an error if there is an issue with the network request or if the response cannot be parsed as JSON.
  */
 
-
 export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
@@ -86,7 +85,11 @@ export async function POST({ request, ...event }: RequestEvent) {
 		const attendanceRate = expectedSessions
 			? Number((((expectedSessions - totalAbsences) * 100) / expectedSessions).toFixed(2))
 			: 0;
-			logWithUser(event as RequestEvent, 'info', `Overview data retrieved successfully for promotion ${promotionName}. Total students: ${totalStudents}, Total alertes: ${totalAlertes}, Total convocations: ${totalConvocations}, Attendance rate: ${attendanceRate}%.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Overview data retrieved successfully for promotion ${promotionName}. Total students: ${totalStudents}, Total alertes: ${totalAlertes}, Total convocations: ${totalConvocations}, Attendance rate: ${attendanceRate}%.`
+		);
 		return new Response(
 			JSON.stringify({
 				totalStudents,
@@ -97,7 +100,11 @@ export async function POST({ request, ...event }: RequestEvent) {
 			{ status: 200 }
 		);
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error retrieving overview data for promotion ${promotionName}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error retrieving overview data for promotion ${promotionName}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

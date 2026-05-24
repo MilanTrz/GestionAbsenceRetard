@@ -11,10 +11,34 @@
 	const studentId = session?.userId || 1;
 
 	let topStats = [
-		{ label: 'Taux de présence', value: '0%', iconClass: 'fa-solid fa-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
-		{ label: 'Absences totales', value: '0', iconClass: 'fa-solid fa-xmark', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-		{ label: 'Retards ce mois', value: '0', iconClass: 'fa-solid fa-clock', iconBg: 'bg-amber-50 text-amber-600', iconRing: 'ring-amber-100' },
-		{ label: 'Cours suivis', value: '0', iconClass: 'fa-solid fa-book', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' }
+		{
+			label: 'Taux de présence',
+			value: '0%',
+			iconClass: 'fa-solid fa-check',
+			iconBg: 'bg-emerald-50 text-emerald-600',
+			iconRing: 'ring-emerald-100'
+		},
+		{
+			label: 'Absences totales',
+			value: '0',
+			iconClass: 'fa-solid fa-xmark',
+			iconBg: 'bg-rose-50 text-rose-600',
+			iconRing: 'ring-rose-100'
+		},
+		{
+			label: 'Retards ce mois',
+			value: '0',
+			iconClass: 'fa-solid fa-clock',
+			iconBg: 'bg-amber-50 text-amber-600',
+			iconRing: 'ring-amber-100'
+		},
+		{
+			label: 'Cours suivis',
+			value: '0',
+			iconClass: 'fa-solid fa-book',
+			iconBg: 'bg-indigo-50 text-indigo-600',
+			iconRing: 'ring-indigo-100'
+		}
 	];
 
 	type RecentItem = {
@@ -101,10 +125,34 @@
 			if (!response.ok) throw new Error('Failed to fetch card stats');
 			const data = await response.json();
 			topStats = [
-				{ label: 'Taux de présence', value: data.attendanceRateFormatted || '0%', iconClass: 'fa-solid fa-check', iconBg: 'bg-emerald-50 text-emerald-600', iconRing: 'ring-emerald-100' },
-				{ label: 'Absences totales', value: String(data.totalAbsences || 0), iconClass: 'fa-solid fa-xmark', iconBg: 'bg-rose-50 text-rose-600', iconRing: 'ring-rose-100' },
-				{ label: 'Retards ce mois', value: String(data.totalRetards || 0), iconClass: 'fa-solid fa-clock', iconBg: 'bg-amber-50 text-amber-600', iconRing: 'ring-amber-100' },
-				{ label: 'Cours suivis', value: String(data.totalCourses || 0), iconClass: 'fa-solid fa-book', iconBg: 'bg-indigo-50 text-indigo-600', iconRing: 'ring-indigo-100' }
+				{
+					label: 'Taux de présence',
+					value: data.attendanceRateFormatted || '0%',
+					iconClass: 'fa-solid fa-check',
+					iconBg: 'bg-emerald-50 text-emerald-600',
+					iconRing: 'ring-emerald-100'
+				},
+				{
+					label: 'Absences totales',
+					value: String(data.totalAbsences || 0),
+					iconClass: 'fa-solid fa-xmark',
+					iconBg: 'bg-rose-50 text-rose-600',
+					iconRing: 'ring-rose-100'
+				},
+				{
+					label: 'Retards ce mois',
+					value: String(data.totalRetards || 0),
+					iconClass: 'fa-solid fa-clock',
+					iconBg: 'bg-amber-50 text-amber-600',
+					iconRing: 'ring-amber-100'
+				},
+				{
+					label: 'Cours suivis',
+					value: String(data.totalCourses || 0),
+					iconClass: 'fa-solid fa-book',
+					iconBg: 'bg-indigo-50 text-indigo-600',
+					iconRing: 'ring-indigo-100'
+				}
 			];
 		} catch (err) {
 			console.error('Error fetching card stats:', err);
@@ -127,7 +175,13 @@
 	<!-- Top cards -->
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		{#each topStats as stat}
-			<Card label={stat.label} value={stat.value} iconClass={stat.iconClass} iconBg={stat.iconBg} iconRing={stat.iconRing} />
+			<Card
+				label={stat.label}
+				value={stat.value}
+				iconClass={stat.iconClass}
+				iconBg={stat.iconBg}
+				iconRing={stat.iconRing}
+			/>
 		{/each}
 	</div>
 
@@ -146,35 +200,42 @@
 			</div>
 			<div class="px-6 py-4">
 				{#if isLoading}
-					<div class="text-center text-slate-500 py-8">Chargement...</div>
+					<div class="py-8 text-center text-slate-500">Chargement...</div>
 				{:else if recentAbsences.length === 0}
-					<div class="text-center text-slate-500 py-8">Aucune absence récente</div>
+					<div class="py-8 text-center text-slate-500">Aucune absence récente</div>
 				{:else}
 					<div class="space-y-4">
 						{#each recentAbsences as r}
 							<div class="rounded-xl border border-slate-200 bg-white p-4">
-								<div class="flex items-start justify-between gap-3 mb-3">
-									<div class="flex items-start gap-3 flex-1">
-									<span class={`h-3 w-3 rounded-full shrink-0 mt-1.5 ${r.dotClass}`}></span>
-										<div class="flex-1 min-w-0">
-											<div class="flex items-center justify-between gap-2 mb-1">
-												<p class="text-xs text-slate-500 font-medium">
+								<div class="mb-3 flex items-start justify-between gap-3">
+									<div class="flex flex-1 items-start gap-3">
+										<span class={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${r.dotClass}`}></span>
+										<div class="min-w-0 flex-1">
+											<div class="mb-1 flex items-center justify-between gap-2">
+												<p class="text-xs font-medium text-slate-500">
 													{#if r.end && r.end !== r.start}
 														Du {formatDateTime(r.start)} au {formatDateTime(r.end)}
 													{:else}
 														{formatDateTime(r.start)}
 													{/if}
 												</p>
-											<span class={`rounded-full px-2 py-1 text-xs font-semibold shrink-0 ${r.infoClass}`}>{r.info}</span>
+												<span
+													class={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${r.infoClass}`}
+													>{r.info}</span
+												>
 											</div>
 											<div class="flex flex-wrap gap-1">
 												{#each r.courseLabels as label}
-													<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-md">
+													<span
+														class="inline-block rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700"
+													>
 														{label}
 													</span>
 												{/each}
 												{#if r.extraTypeCount > 0}
-													<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-md font-medium">
+													<span
+														class="inline-block rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700"
+													>
 														+{r.extraTypeCount} ({r.extraCourseCount})
 													</span>
 												{/if}
@@ -196,16 +257,18 @@
 			</div>
 			<div class="px-6 py-4">
 				{#if isLoading}
-					<div class="text-center text-slate-500 py-8">Chargement...</div>
+					<div class="py-8 text-center text-slate-500">Chargement...</div>
 				{:else if subjectStats.length === 0}
-					<div class="text-center text-slate-500 py-8">Aucune donnée</div>
+					<div class="py-8 text-center text-slate-500">Aucune donnée</div>
 				{:else}
 					<div class="space-y-4">
 						{#each subjectStats as s}
 							<div class="space-y-2">
 								<div class="flex items-center justify-between">
 									<div class="flex items-center gap-2">
-										<span class="flex h-6 w-6 items-center justify-center rounded-md bg-blue-100 text-blue-600">
+										<span
+											class="flex h-6 w-6 items-center justify-center rounded-md bg-blue-100 text-blue-600"
+										>
 											<i class="fa-solid fa-book text-xs"></i>
 										</span>
 										<span class="text-sm text-slate-700">{s.courseName}</span>

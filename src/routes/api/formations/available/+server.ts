@@ -18,7 +18,11 @@ export async function GET(event: RequestEvent) {
 			code: row.CODE,
 			label: `${row.NOM} (ID: ${row.ID})`
 		}));
-		logWithUser(event, 'info', `Formations retrieved successfully: ${formations.length} formations found.`);
+		logWithUser(
+			event,
+			'info',
+			`Formations retrieved successfully: ${formations.length} formations found.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Formations récupérées avec succès',

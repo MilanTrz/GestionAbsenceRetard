@@ -22,7 +22,12 @@ export const GET: RequestHandler = async (event) => {
 		const student = (studentRows as unknown[])[0] as Record<string, unknown> | undefined;
 
 		if (!student?.ID) {
-			logWithUser(event, 'warn', 'Student record not found when fetching statistics | ' + JSON.stringify({ studentId: validation.value }));
+			logWithUser(
+				event,
+				'warn',
+				'Student record not found when fetching statistics | ' +
+					JSON.stringify({ studentId: validation.value })
+			);
 			return json({ error: 'Student record not found' }, { status: 404 });
 		}
 
@@ -81,14 +86,23 @@ export const GET: RequestHandler = async (event) => {
 					courseCode: row.courseCode as string | undefined
 				});
 				acc.set(absenceId, current);
-				logWithUser(event, 'info', 'Mapped course to absence | ' + JSON.stringify({ absenceId, courseName: row.courseName, courseCode: row.courseCode }));
+				logWithUser(
+					event,
+					'info',
+					'Mapped course to absence | ' +
+						JSON.stringify({ absenceId, courseName: row.courseName, courseCode: row.courseCode })
+				);
 				return acc;
 			}, new Map<number, Array<{ courseName?: string; courseCode?: string }>>());
 		}
 
 		const recentAbsences = absenceRecords.map((r) => {
 			const courses = courseByAbsence.get(r.id as number) || [];
-			logWithUser(event, 'info', 'Mapping recent absence record | ' + JSON.stringify({ record: r, courses }));
+			logWithUser(
+				event,
+				'info',
+				'Mapping recent absence record | ' + JSON.stringify({ record: r, courses })
+			);
 			return {
 				id: r.id,
 				type: r.type,
@@ -118,13 +132,22 @@ export const GET: RequestHandler = async (event) => {
 			LIMIT 10
 		`;
 
-		const [subjectRows] = await pool.query(subjectStatsQuery, [actualStudentId, currentAcademicYear, nextYear]);
+		const [subjectRows] = await pool.query(subjectStatsQuery, [
+			actualStudentId,
+			currentAcademicYear,
+			nextYear
+		]);
 		const subjectStats = (subjectRows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			const totalSessions = (r.totalSessions as number) || 1;
 			const missedSessions = (r.missedSessions as number) || 0;
 			const percent = calculateAttendancePercent(totalSessions, missedSessions);
-			logWithUser(event, 'info', 'Mapped subject statistics | ' + JSON.stringify({ courseName: r.courseName, totalSessions, missedSessions, percent }));
+			logWithUser(
+				event,
+				'info',
+				'Mapped subject statistics | ' +
+					JSON.stringify({ courseName: r.courseName, totalSessions, missedSessions, percent })
+			);
 			return {
 				courseName: r.courseName,
 				percent,
@@ -149,19 +172,37 @@ export const GET: RequestHandler = async (event) => {
 			ORDER BY month ASC
 		`;
 
-		const [monthlyRows] = await pool.query(monthlyQuery, [actualStudentId, currentAcademicYear, nextYear]);
+		const [monthlyRows] = await pool.query(monthlyQuery, [
+			actualStudentId,
+			currentAcademicYear,
+			nextYear
+		]);
 		const monthlyEvolution = (monthlyRows as unknown[]).map((row: unknown) => {
 			const r = row as Record<string, unknown>;
 			const totalSessions = (r.totalSessions as number) || 1;
 			const missedSessions = (r.missedSessions as number) || 0;
 			const attendancePercent = calculateAttendancePercent(totalSessions, missedSessions);
-			logWithUser(event, 'info', 'Mapped monthly evolution record | ' + JSON.stringify({ month: r.month, totalSessions, missedSessions, attendancePercent }));
+			logWithUser(
+				event,
+				'info',
+				'Mapped monthly evolution record | ' +
+					JSON.stringify({ month: r.month, totalSessions, missedSessions, attendancePercent })
+			);
 			return {
 				month: r.month,
 				attendancePercent
 			};
 		});
-		logWithUser(event, 'info', 'Fetched statistics data | ' + JSON.stringify({ recentAbsencesCount: recentAbsences.length, subjectStatsCount: subjectStats.length, monthlyEvolutionCount: monthlyEvolution.length }));
+		logWithUser(
+			event,
+			'info',
+			'Fetched statistics data | ' +
+				JSON.stringify({
+					recentAbsencesCount: recentAbsences.length,
+					subjectStatsCount: subjectStats.length,
+					monthlyEvolutionCount: monthlyEvolution.length
+				})
+		);
 		return json({
 			recentAbsences,
 			subjectStats,

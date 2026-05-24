@@ -98,7 +98,11 @@ export const GET = async ({ url, ...event }: RequestEvent) => {
 		}
 
 		// Use common attendance rate query
-		const { select: attendanceSelect, baseFrom: attendanceFrom, joinAbsence } = getAttendanceRateQuery();
+		const {
+			select: attendanceSelect,
+			baseFrom: attendanceFrom,
+			joinAbsence
+		} = getAttendanceRateQuery();
 
 		const statsQuery = `
 			SELECT 
@@ -156,7 +160,11 @@ export const GET = async ({ url, ...event }: RequestEvent) => {
 		const [retardRows] = await pool.query(retardsQuery, retardParams);
 		const retardStats = (retardRows as Array<Record<string, unknown>>)[0] || {};
 		const totalRetards = (retardStats.totalRetards as number) || 0;
-		logWithUser(event as RequestEvent, 'info', `Attendance rate statistics retrieved successfully for student ${actualStudentId}. Total sessions: ${totalSessions}, Total absences: ${(absenceStats.totalAbsences as number) || 0}, Total retards: ${totalRetards}.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Attendance rate statistics retrieved successfully for student ${actualStudentId}. Total sessions: ${totalSessions}, Total absences: ${(absenceStats.totalAbsences as number) || 0}, Total retards: ${totalRetards}.`
+		);
 		return json({
 			attendanceRate: attendanceRate,
 			attendanceRateFormatted: `${attendanceRate}%`,
@@ -170,7 +178,11 @@ export const GET = async ({ url, ...event }: RequestEvent) => {
 			totalCourses: totalSessions
 		});
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error fetching attendance rate for student : ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error fetching attendance rate for student : ${error}`
+		);
 		return createErrorResponse(error, 'Error fetching attendance rate');
 	}
 };

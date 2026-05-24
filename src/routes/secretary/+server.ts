@@ -178,7 +178,9 @@ async function getDashboardCards() {
 	);
 	const justificatifsToValidate = Number((rowsJustif as any[])?.[0]?.nb ?? 0);
 
-	const [rowsParams] = await pool.query(`SELECT SEUILALERTE FROM PARAMETRES ORDER BY ID ASC LIMIT 1`);
+	const [rowsParams] = await pool.query(
+		`SELECT SEUILALERTE FROM PARAMETRES ORDER BY ID ASC LIMIT 1`
+	);
 	const seuilAlerte = Number((rowsParams as any[])?.[0]?.SEUILALERTE ?? 3);
 
 	const [rowsCritical] = await pool.query(
@@ -195,7 +197,9 @@ async function getDashboardCards() {
 	);
 	const criticalStudents = Number((rowsCritical as any[])?.[0]?.nb ?? 0);
 
-	const [rowsLate] = await pool.query(`SELECT COUNT(*) AS nb FROM RETARD WHERE MOTIF IS NULL OR MOTIF = ''`);
+	const [rowsLate] = await pool.query(
+		`SELECT COUNT(*) AS nb FROM RETARD WHERE MOTIF IS NULL OR MOTIF = ''`
+	);
 	const lateUnregularized = Number((rowsLate as any[])?.[0]?.nb ?? 0);
 
 	return {
@@ -573,11 +577,12 @@ async function refuseJustificatif(idJustificatif: string) {
 	return { ok: true };
 }
 
-
 function docToBuffer(doc: InstanceType<typeof PDFDocument>): Promise<Buffer> {
 	return new Promise((resolve, reject) => {
 		const chunks: Buffer[] = [];
-		doc.on('data', (c: Uint8Array | string) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+		doc.on('data', (c: Uint8Array | string) =>
+			chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c))
+		);
 		doc.on('end', () => resolve(Buffer.concat(chunks)));
 		doc.on('error', reject);
 		doc.end();
@@ -594,9 +599,11 @@ async function buildAttendanceSheetPdf(classId: string) {
 	doc.moveDown(0.5);
 	doc.fontSize(12).text(`Classe : ${classLabel}`);
 	doc.moveDown(0.8);
-	doc.fontSize(11).text(
-		'Cours : ________________________________    Date : ____ / ____ / ______    Heure : ____ : ____'
-	);
+	doc
+		.fontSize(11)
+		.text(
+			'Cours : ________________________________    Date : ____ / ____ / ______    Heure : ____ : ____'
+		);
 	doc.moveDown(0.8);
 
 	const pageWidth = doc.page.width;
@@ -615,11 +622,14 @@ async function buildAttendanceSheetPdf(classId: string) {
 
 	function cell(x: number, y: number, w: number, h: number, text: string, bold = false) {
 		doc.rect(x, y, w, h).stroke();
-		doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(10).text(text, x + 6, y + 6, {
-			width: w - 12,
-			height: h - 12,
-			ellipsis: true
-		});
+		doc
+			.font(bold ? 'Helvetica-Bold' : 'Helvetica')
+			.fontSize(10)
+			.text(text, x + 6, y + 6, {
+				width: w - 12,
+				height: h - 12,
+				ellipsis: true
+			});
 	}
 
 	function header() {
@@ -649,10 +659,14 @@ async function buildAttendanceSheetPdf(classId: string) {
 	return docToBuffer(doc);
 }
 
+<<<<<<< HEAD
 
 export const POST: RequestHandler = async ({ request }: { request: Request }) => {
+=======
+export const POST: RequestHandler = async ({ request }) => {
+>>>>>>> fix/admin-manager
 	try {
-		const body = await request.json().catch(() => ({} as any));
+		const body = await request.json().catch(() => ({}) as any);
 
 		const action = body?.action ? String(body.action) : '';
 		const search = asString(body?.search);
@@ -679,7 +693,10 @@ export const POST: RequestHandler = async ({ request }: { request: Request }) =>
 			const classLabel = await getClassLabel(cid);
 			const pdf = await buildAttendanceSheetPdf(cid);
 
-			const safeName = classLabel.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+			const safeName = classLabel
+				.replace(/[^a-zA-Z0-9_-]+/g, '_')
+				.replace(/^_+|_+$/g, '')
+				.slice(0, 60);
 
 			return new Response(new Uint8Array(pdf), {
 				status: 200,
@@ -693,7 +710,8 @@ export const POST: RequestHandler = async ({ request }: { request: Request }) =>
 		if (action === 'validateJustificatif') {
 			const idJustificatif = asString(body?.idJustificatif);
 			const idAbsence = asString(body?.idAbsence);
-			if (!idJustificatif || !idAbsence) return json({ error: 'Missing idJustificatif or idAbsence' }, 400);
+			if (!idJustificatif || !idAbsence)
+				return json({ error: 'Missing idJustificatif or idAbsence' }, 400);
 
 			return json(await validateJustificatif(idJustificatif, idAbsence));
 		}

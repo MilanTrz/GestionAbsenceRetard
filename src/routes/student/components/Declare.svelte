@@ -164,55 +164,81 @@
 	<header class="space-y-2">
 		<div>
 			<h1 class="text-3xl font-semibold text-slate-900">Déclarer une absence</h1>
-			<p class="text-base text-slate-500">Remplissez le formulaire ci-dessous pour déclarer votre absence.</p>
+			<p class="text-base text-slate-500">
+				Remplissez le formulaire ci-dessous pour déclarer votre absence.
+			</p>
 		</div>
 	</header>
 
 	<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-		<div class="px-6 py-5 border-b border-slate-100">
+		<div class="border-b border-slate-100 px-6 py-5">
 			<div class="grid gap-6">
 				<!-- Dates / Horaires -->
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<div class="space-y-2">
-						<label for="start-date" class="text-sm font-semibold text-slate-700">Date de début</label>
-						<input id="start-date" type="date" bind:value={startDate} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
+						<label for="start-date" class="text-sm font-semibold text-slate-700"
+							>Date de début</label
+						>
+						<input
+							id="start-date"
+							type="date"
+							bind:value={startDate}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100"
+						/>
 					</div>
 					<div class="space-y-2">
-						<OptionalLabel 
-							label="Date de fin" 
+						<OptionalLabel
+							label="Date de fin"
 							tooltip="Si non renseignée, l'absence sera considérée sur la journée du début uniquement."
 							htmlFor="end-date"
 						/>
-						<input id="end-date" type="date" bind:value={endDate} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
+						<input
+							id="end-date"
+							type="date"
+							bind:value={endDate}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100"
+						/>
 					</div>
 					<div class="space-y-2">
-						<label for="start-time" class="text-sm font-semibold text-slate-700">Horaire de début</label>
-						<input id="start-time" type="time" bind:value={startTime} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
+						<label for="start-time" class="text-sm font-semibold text-slate-700"
+							>Horaire de début</label
+						>
+						<input
+							id="start-time"
+							type="time"
+							bind:value={startTime}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100"
+						/>
 					</div>
 					<div class="space-y-2">
-						<OptionalLabel 
-							label="Horaire de fin" 
+						<OptionalLabel
+							label="Horaire de fin"
 							tooltip="Si non renseignée, l'heure de fin sera fixée à 18:00 par défaut."
 							htmlFor="end-time"
 						/>
-						<input id="end-time" type="time" bind:value={endTime} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" />
+						<input
+							id="end-time"
+							type="time"
+							bind:value={endTime}
+							class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100"
+						/>
 					</div>
 				</div>
 
 				<!-- Motif -->
 				<div class="space-y-2">
 					<label for="motif" class="text-sm font-semibold text-slate-700">Motif</label>
-					<input 
-						id="motif" 
-						type="text" 
-						bind:value={motif} 
+					<input
+						id="motif"
+						type="text"
+						bind:value={motif}
 						placeholder="Ex: Maladie, rendez-vous médical, problème de transport..."
-						class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100" 
+						class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-100"
 					/>
 				</div>
 
 				<!-- Fichier justificatif -->
-				<FileUpload 
+				<FileUpload
 					bind:file
 					label="Fichier justificatif"
 					optional={true}
@@ -222,11 +248,20 @@
 
 				<!-- Actions -->
 				<div class="flex items-center justify-end gap-3">
-					<button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" on:click={() => {
-						// reset minimal fields
-						file = null;
-					}}>Annuler</button>
-					<button type="button" class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed" disabled={isSubmitting || !isValid()} on:click={submitDeclaration}>
+					<button
+						type="button"
+						class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+						on:click={() => {
+							// reset minimal fields
+							file = null;
+						}}>Annuler</button
+					>
+					<button
+						type="button"
+						class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+						disabled={isSubmitting || !isValid()}
+						on:click={submitDeclaration}
+					>
 						{#if isSubmitting}
 							<span>Soumission...</span>
 						{:else}
@@ -246,26 +281,36 @@
 
 		<!-- Déclarations récentes -->
 		<div class="px-6 py-5">
-			<h2 class="text-lg font-semibold text-slate-900 mb-4">Déclarations récentes</h2>
+			<h2 class="mb-4 text-lg font-semibold text-slate-900">Déclarations récentes</h2>
 			{#if recent.length === 0}
 				<p class="text-sm text-slate-500">Aucune déclaration récente.</p>
 			{:else}
 				<div class="space-y-3">
 					{#each recent as d}
-						<div class="flex items-start gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300 hover:bg-white">
-							<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+						<div
+							class="flex items-start gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300 hover:bg-white"
+						>
+							<div
+								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"
+							>
 								<i class="fa-solid fa-user-clock"></i>
 							</div>
 							<div class="min-w-0 flex-1">
 								<div class="flex items-start justify-between gap-3">
 									<div class="min-w-0 flex-1">
 										<p class="text-sm text-slate-600">
-											<span class={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${typeBadge(d.type)}`}>{d.type}</span>
+											<span
+												class={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${typeBadge(d.type)}`}
+												>{d.type}</span
+											>
 											{d.course ? `${d.course}, ` : ''}
 											{formatDateTime(d.start)}{d.end ? ` - ${formatDateTime(d.end)}` : ''} , {d.motif}
 										</p>
 									</div>
-									<span class={`rounded-full px-3 py-1 text-xs font-semibold ${statusBadge(d.status)}`}>{d.status}</span>
+									<span
+										class={`rounded-full px-3 py-1 text-xs font-semibold ${statusBadge(d.status)}`}
+										>{d.status}</span
+									>
 								</div>
 							</div>
 						</div>
@@ -275,4 +320,3 @@
 		</div>
 	</div>
 </section>
-

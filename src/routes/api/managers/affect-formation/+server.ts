@@ -16,7 +16,11 @@ export async function POST({ request, ...event }: RequestEvent) {
 			'INSERT INTO ANNEE_FORMATION (ID_FORMATION,NUMERO_ANNEE,NOM,ANNEE_UNIVERSITAIRE,ID_RESPONSABLE_ANNEE) VALUES (?,?,?,?,?)',
 			[formationId, yearLevel, className, univYear, managerId]
 		);
-		logWithUser(event as RequestEvent, 'info', `Manager with ID ${managerId} assigned to class ${className} for formation ${formationId} successfully.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Manager with ID ${managerId} assigned to class ${className} for formation ${formationId} successfully.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Affectation avec succès'

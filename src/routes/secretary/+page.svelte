@@ -152,12 +152,14 @@
 					<h2 class="text-lg font-semibold text-slate-900">Rechercher un étudiant</h2>
 					<p class="text-sm text-slate-500">Trouver rapidement un étudiant</p>
 				</div>
-				<div class="px-6 py-4 space-y-4">
+				<div class="space-y-4 px-6 py-4">
 					<StudentSearchBar on:selectStudent={onSelectStudent} />
 					
 
 					{#if selectedStudent}
-						<div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+						<div
+							class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700"
+						>
 							<span class="font-semibold text-slate-900">Sélection :</span>
 							<span class="ml-2">{selectedStudent.name}</span>
 							{#if selectedStudent.classe}
@@ -174,9 +176,11 @@
 					<p class="text-sm text-slate-500">Détails et statut</p>
 				</div>
 
-				<div class="px-6 py-4 min-h-[140px]">
+				<div class="min-h-[140px] px-6 py-4">
 					{#if !selectedStudent}
-						<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+						<div
+							class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500"
+						>
 							Sélectionnez un étudiant pour afficher ses informations.
 						</div>
 					{:else if loadingStudent}

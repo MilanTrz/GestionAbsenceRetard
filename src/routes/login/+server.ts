@@ -6,7 +6,6 @@ import { env } from '$env/dynamic/private';
 import jwt from 'jsonwebtoken';
 import { logWithUser } from '$lib/server/logger';
 
-
 export async function POST(event: RequestEvent) {
 	const { request, cookies } = event;
 	const { idUser, passwordUser, isChecked } = await request.json();
@@ -14,8 +13,7 @@ export async function POST(event: RequestEvent) {
 	try {
 		let rows: RowDataPacket[];
 		let userId: string = '';
-		
-	
+
 		if (idUser.includes('.')) {
 			let identifiant = idUser;
 			if (idUser.includes('@')) {
@@ -38,9 +36,13 @@ export async function POST(event: RequestEvent) {
 			rows = queryRows;
 			userId = idUser;
 		}
-		
+
 		if (rows.length == 0) {
-			logWithUser(event as RequestEvent, 'warn', `Login attempt with non-existent account: ${idUser}`);
+			logWithUser(
+				event as RequestEvent,
+				'warn',
+				`Login attempt with non-existent account: ${idUser}`
+			);
 			return new Response(JSON.stringify({ message: "Le compte n'exsite pas" }), { status: 400 });
 		}
 
@@ -77,7 +79,7 @@ export async function POST(event: RequestEvent) {
 			WHERE e.ID_UTILISATEUR = ?`,
 			[userId]
 		)) as [Array<{ NOMGROUPE: string; NOMFORMATION: string }>, unknown];
-		
+
 		const userName = rows_id[0].PRENOM + ' ' + rows_id[0].NOM;
 		const userEmail = rows_id[0].EMAIL_UNIVERSITAIRE;
 		let userStudentClass = '';

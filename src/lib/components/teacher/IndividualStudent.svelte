@@ -2,30 +2,24 @@
   import { createEventDispatcher } from 'svelte';
   import StudentSearch from '$lib/components/teacher/TeacherStudentSearchBar.svelte';
 
-  export let student: any = {
-    id: '',
-    name: 'Aucun étudiant sélectionné',
-    classe: '',
-    email: '',
-    stats: { totalAbsences: 0, unjustifiedAbsences: 0, dsToCatchUp: 0 },
-    absencesPagination: { page: 1, pageSize: 10, totalRows: 0, totalPages: 1 },
-    absences: []
-  };
+	export let student: any = {
+		id: '',
+		name: 'Aucun étudiant sélectionné',
+		classe: '',
+		email: '',
+		stats: { totalAbsences: 0, unjustifiedAbsences: 0, dsToCatchUp: 0 },
+		absencesPagination: { page: 1, pageSize: 10, totalRows: 0, totalPages: 1 },
+		absences: []
+	};
 
-  export let selectedClass: string = '';
-  export let selectedCourse: string = '';
-  export let selectedSeance: string = '';
+	export let selectedClass: string = '';
+	export let selectedCourse: string = '';
+	export let selectedSeance: string = '';
 
-  const dispatch = createEventDispatcher<{
-    pageChange: { page: number };
-    selectStudent: { idEtudiant: string };
-  }>();
+	const dispatch = createEventDispatcher<{ pageChange: { page: number } }>();
 
-  function goToPage(p: number) {
-    const total = Number(student?.absencesPagination?.totalPages ?? 1);
-    const next = Math.max(1, Math.min(total, p));
-    dispatch('pageChange', { page: next });
-  }
+		dispatch('pageChange', { page: next });
+	
 </script>
 
 <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -40,20 +34,20 @@
 
   <h2 class="text-lg font-semibold">{student.name || 'Aucun étudiant sélectionné'}</h2>
 
-  <p class="text-sm text-slate-600">
-    ID utilisateur : {student.userId || '-'} — Classe : {student.classe || '-'}
-  </p>
+	<p class="text-sm text-slate-600">
+		ID utilisateur : {student.userId || '-'} — Classe : {student.classe || '-'}
+	</p>
 
-  <p class="text-sm text-slate-600">Email: {student.email || '-'}</p>
+	<p class="text-sm text-slate-600">Email: {student.email || '-'}</p>
 
-  <ul class="mt-2 flex gap-6 text-sm">
-    <li>Absences totales: {student.stats?.totalAbsences ?? 0}</li>
-    <li>Non justifiées: {student.stats?.unjustifiedAbsences ?? 0}</li>
-    <li>DS à rattraper: {student.stats?.dsToCatchUp ?? 0}</li>
-  </ul>
+	<ul class="mt-2 flex gap-6 text-sm">
+		<li>Absences totales: {student.stats?.totalAbsences ?? 0}</li>
+		<li>Non justifiées: {student.stats?.unjustifiedAbsences ?? 0}</li>
+		<li>DS à rattraper: {student.stats?.dsToCatchUp ?? 0}</li>
+	</ul>
 
-  <div class="flex items-center justify-between gap-3 pt-2">
-    <h3 class="text-md font-medium">Historique des absences</h3>
+	<div class="flex items-center justify-between gap-3 pt-2">
+		<h3 class="text-md font-medium">Historique des absences</h3>
 
     {#if student?.absencesPagination}
       <div class="flex items-center gap-2">

@@ -4,11 +4,11 @@ import type { datachartModel } from '$lib/models/datachartModel';
 import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent } from '@sveltejs/kit';
 
-export async function POST(event: RequestEvent){
+export async function POST(event: RequestEvent) {
 	const { request } = event;
-    try{
-        const {promotionName,yearStart,yearEnd} = await request.json();
-        const [rowsDataChart] = await pool.query<RowDataPacket[]>(
+	try {
+		const { promotionName, yearStart, yearEnd } = await request.json();
+		const [rowsDataChart] = await pool.query<RowDataPacket[]>(
 			`
             SELECT 
                
@@ -68,8 +68,12 @@ export async function POST(event: RequestEvent){
         `,
 			[yearStart, yearEnd, promotionName]
 		);
-        if (!rowsDataChart || rowsDataChart.length === 0) {
-            logWithUser(event, 'warn', `No data found for promotion ${promotionName} between ${yearStart} and ${yearEnd}`);
+		if (!rowsDataChart || rowsDataChart.length === 0) {
+			logWithUser(
+				event,
+				'warn',
+				`No data found for promotion ${promotionName} between ${yearStart} and ${yearEnd}`
+			);
 			return new Response(
 				JSON.stringify({
 					message: 'Aucune donnée trouvée pour cette formation et cette période'
@@ -80,7 +84,7 @@ export async function POST(event: RequestEvent){
 				}
 			);
 		}
-        	type StatsRow = RowDataPacket & datachartModel;
+		type StatsRow = RowDataPacket & datachartModel;
 
 		const statsRow = rowsDataChart[0] as StatsRow;
 
@@ -92,20 +96,23 @@ export async function POST(event: RequestEvent){
 			total_retards: Number(statsRow.total_retards ?? 0),
 			pourcentage_presence: Number(statsRow.pourcentage_presence ?? 0)
 		};
-        logWithUser(event, 'info', `Data chart stats retrieved successfully for promotion ${promotionName} between ${yearStart} and ${yearEnd}: ${JSON.stringify(stats)}`);
-        return new Response(
+		logWithUser(
+			event,
+			'info',
+			`Data chart stats retrieved successfully for promotion ${promotionName} between ${yearStart} and ${yearEnd}: ${JSON.stringify(stats)}`
+		);
+		return new Response(
 			JSON.stringify({
 				message: 'Récupération avec succès',
 				stats
 			}),
 			{ headers: { 'Content-Type': 'application/json' } }
 		);
-
-    }catch (error) {
-        logWithUser(event, 'error', `Error retrieving data chart stats  ${error}`);
-            return new Response(JSON.stringify({ message: 'Erreur serveur. ' + error }), {
-                status: 500,
-                headers: { 'Content-Type': 'application/json' }
-            });
-        }
+	} catch (error) {
+		logWithUser(event, 'error', `Error retrieving data chart stats  ${error}`);
+		return new Response(JSON.stringify({ message: 'Erreur serveur. ' + error }), {
+			status: 500,
+			headers: { 'Content-Type': 'application/json' }
+		});
+	}
 }

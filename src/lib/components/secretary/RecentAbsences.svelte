@@ -290,7 +290,9 @@
 					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500 cursor-pointer select-none" on:click={() => changeSort('module')}>
 						Module {#if sortColumn === 'module'}<span class="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>{/if}
 					</th>
-					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+					<th
+						class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+					>
 						Justificatif
 					</th>
 					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500 cursor-pointer select-none" on:click={() => changeSort('status')}>
@@ -298,23 +300,11 @@
 					</th>
 					<th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
 						Actions
-					</th>
 				</tr>
 			</thead>
 
 			<tbody class="divide-y divide-slate-200 bg-white">
 				{#if loading && recentAbsences.length === 0}
-					<tr>
-						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">Chargement…</td>
-					</tr>
-				{:else if !loading && recentAbsences.length === 0}
-					<tr>
-						<td colspan="6" class="px-6 py-4 text-sm text-slate-500">Aucune absence.</td>
-					</tr>
-				{:else}
-						{#each recentAbsences as a, i (a.idAbsence + '-' + i)}
-						<tr class="hover:bg-slate-50 transition-colors">
-							<td class="px-6 py-4 text-sm font-medium text-slate-900">
 								{a.studentName}
 								<div class="mt-1 text-xs text-slate-500">{a.idUtilisateur}</div>
 							</td>

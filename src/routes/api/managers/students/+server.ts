@@ -13,7 +13,6 @@ import { logWithUser } from '$lib/server/logger';
 export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
-
 		const [students] = await pool.query<RowDataPacket[]>(
 			`
 				SELECT 
@@ -23,17 +22,33 @@ export async function POST({ request, ...event }: RequestEvent) {
 			u.NOM AS NOM,
 			CONCAT(u.PRENOM, ' ', u.NOM) AS ETUDIANT,
 			g.NOM AS GROUPE,
-			COUNT(DISTINCT CASE WHEN a.ID IS NOT NULL THEN s.ID END) AS NOMBRE_ABSENCES,
+			COUNT(DISTINCT aCount.ID) AS NOMBRE_ABSENCES,
 			COUNT(DISTINCT r.ID) AS NOMBRE_RETARDS,
 			ROUND(
-				100 - (
-					(COUNT(DISTINCT CASE WHEN a.ID IS NOT NULL THEN s.ID END) * 100.0) /
-					NULLIF(COUNT(DISTINCT s.ID), 0)
+				GREATEST(
+					100 - (
+						(COUNT(DISTINCT aCount.ID) * 100.0) /
+						NULLIF(COUNT(DISTINCT s.ID), 0)
+					),
+					0
 				),
 			0) AS ASSIDUITE_POURCENT,
 			CASE 
-				WHEN (100 - ((COUNT(DISTINCT CASE WHEN a.ID IS NOT NULL THEN s.ID END) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 90 THEN 'Régulier'
-				WHEN (100 - ((COUNT(DISTINCT CASE WHEN a.ID IS NOT NULL THEN s.ID END) * 100.0) / NULLIF(COUNT(DISTINCT s.ID), 0))) >= 85 THEN 'Alerte'
+				WHEN COUNT(DISTINCT aCount.ID) >= 4 THEN 'Alerte'
+				WHEN GREATEST(
+					100 - (
+						(COUNT(DISTINCT aCount.ID) * 100.0) /
+						NULLIF(COUNT(DISTINCT s.ID), 0)
+					),
+					0
+				) >= 90 THEN 'Régulier'
+				WHEN GREATEST(
+					100 - (
+						(COUNT(DISTINCT aCount.ID) * 100.0) /
+						NULLIF(COUNT(DISTINCT s.ID), 0)
+					),
+					0
+				) >= 85 THEN 'Alerte'
 				ELSE 'Décrochage'
 			END AS STATUT
 		FROM 
@@ -42,9 +57,11 @@ export async function POST({ request, ...event }: RequestEvent) {
 			INNER JOIN GROUPE g ON g.ID = e.ID_GROUPE
 			INNER JOIN ANNEE_FORMATION af ON af.ID = g.ID_ANNEE_FORMATION
 			LEFT JOIN SEANCE s ON s.ID_GROUPE = g.ID
-			LEFT JOIN ABSENCE a ON a.ID_ETUDIANT = e.ID
-				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= a.DEBUT_ABSENCE
-				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE)
+			LEFT JOIN ABSENCE aAttend ON aAttend.ID_ETUDIANT = e.ID
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_FIN) >= aAttend.DEBUT_ABSENCE
+				AND CONCAT(s.DATE_SEANCE, ' ', s.HEURE_DEBUT) <= COALESCE(aAttend.FIN_ABSENCE, aAttend.DEBUT_ABSENCE)
+			LEFT JOIN ABSENCE aCount ON aCount.ID_ETUDIANT = e.ID
+				AND YEAR(aCount.DEBUT_ABSENCE) = YEAR(CURDATE())
 			LEFT JOIN RETARD r ON r.ID_ETUDIANT = e.ID AND r.ID_SEANCE = s.ID
 		WHERE 
 			af.NOM = ? 
@@ -58,12 +75,12 @@ export async function POST({ request, ...event }: RequestEvent) {
 			[promotionName]
 		);
 
-		const studentList: studentList[] = students.map((student) => {	
+		const studentList: studentList[] = students.map((student) => {
 			const assiduitePourcent = Number(student.ASSIDUITE_POURCENT ?? 0);
 			const statut = student.STATUT ?? 'Régulier';
 
 			return {
-				id: student.ID_UTILISATEUR ,
+				id: student.ID_UTILISATEUR,
 				name: student.PRENOM,
 				lastName: student.NOM,
 				groupName: student.GROUPE,
@@ -74,17 +91,25 @@ export async function POST({ request, ...event }: RequestEvent) {
 			};
 		});
 		studentList.sort((a, b) => {
-			const statusOrder: { [key: string]: number } = { 'Décrochage': 0, 'Alerte': 1, 'Régulier': 2 };
+			const statusOrder: { [key: string]: number } = { Décrochage: 0, Alerte: 1, Régulier: 2 };
 			const statusCompare = statusOrder[a.Statut] - statusOrder[b.Statut];
 			if (statusCompare !== 0) return statusCompare;
 			return b.attendance - a.attendance;
 		});
-		logWithUser(event as RequestEvent, 'info', `Student list for promotion ${promotionName} retrieved successfully. Total students: ${studentList.length}.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Student list for promotion ${promotionName} retrieved successfully. Total students: ${studentList.length}.`
+		);
 		return new Response(JSON.stringify({ studentList }), {
 			status: 200
 		});
 	} catch (error) {
-		logWithUser(event as RequestEvent, 'error', `Error retrieving student list for promotion ${promotionName}: ${error}`);
+		logWithUser(
+			event as RequestEvent,
+			'error',
+			`Error retrieving student list for promotion ${promotionName}: ${error}`
+		);
 		return new Response(JSON.stringify({ message: 'Erreur serveur.' + error }), {
 			status: 500
 		});

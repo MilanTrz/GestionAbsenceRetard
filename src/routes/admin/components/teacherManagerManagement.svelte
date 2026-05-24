@@ -4,6 +4,9 @@
 	import Modal from '$lib/components/modal.svelte';
 	import DropDown from '$lib/components/dropDown.svelte';
 	import logoTeacherManager from '$lib/assets/adminInterface/logoAdminTeacherAndManager.png'; 
+	import ConfirmBox from '$lib/components/ConfirmBox.svelte';
+
+
 	let teachers: Teacher[];
 	let isModalAffectManager: boolean = false;
 	let isModalAffectTeacher: boolean = false;
@@ -23,6 +26,10 @@
 	let selectedUnaffectedManager: string = '';
 	let availableFormations: { id: number; name: string; code: number; label: string }[] = [];
 	let selectedFormation: string = '';
+
+	let confirmAffectTeacher = false;
+	let confirmAffectManager = false;
+	
 
 
 	$: filteredTeacher = (teachers ?? []).filter((teacher) => {
@@ -117,27 +124,11 @@
 		}
 	}
 	async function handleSaveAffectManger() {
-		await fetch('/api/managers/affect-formation', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				managerId: teacherId,
-				className: nameClass,
-				yearLevel,
-				formationId
-			})
-		});
 		isModalAffectManager = false;
+		confirmAffectManager = true;
 	}
 	async function handleSaveAffectTeacher() {
-		await fetch('/api/teachers/affect', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				teacherId: teacherId,
-				domain: teacherDomain
-			})
-		});
+		confirmAffectTeacher = true;	
 		isModalAffectTeacher = false;
 	}
 
@@ -148,6 +139,37 @@
 		});
 		const result = await response.json();
 		teachers = result.teachers;
+	}
+
+	function cancelConfirmBox(){
+		confirmAffectTeacher = false;
+		confirmAffectManager = false;
+	}
+	async function confirmTeacher(){
+		await fetch('/api/teachers/affect', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				teacherId: teacherId,
+				domain: teacherDomain
+			})
+		});
+		await getAllTeacher();
+		confirmAffectTeacher = false;
+	}
+	async function confirmManager() {
+		await fetch('/api/managers/affect-formation', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				managerId: teacherId,
+				className: nameClass,
+				yearLevel,
+				formationId
+			})
+		});
+		confirmAffectManager = false;
+		await getAllTeacher();
 	}
 	onMount(() => {
 		getAllTeacher();
@@ -162,28 +184,42 @@
 				alt="logoGestionUtilisateur"
 				class="h-5 w-5"
 			/>
-			<h4 class="text-sm font-medium text-gray-900">Enseignants & Responsables</h4>
+			<h4 class="text-sm font-semibold text-gray-900">Enseignants & Responsables</h4>
 		</div>
 		<div class="flex flex-col gap-2 sm:flex-row sm:gap-3">
 			<button
 				on:click={designTeachManager}
 				class="inline-flex items-center justify-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
-				>+ DésignerResponsable</button
+				>+ Désigner Responsable</button
 			>
 			<button
 				on:click={designTeacher}
 				class="inline-flex items-center justify-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
-				>+ DésignerEnseignant</button
+				>+ Désigner Enseignant</button
 			>
 		</div>
 	</div>
 	<div class="divide-y divide-gray-100 overflow-x-auto">
-			<input
-				type="text"
-				placeholder="Rechercher..."
-				class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
-				bind:value={searchTerm}
-			/>
+		<div class="px-4 py-3">
+			<div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 shadow-sm transition focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
+				<div class="flex items-center gap-2">
+					<svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M21 21l-4.35-4.35m1.1-5.15a7 7 0 11-14 0 7 7 0 0114 0z"
+						/>
+					</svg>
+					<input
+						type="text"
+						placeholder="Rechercher un enseignant..."
+						class="w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+						bind:value={searchTerm}
+					/>
+				</div>
+			</div>
+		</div>
 		{#each paginatedTeachers as teacher (teacher.id_teacher)}
 			<div class="px-4 py-3 text-sm">
 				<div class="mb-1 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -305,3 +341,21 @@
 		</div>
 	</div>
 </Modal>
+{#if confirmAffectTeacher}
+		<ConfirmBox
+		message={`Affecter ${selectedUnaffectedUser} en tant qu'enseignant ?`}
+		cancelLabel="Annuler"
+		confirmLabel="Confirmer"
+		onCancel={cancelConfirmBox}
+		onConfirm={confirmTeacher}
+	/>
+{/if}
+{#if confirmAffectManager}
+		<ConfirmBox
+		message={`Affecter ${selectedUnaffectedManager} en tant que reponsable d'année ?`}
+		cancelLabel="Annuler"
+		confirmLabel="Confirmer"
+		onCancel={cancelConfirmBox}
+		onConfirm={confirmManager}
+	/>
+{/if}

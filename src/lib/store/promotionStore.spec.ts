@@ -4,7 +4,7 @@ class MemoryStorage {
 	private store = new Map<string, string>();
 
 	getItem(key: string) {
-		return this.store.has(key) ? this.store.get(key) ?? null : null;
+		return this.store.has(key) ? (this.store.get(key) ?? null) : null;
 	}
 
 	setItem(key: string, value: string) {
@@ -32,10 +32,13 @@ const setupBrowserStorage = () => {
 describe('promotionStore', () => {
 	it('hydrates from stored JSON and updates localStorage', async () => {
 		const { local } = setupBrowserStorage();
-		local.setItem('selectedPromotion', JSON.stringify({
-			promotionName: 'RA3A',
-			alertsCount: 2
-		}));
+		local.setItem(
+			'selectedPromotion',
+			JSON.stringify({
+				promotionName: 'RA3A',
+				alertsCount: 2
+			})
+		);
 
 		vi.resetModules();
 		const { promotionStore } = await import('./promotionStore');
@@ -60,10 +63,13 @@ describe('promotionStore', () => {
 
 	it('clears storage', async () => {
 		const { local } = setupBrowserStorage();
-		local.setItem('selectedPromotion', JSON.stringify({
-			promotionName: 'RA3A',
-			alertsCount: 1
-		}));
+		local.setItem(
+			'selectedPromotion',
+			JSON.stringify({
+				promotionName: 'RA3A',
+				alertsCount: 1
+			})
+		);
 
 		vi.resetModules();
 		const { promotionStore } = await import('./promotionStore');

@@ -172,7 +172,11 @@ export const GET: RequestHandler = async (event) => {
 				message: `${row.type} - ${courseLabel} du ${formattedDate}`
 			};
 		});
-		logWithUser(event, 'info', 'Fetched dashboard data | ' + JSON.stringify({ absenceHistory, alerts }));
+		logWithUser(
+			event,
+			'info',
+			'Fetched dashboard data | ' + JSON.stringify({ absenceHistory, alerts })
+		);
 		return json({
 			absenceHistory,
 			alerts

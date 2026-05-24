@@ -1,18 +1,18 @@
 <script context="module" lang="ts">
-  export type Option = { id: string; label: string };
+	export type Option = { id: string; label: string };
 </script>
 
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import StudentSearch from '$lib/components/teacher/TeacherStudentSearchBar.svelte';
 
-  export let classes: Option[] = [];
-  export let courses: Option[] = [];
-  export let seances: Option[] = [];
+	export let classes: Option[] = [];
+	export let courses: Option[] = [];
+	export let seances: Option[] = [];
 
-  export let selectedClass = '';
-  export let selectedCourse = '';
-  export let selectedSeance = '';
+	export let selectedClass = '';
+	export let selectedCourse = '';
+	export let selectedSeance = '';
 
   const dispatch = createEventDispatcher<{
     groupChange: string;
@@ -27,7 +27,19 @@
 </script>
 
 <div class="mb-4 rounded-md border border-slate-200 bg-white p-3 shadow-sm">
-  <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+	<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+		<div>
+			<label class="mb-1 block text-xs font-medium text-slate-600"> Groupe </label>
+			<select
+				bind:value={selectedClass}
+				on:change={onGroupChange}
+				class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+			>
+				{#each classes as c (c.id)}
+					<option value={c.id}>{c.label}</option>
+				{/each}
+			</select>
+		</div>
 
     <div>
       <label class="mb-1 block text-xs font-medium text-slate-600">Groupe</label>

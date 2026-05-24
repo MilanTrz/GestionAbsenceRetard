@@ -37,7 +37,7 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ reason })
 			});
-			
+
 			if (response.ok) {
 				await getAllReasons();
 			} else {
@@ -55,14 +55,14 @@
 	}
 	async function handleSaveReason() {
 		if (!labelReason.trim()) return;
-		
+
 		try {
 			const response = await fetch('/api/reasons', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ reason: labelReason.trim() })
 			});
-			
+
 			if (response.ok) {
 				await getAllReasons();
 				labelReason = '';
@@ -78,13 +78,12 @@
 	onMount(() => {
 		getAllReasons();
 	});
-
 </script>
 
 <section class="h-full w-full rounded-lg border border-gray-200 bg-white p-6">
 	<div class="mb-6 flex items-start justify-between">
 		<div class="mb-1 flex items-center gap-2">
-			<h4 class="text-lg font-semibold text-gray-900">Réglages Système</h4>
+			<h4 class="text-sm font-semibold text-gray-900">Réglages Système</h4>
 		</div>
 
 		<button
@@ -113,7 +112,7 @@
 	<div class="mb-6 space-y-4">
 		<div>
 			<label for="alertDelay" class="mb-1.5 block text-sm font-medium text-gray-700">
-				Seuil d'absences injustifiées 
+				Seuil d'absences injustifiées
 			</label>
 			<input
 				id="alertDelay"

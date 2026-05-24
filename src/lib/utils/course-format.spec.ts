@@ -42,10 +42,9 @@ describe('summarizeCourses', () => {
 	});
 
 	it('omits counts when includeCounts is false', () => {
-		const result = summarizeCourses(
-			[{ courseName: 'Math' }, { courseName: 'Math' }],
-			{ includeCounts: false }
-		);
+		const result = summarizeCourses([{ courseName: 'Math' }, { courseName: 'Math' }], {
+			includeCounts: false
+		});
 
 		expect(result.labels).toEqual(['Math']);
 	});

@@ -1,61 +1,51 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
 
   export let endpoint: string = '/secretary';
   export let selectedClass: string | null = null;
   export let requireClass: boolean = false;
   export let compact: boolean = false;
 
-  const dispatch = createEventDispatcher<{
-    selectStudent: { idEtudiant: string; name: string; classe?: string }
-  }>();
+	const dispatch = createEventDispatcher<{
+		selectStudent: { idEtudiant: string; name: string; classe?: string };
+	}>();
 
   let searchQuery = '';
   let searchResults: any[] = [];
   let searchOpen = false;
   let searchTimer: any = null;
   let loading = false;
-  
 
-  async function searchStudents(query: string) {
-    const q = query.trim();
+		loading = true;
 
-    if (requireClass && !selectedClass) {
-      searchResults = [];
-      searchOpen = false;
-      return;
-    }
+		try {
+			const res = await fetch(endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					classId: selectedClass || null,
+					search: q
+				})
+			});
 
-    loading = true;
+			if (!res.ok) {
+				console.error('Search failed', res.status);
+				searchResults = [];
+				searchOpen = true;
+				return;
+			}
 
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          classId: selectedClass || null,
-          search: q
-        })
-      });
-
-      if (!res.ok) {
-        console.error('Search failed', res.status);
-        searchResults = [];
-        searchOpen = true;
-        return;
-      }
-
-      const data = await res.json();
-      searchResults = data.studentSearchResults ?? [];
-      searchOpen = true;
-    } catch (err) {
-      console.error(err);
-      searchResults = [];
-      searchOpen = true;
-    } finally {
-      loading = false;
-    }
-  }
+			const data = await res.json();
+			searchResults = data.studentSearchResults ?? [];
+			searchOpen = true;
+		} catch (err) {
+			console.error(err);
+			searchResults = [];
+			searchOpen = true;
+		} finally {
+			loading = false;
+		}
+	}
 
   function onSearchInput() {
 	clearTimeout(searchTimer);
@@ -71,17 +61,17 @@
 	}, 250);
 }
 
-  function selectFromSearch(r: any) {
-    searchOpen = false;
-    searchQuery = '';
-    searchResults = [];
+	function selectFromSearch(r: any) {
+		searchOpen = false;
+		searchQuery = '';
+		searchResults = [];
 
-    dispatch('selectStudent', {
-      idEtudiant: String(r.idEtudiant),
-      name: r.name,
-      classe: r.classe
-    });
-  }
+		dispatch('selectStudent', {
+			idEtudiant: String(r.idEtudiant),
+			name: r.name,
+			classe: r.classe
+		});
+	}
 
   function closeLater() {
     setTimeout(() => {
@@ -97,9 +87,7 @@
 </script>
 
 <div class="relative rounded-md border border-slate-200 bg-white p-3 shadow-sm">
-  <label class="mb-1 block text-xs font-medium text-slate-600">
-    Rechercher un étudiant
-  </label>
+	<label class="mb-1 block text-xs font-medium text-slate-600"> Rechercher un étudiant </label>
 
   <input
     type="text"
@@ -108,21 +96,9 @@
     bind:value={searchQuery}
     on:input={onSearchInput}
     on:focus={onFocus}    
-    on:blur={closeLater}
     disabled={requireClass && !selectedClass}
   />
-
-  {#if loading}
-    <div class="mt-2 text-xs text-slate-500">Recherche...</div>
-  {/if}
-
-  {#if searchOpen && searchResults.length > 0}
-    <div
-      class="absolute left-3 right-3 top-[72px] z-10 max-h-60 overflow-auto rounded-md border border-slate-200 bg-white shadow-sm"
-    >
-      {#each searchResults as r (`${r.idEtudiant}-${r.idUtilisateur}`)}
-        <button
-          type="button"
+=======
           class="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"
           on:mousedown|preventDefault
           on:click={() => selectFromSearch(r)}
@@ -142,4 +118,32 @@
   {#if !compact && searchOpen && !loading && searchQuery.trim().length > 0 && searchResults.length === 0}
     <div class="mt-2 text-sm text-slate-500">Aucun résultat.</div>
   {/if}
+=======
+	{#if searchOpen && searchResults.length > 0}
+		<div
+			class="absolute top-[72px] right-3 left-3 z-10 max-h-60 overflow-auto rounded-md border border-slate-200 bg-white shadow-sm"
+		>
+			{#each searchResults as r (`${r.idEtudiant}-${r.idUtilisateur}`)}
+				<button
+					type="button"
+					class="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"
+					on:mousedown|preventDefault
+					on:click={() => selectFromSearch(r)}
+				>
+					<div class="font-medium text-slate-900">{r.name}</div>
+
+					<div class="text-xs text-slate-500">
+						{#if r.classe}
+							{r.classe}
+						{/if}
+					</div>
+				</button>
+			{/each}
+		</div>
+	{/if}
+
+	{#if searchOpen && !loading && searchQuery.trim().length > 0 && searchResults.length === 0}
+		<div class="mt-2 text-sm text-slate-500">Aucun résultat.</div>
+	{/if}
+>>>>>>> fix/admin-manager
 </div>

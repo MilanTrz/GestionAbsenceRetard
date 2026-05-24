@@ -12,7 +12,11 @@ export async function GET({ request, ...event }: RequestEvent) {
 				id: row.ID,
 				nom: row.NOM
 			}));
-			logWithUser(event as RequestEvent, 'info', `Groups retrieved successfully: ${groupNames.length} groups found.`);
+			logWithUser(
+				event as RequestEvent,
+				'info',
+				`Groups retrieved successfully: ${groupNames.length} groups found.`
+			);
 			return new Response(
 				JSON.stringify({
 					message: 'Groupes récupérés avec succès',
@@ -23,7 +27,11 @@ export async function GET({ request, ...event }: RequestEvent) {
 		}
 		const [rowsGroup] = await pool.query(`SELECT NOM FROM GROUPE`);
 		const groupNames = (rowsGroup as Array<{ NOM: string }>).map((row) => row.NOM);
-		logWithUser(event as RequestEvent, 'info', `Groups retrieved successfully: ${groupNames.length} groups found.`);
+		logWithUser(
+			event as RequestEvent,
+			'info',
+			`Groups retrieved successfully: ${groupNames.length} groups found.`
+		);
 		return new Response(
 			JSON.stringify({
 				message: 'Groupes récupérés avec succès',

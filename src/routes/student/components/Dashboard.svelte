@@ -4,7 +4,12 @@
 	import Table from '$lib/components/Table.svelte';
 	import SelectButton from '$lib/components/SelectButton.svelte';
 	import type { TableColumn, TableRow } from '$lib/types/table';
-	import type { AlertBanner, DashboardAbsenceRow, Notification, NotificationData } from '$lib/types/dashboard';
+	import type {
+		AlertBanner,
+		DashboardAbsenceRow,
+		Notification,
+		NotificationData
+	} from '$lib/types/dashboard';
 	import { statusPills, typePills, formatHistoryDate } from '$lib/utils/ui-constants';
 	import { summarizeCourses } from '$lib/utils/course-format';
 	import { sessionStore } from '$lib/store/sessionStore';
@@ -38,30 +43,30 @@
 			const data = await response.json();
 			const fetchedSemesters = data.semesters || [];
 			noFormationMessage = data.message || null;
-			
+
 			// Ajouter l'option "Tous les semestres" au début
 			semesterOptions = [
 				{ id: 'all', label: 'Tous les semestres', year: 0, numero_annee: 0, semester: 0 },
 				...fetchedSemesters
 			];
-			
+
 			if (fetchedSemesters.length > 0) {
 				const topSemesters = fetchedSemesters.slice(-2);
-				
+
 				const currentMonth = new Date().getMonth() + 1; // 1-12
 				const isOddSemester = currentMonth < 2 || currentMonth >= 9; // septembre à janvier
-				
+
 				if (topSemesters.length === 2) {
 					const semester1 = topSemesters[0];
 					const semester2 = topSemesters[1];
-					
+
 					const sem1Num = semester1.semester;
 					const sem2Num = semester2.semester;
-					
+
 					if (isOddSemester) {
-						selectedSemester = (sem1Num % 2 === 1) ? semester1 : semester2;
+						selectedSemester = sem1Num % 2 === 1 ? semester1 : semester2;
 					} else {
-						selectedSemester = (sem2Num % 2 === 0) ? semester2 : semester1;
+						selectedSemester = sem2Num % 2 === 0 ? semester2 : semester1;
 					}
 				} else if (topSemesters.length === 1) {
 					selectedSemester = topSemesters[0];
@@ -77,13 +82,13 @@
 			isLoading = true;
 			error = null;
 			const params = new URLSearchParams({ studentId: studentId.toString() });
-			
+
 			if (selectedSemester && selectedSemester.id && selectedSemester.id !== 'all') {
 				params.set('semesterId', selectedSemester.id);
 				params.set('semesterYear', selectedSemester.year.toString());
 				params.set('semesterNum', selectedSemester.semester.toString());
 			}
-			
+
 			const response = await fetch(`/api/students/dashboard?${params.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch dashboard data');
 			const data = await response.json();
@@ -212,9 +217,10 @@
 			const courseItems = summary.labels
 				.map((label) => `<p class="text-sm font-semibold text-slate-900">${label}</p>`)
 				.join('');
-			const extras = summary.extraTypeCount > 0
-				? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${summary.extraTypeCount} (${summary.extraCourseCount})</span>`
-				: '';
+			const extras =
+				summary.extraTypeCount > 0
+					? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">+${summary.extraTypeCount} (${summary.extraCourseCount})</span>`
+					: '';
 			const evaluationBadge = typedRow.hasEvaluationImpact
 				? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"><i class="fa-solid fa-star text-[10px]"></i>Eval</span>'
 				: '';
@@ -348,7 +354,7 @@
 						selected={selectedSemester}
 						placeholder="Sélectionner un semestre"
 						onSelect={(option) => {
-							selectedSemester = semesterOptions.find(s => s.id === option.id) || null;
+							selectedSemester = semesterOptions.find((s) => s.id === option.id) || null;
 							fetchDashboardData();
 						}}
 					/>
