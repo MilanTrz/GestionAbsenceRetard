@@ -3,6 +3,17 @@ import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent, RequestHandler } from './$types';
 
 async function getAbsencesForSeance(seanceId: string, event: RequestEvent) {
+  type AbsenceRow = {
+    idAbsence: string | number;
+    idEtudiant: string | number;
+    userId: string | number;
+    name: string;
+    cours: string;
+    type: string;
+    date: string;
+    justification: string;
+  };
+
 	const [rows] = await pool.query(
 		`
     SELECT DISTINCT
@@ -25,12 +36,13 @@ async function getAbsencesForSeance(seanceId: string, event: RequestEvent) {
     `,
 		[seanceId]
 	);
+  const absenceRows = rows as AbsenceRow[];
 	logWithUser(
 		event,
 		'info',
-		'Fetched absences for seance : ' + JSON.stringify({ seanceId, count: (rows as any[]).length })
+    'Fetched absences for seance : ' + JSON.stringify({ seanceId, count: absenceRows.length })
 	);
-	return rows as any[];
+  return absenceRows;
 }
 
 export const POST: RequestHandler = async (event) => {
@@ -92,6 +104,14 @@ for (const r of rowsAbsences as any[]) {
   statusMap.set(String(r.idEtudiant), 'absent');
 }
 
+type StatusRow = {
+  idEtudiant: string | number;
+};
+
+for (const r of rowsAbsences as StatusRow[]) {
+  statusMap.set(String(r.idEtudiant), 'absent');
+}
+
 // RETARDS
 const [rowsRetards] = await pool.query(
   `SELECT
@@ -135,7 +155,10 @@ const students = (rowsStudents as any[]).map((s) => ({
 let saved = 0;
 let deleted = 0;
 
-const dateStr = toDateStr(seance.DATE_SEANCE);
+const dateObj = seance.DATE_SEANCE ? new Date(seance.DATE_SEANCE) : null;
+const dateStr = dateObj && !isNaN(dateObj.getTime())
+  ? dateObj.toISOString().slice(0, 10)
+  : String(seance.DATE_SEANCE ?? '').slice(0, 10);
 const debutAbsence = `${dateStr} ${seance.HEURE_DEBUT}`;
 const finAbsence = `${dateStr} ${seance.HEURE_FIN}`;
 
