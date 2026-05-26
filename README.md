@@ -51,15 +51,15 @@ npm install
 
 ### Base de donnees locale (Docker Compose + SQL)
 
-La base MySQL est lancee via Docker Compose et charge automatiquement le jeu de donnees depuis `database/init/01-nexus.sql`.
+La base MySQL est lancée via Docker Compose et charge automatiquement le jeu de données depuis `database/init/01-nexus.sql`.
 
-1. Demarre la base:
+1. Demarrer la base:
 
 ```bash
 docker compose up -d
 ```
 
-2. Cree un fichier `.env` a la racine en t'appuyant sur `.env.example`:
+2. Créer un fichier `.env` a la racine en vous appuyant sur `.env.example`:
 
 ```bash
 MYSQL_HOST=127.0.0.1
@@ -69,7 +69,7 @@ MYSQL_PASSWORD=nexus
 MYSQL_DATABASE=nexus
 ```
 
-3. Si tu veux recharger la base depuis zero:
+3. Si vous voulez recharger la base depuis zéro:
 
 ```bash
 docker compose down -v
@@ -80,7 +80,7 @@ Le script SQL d'init est execute uniquement lors de la creation initiale du volu
 
 ### Développement
 
-Lancer le serveur de développement avec rechargement à chaud :
+Lancer le serveur de développement avec rechargement à chaud :
 
 ```bash
 npm run dev
@@ -90,13 +90,13 @@ Ouvrez `http://localhost:5173` dans votre navigateur.
 
 ## ✅ Tests
 
-Lancer les tests unitaires et d’intégration (pas encoe opérationnel) :
+Lancer les tests unitaires et d'intégration :
 
 ```bash
 npm run test
 ```
 
-Démarrer les suites end-to-end avec Playwright :
+Démarrer les suites end-to-end avec Playwright :
 
 ```bash
 npm run test:e2e
@@ -112,7 +112,7 @@ npm run test:e2e
 npm run build
 ```
 
-La sortie est placée dans `build/` et peut être servie par n’importe quel hébergement statique ou serveur Node.
+La sortie est placée dans `build/` et peut être servie par n'importe quel hébergement statique ou serveur Node.
 
 ## 📣 Exemple d’utilisation
 
@@ -125,7 +125,7 @@ L’application s’utilise principalement via l’interface web. Après la conn
 
 ### 🌐 Live Application
 
-The application is available at **https://nexus.tiakin.fr**
+L'application est disponible à l'adresse **https://nexus.tiakin.fr**
 
 **Test Accounts by Role:**
 
@@ -139,8 +139,8 @@ The application is available at **https://nexus.tiakin.fr**
 
 ## 🧑‍🤝‍🧑 Auteurs & Remerciements
 
-Développé par Milan Trzepalkowki, Killian Duboucher et Timothée Razafindranary pour le projet SAE Semestre 5 & 6.
+Développé par Milan Trzepalkowki, Killian Duboucher et Timothée Razafindranary pour le projet SAE Semestre 5 & 6.
 
 ---
 
-_Dernière mise à jour : mai 2026_
+_Dernière mise à jour : mai 2026_
