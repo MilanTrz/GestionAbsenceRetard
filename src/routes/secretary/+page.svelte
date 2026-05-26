@@ -8,6 +8,7 @@
 	import ImportExportData from '../admin/components/importExportData.svelte';
 	import AddAbsenceRetard from '$lib/components/secretary/AddAbsenceRetard.svelte';
 	import AttendanceSheet from '$lib/components/secretary/AttendanceSheet.svelte';
+	import EdtClassesList from '$lib/components/secretary/EdtClassesList.svelte';
 
 	let loadingCards = false;
 	let errorCards = '';
@@ -75,15 +76,18 @@
 		}
 	}
 
-	function onSelectStudent(e: CustomEvent<{ idEtudiant: string; name: string; classe?: string }>) {
+	function onSelectStudent(e: CustomEvent) {
+		const detail = e.detail;
+
 		selectedStudent = {
-			idEtudiant: e.detail.idEtudiant,
-			name: e.detail.name,
-			classe: e.detail.classe
+			idEtudiant: detail.idEtudiant,
+			name: detail.name,
+			classe: detail.classe
 		};
 
-		loadStudentDetails(selectedStudent.idEtudiant);
+		loadStudentDetails(detail.idEtudiant);
 	}
+
 
 	onMount(loadDashboardCards);
 </script>
@@ -141,6 +145,7 @@
 			</div>
 		{/if}
 
+<EdtClassesList />
 		<section class="grid gap-6 lg:grid-cols-3">
 			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-1">
 				<div class="border-b border-slate-100 px-6 py-4">
@@ -149,6 +154,7 @@
 				</div>
 				<div class="space-y-4 px-6 py-4">
 					<StudentSearchBar on:selectStudent={onSelectStudent} />
+					
 
 					{#if selectedStudent}
 						<div
@@ -220,8 +226,8 @@
 		</section>
 
 		<section class="grid gap-6 lg:grid-cols-2">
-			<div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-				<div class="border-b border-slate-100 px-6 py-4">
+					<div class="lg:col-span-2">	
+					<div class="border-b border-slate-100 px-6 py-4">
 					<h2 class="text-lg font-semibold text-slate-900">Absences récentes</h2>
 					<p class="text-sm text-slate-500">À traiter en priorité</p>
 				</div>

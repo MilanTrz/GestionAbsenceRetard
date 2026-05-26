@@ -1,4 +1,4 @@
-import type { RowDataPacket } from 'mysql2';
+﻿import type { RowDataPacket } from 'mysql2';
 import type { User, UserPublic, UserRow } from '$lib/models/User';
 import pool from '$lib/server/db';
 import type { RequestEvent } from '@sveltejs/kit';
@@ -54,7 +54,7 @@ export async function GET({ request, ...event }: RequestEvent) {
 
 		return new Response(
 			JSON.stringify({
-				message: `${isStudentsAction ? 'Étudiants' : 'Utilisateurs'} récupérés avec succès (${visibilityLabel}).`,
+				message: `${isStudentsAction ? '├ëtudiants' : 'Utilisateurs'} r├®cup├®r├®s avec succ├¿s (${visibilityLabel}).`,
 				userTab
 			})
 		);
@@ -76,7 +76,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 		);
 		if (rows.length > 0) {
 			logWithUser(event as RequestEvent, 'warn', 'Attempt to create user with an existing email.');
-			return new Response(JSON.stringify({ message: 'Cet email est déjà utilisé.' }), {
+			return new Response(JSON.stringify({ message: 'Cet email est d├®j├á utilis├®.' }), {
 				status: 400
 			});
 		}
@@ -101,23 +101,23 @@ export async function POST({ request, ...event }: RequestEvent) {
 			const passwordInitURL = `${new URL(request.url).origin}/password-init?token=${resetToken}`;
 			await sendMail({
 				toEmail: user.univEmail,
-				text: `Bienvenue à l'IUT LYON 1 ${user.name + ' ' + user.lastName}! 
+				text: `Bienvenue ├á l'IUT LYON 1 ${user.name + ' ' + user.lastName}! 
 				
-Votre compte a été créé avec succès. Cliquez sur le lien ci-dessous pour définir votre mot de passe:
+Votre compte a ├®t├® cr├®├® avec succ├¿s. Cliquez sur le lien ci-dessous pour d├®finir votre mot de passe:
 
 ${passwordInitURL}
 
 Ce lien expire dans 48 heures.`,
-				subject: 'Création de compte - Définir votre mot de passe'
+				subject: 'Cr├®ation de compte - D├®finir votre mot de passe'
 			});
 		} catch (mailError) {
-			console.error('Erreur envoi email création compte', mailError);
+			console.error('Erreur envoi email cr├®ation compte', mailError);
 		}
 		logWithUser(event as RequestEvent, 'info', 'User created successfully.');
 		return new Response(
 			JSON.stringify({
 				message:
-					'Utilisateur créé avec succès. Un email a été envoyé pour initialiser le mot de passe.'
+					'Utilisateur cr├®├® avec succ├¿s. Un email a ├®t├® envoy├® pour initialiser le mot de passe.'
 			}),
 			{ status: 201 }
 		);
@@ -139,7 +139,7 @@ export async function DELETE({ url, ...event }: RequestEvent) {
 		try {
 			await sendMail({
 				toEmail: userEmail,
-				text: 'Votre compte a été supprimé.',
+				text: 'Votre compte a ├®t├® supprim├®.',
 				subject: 'Suppression de compte'
 			});
 		} catch (mailError) {
@@ -149,7 +149,7 @@ export async function DELETE({ url, ...event }: RequestEvent) {
 		logWithUser(event as RequestEvent, 'info', 'User deleted successfully.');
 		return new Response(
 			JSON.stringify({
-				message: 'Utilisateur supprimé avec succès.'
+				message: 'Utilisateur supprim├® avec succ├¿s.'
 			}),
 			{ status: 200 }
 		);
@@ -177,16 +177,16 @@ export async function PUT({ request, ...event }: RequestEvent) {
 		try {
 			await sendMail({
 				toEmail: user.univEmail,
-				text: 'Votre compte a été mis à jour avec succès.',
-				subject: 'Mise à jour de compte'
+				text: 'Votre compte a ├®t├® mis ├á jour avec succ├¿s.',
+				subject: 'Mise ├á jour de compte'
 			});
 		} catch (mailError) {
-			console.error('Erreur envoi email mise à jour compte', mailError);
+			console.error('Erreur envoi email mise ├á jour compte', mailError);
 		}
 		logWithUser(event as RequestEvent, 'info', 'User updated successfully.');
 		return new Response(
 			JSON.stringify({
-				message: 'Utilisateur mis à jour avec succès.'
+				message: 'Utilisateur mis ├á jour avec succ├¿s.'
 			}),
 			{ status: 200 }
 		);

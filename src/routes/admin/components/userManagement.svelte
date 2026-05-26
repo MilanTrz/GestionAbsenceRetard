@@ -155,7 +155,7 @@
 			phone: phone,
 			univEmail: univEmail,
 			password: '',
-			role: role
+			role: role.charAt(0).toUpperCase() + role.slice(1)
 		};
 		isModalUpdateUser = true;
 	}
@@ -191,12 +191,24 @@
 	</div>
 
 	<div class="mb-5 space-y-3">
-		<input
-			type="text"
-			placeholder="Rechercher..."
-			class="focus:ring-primary-400 rounded border px-3 py-1 text-sm focus:ring-2 focus:outline-none"
-			bind:value={searchTerm}
-		/>
+		<div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 shadow-sm transition focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
+			<div class="flex items-center gap-2">
+				<svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M21 21l-4.35-4.35m1.1-5.15a7 7 0 11-14 0 7 7 0 0114 0z"
+					/>
+				</svg>
+				<input
+					type="text"
+					placeholder="Rechercher un utilisateur..."
+					class="w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+					bind:value={searchTerm}
+				/>
+			</div>
+		</div>
 		{#each paginatedUsers as user (user.id)}
 			<div class="flex items-center justify-between py-2">
 				<div class="flex items-center gap-3">
@@ -211,7 +223,9 @@
 					</div>
 					<div>
 						<p class="text-sm font-medium text-gray-900">{user.name} {user.lastName}</p>
-						<p class="text-xs text-gray-500">{user.role}</p>
+						<p class="text-xs text-gray-500">
+							{user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+						</p>
 					</div>
 				</div>
 				<div class="flex gap-2">
@@ -355,7 +369,7 @@
 			<div class="flex flex-col gap-1.5">
 				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<DropDown
-					options={['ETUDIANT', 'ENSEIGNANT', 'RESPONSABLE', 'SECRETAIRE']}
+					options={['Etudiant', 'Enseignant', 'Responsable', 'Secretaire']}
 					placeholder="Choisir un role"
 					bind:selectedOption={userRole}
 				/>
@@ -420,7 +434,7 @@
 			<div class="flex flex-col gap-1.5">
 				<label for="role" class="text-sm font-medium text-gray-700">Rôle de l'utilisateur</label>
 				<DropDown
-					options={['ETUDIANT', 'ENSEIGNANT', 'RESPONSABLE', 'SECRETAIRE']}
+					options={['Etudiant', 'Enseignant', 'Responsable', 'Secretaire']}
 					placeholder="Choisir un role"
 					bind:selectedOption={userUpdate.role}
 				/>
@@ -429,7 +443,7 @@
 	</Modal>
 	{#if confirmBoxUpdateUser}
 		<ConfirmBox
-			message={`Modfier ${userUpdate.name + ' ' + userUpdate.lastName} ?`}
+			message={`Modifier ${userUpdate.name + ' ' + userUpdate.lastName} ?`}
 			cancelLabel="Annuler"
 			confirmLabel="Confirmer"
 			onCancel={cancelConfirmBox}

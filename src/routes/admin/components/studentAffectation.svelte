@@ -5,9 +5,12 @@
 	import type { User } from '$lib/models/User';
 	import DropDown from '$lib/components/dropDown.svelte';
 	import type { Group } from '$lib/models/Group';
+	import ConfirmBox from '$lib/components/ConfirmBox.svelte';
 	import logostudentAffect from '$lib/assets/adminInterface/logoAdminInterfaceStudentAffect.png';
+
 	let isApprentice: boolean = false;
 	let isModalAffectUser = false;
+	let isModalUnaffectUser = false;
 	let tabFormations: Formation[] = [];
 	let currentPage: number = 1;
 	const itemsPerPage: number = 1;
@@ -15,8 +18,12 @@
 	const groupsPerPage: number = 10;
 	let tabStudent: User[] = [];
 	let selectedStuddent: string = '';
+	let selectedStuddentUnaffect: string = '';
 	let groupes: Group[] = [];
 	let userGroup: string = '';
+	let tabStudentUnaffect: User[] = [];
+	let confirmAffectStudent = false;
+	let confirmUnaffectStudent = false;
 
 	$: totalPages = Math.ceil(tabFormations.length / itemsPerPage);
 	$: paginatedFormations = tabFormations.slice(
@@ -37,8 +44,17 @@
 	function affectStudent() {
 		isModalAffectUser = true;
 	}
+	function unaffectStudent() {
+		isModalUnaffectUser = true;
+	}
 	function handleClose() {
 		isModalAffectUser = false;
+		isModalUnaffectUser = false;
+	}
+
+	function cancelConfirmBox() {
+		confirmAffectStudent = false;
+		confirmUnaffectStudent = false;
 	}
 
 	function getStudentIdFromSelection(selection: string): number | null {
@@ -51,15 +67,33 @@
 		const id = selection.split(' - ')[0];
 		return parseInt(id);
 	}
+	async function getUnaffectStudents() {
+		const response = await fetch('/api/students/unaffect', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' }
+		});
+		const result = await response.json();
+		tabStudentUnaffect = result.tabUnaffect;
+	}
 	async function handleSaveAffectStudent() {
+		isModalAffectUser = false;
+		confirmAffectStudent = true;
+	}
+	async function handleSaveUnaffectStudent() {
+		isModalUnaffectUser = false;
+		confirmUnaffectStudent = true;
+	}
+
+	async function confirmAffectStudentAction() {
 		const isApprenticeShip = isApprentice ? 1 : 0;
 		const userId: number | null = getStudentIdFromSelection(selectedStuddent);
 		const userIdGroup: number | null = getGroupIdFromSelection(userGroup);
 		if (!userId) {
 			console.error('Aucun étudiant sélectionné');
+			confirmAffectStudent = false;
 			return;
 		}
-		await fetch('/api/students/affect', {
+		const response = await fetch('/api/students/affect', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -68,7 +102,24 @@
 				isApprenticeShip
 			})
 		});
-		isModalAffectUser = false;
+		if (response.ok) {
+			await getStudentFormation();
+			await getUnaffectStudents();
+		}
+		confirmAffectStudent = false;
+	}
+
+	async function confirmUnaffectStudentAction() {
+		await fetch('/api/students/unaffect', {
+			method: 'DELETE',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				userId: getStudentIdFromSelection(selectedStuddentUnaffect)
+			})
+		});
+		await getStudentFormation();
+		await getUnaffectStudents();
+		confirmUnaffectStudent = false;
 	}
 	async function getStudentFormation() {
 		const response = await fetch('/api/statistics/students', {
@@ -98,6 +149,7 @@
 		getAllUser();
 		getStudentFormation();
 		getAllGroups();
+		getUnaffectStudents();
 	});
 </script>
 
@@ -105,15 +157,21 @@
 	class="h-full w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
 >
 	<div class="mb-4 flex items-center justify-between">
-		<img src={logostudentAffect} alt="logoStudentAffect" />
-		<h4 class="text-sm font-semibold text-gray-900">Affectation Etudiants</h4>
+		<div class="flex items-center gap-2">
+			<img src={logostudentAffect} alt="logoStudentAffect" />
+			<h4 class="text-sm font-semibold text-gray-900">Affectation Etudiants</h4>
+		</div>
 		<button
 			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
 			on:click={affectStudent}>Affecter</button
 		>
+		<button
+			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+			on:click={unaffectStudent}>Désaffecter</button
+		>
 	</div>
 	<div>
-		{#each paginatedFormations as formation}
+		{#each paginatedFormations as formation (formation.id)}
 			<div class="mb-4 rounded-lg border border-gray-200 bg-white p-4">
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-base font-semibold text-gray-900">{formation.nom}</h3>
@@ -121,7 +179,7 @@
 				</div>
 
 				<div class="space-y-2">
-					{#each paginatedGroups as groupe}
+					{#each paginatedGroups as groupe (groupe.id)}
 						<div class="flex items-center gap-2 text-sm text-gray-600">
 							<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
 								<path
@@ -200,19 +258,6 @@
 				/>
 			</div>
 		</div>
-		<!---
-		
-			<div class="flex flex-col gap-1.5">
-				<label for="idgroup" class="text-sm font-medium text-gray-700">Identifiant du groupe</label>
-				<input
-					id="idgroup"
-					type="text"
-					bind:value={userIdGroup}
-					placeholder="*"
-					class="rounded-md border border-gray-300 px-3 py-2 transition-shadow focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
-				/>
-			</div>
-			-->
 		<DropDown
 			options={groupes.map((group) => `${group.id} - ${group.nom}`)}
 			placeholder="Choisir un groupe"
@@ -228,4 +273,44 @@
 			/>
 		</div>
 	</Modal>
+	<Modal
+		openModal={isModalUnaffectUser}
+		onClose={handleClose}
+		onSave={handleSaveUnaffectStudent}
+		title="Désaffecter un étudiant"
+	>
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-1.5">
+				<label for="iduser" class="text-sm font-medium text-gray-700"
+					>Identifiant de l'étudiant</label
+				>
+
+				<DropDown
+					options={tabStudentUnaffect.map(
+						(student) => `${student.id} - ${student.name} ${student.lastName}`
+					)}
+					placeholder="Choisir un étudiant"
+					bind:selectedOption={selectedStuddentUnaffect}
+				/>
+			</div>
+		</div>
+	</Modal>
+		{#if confirmAffectStudent}
+			<ConfirmBox
+				message={`Affecter ${selectedStuddent} à une formation et à un groupe ?`}
+				cancelLabel="Annuler"
+				confirmLabel="Confirmer"
+				onCancel={cancelConfirmBox}
+				onConfirm={confirmAffectStudentAction}
+			/>
+		{/if}
+		{#if confirmUnaffectStudent}
+			<ConfirmBox
+				message={`Désaffecter ${selectedStuddentUnaffect} ?`}
+				cancelLabel="Annuler"
+				confirmLabel="Confirmer"
+				onCancel={cancelConfirmBox}
+				onConfirm={confirmUnaffectStudentAction}
+			/>
+		{/if}
 </section>

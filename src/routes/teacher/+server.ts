@@ -1,4 +1,4 @@
-import pool from '$lib/server/db';
+﻿import pool from '$lib/server/db';
 import { logWithUser } from '$lib/server/logger';
 import type { RequestEvent, RequestHandler } from './$types';
 

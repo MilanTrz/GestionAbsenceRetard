@@ -76,7 +76,7 @@
 <section class="mb-6">
 	<p class="mb-4 font-semibold text-gray-700">Alertes sur un étudiant</p>
 	<div class="space-y-3">
-		{#each paginatedAlerts as alert}
+		{#each paginatedAlerts as alert (alert.id)}
 			<div
 				class="flex items-center justify-between rounded-lg border p-4 {alert.typeAlert ===
 				'CONVOCATION'

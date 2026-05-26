@@ -5,7 +5,8 @@
 	import UserManagement from './components/userManagement.svelte';
 	import SettingsSystem from './components/settingsSystem.svelte';
 	import GlobalStatistics from './components/globalStatistics.svelte';
-	import ImportExportData from './components/importExportData.svelte';
+	import ImportExportData from './components/importExportData.svelte'; 
+	import LogsViewer from './components/logsViewer.svelte';
 </script>
 
 <section class="overflow-x-hidden">
@@ -32,6 +33,9 @@
 		</div>
 		<div class="mt-6">
 			<ImportExportData />
+		</div>
+		<div class="mt-6">
+			<LogsViewer />
 		</div>
 	</div>
 </section>

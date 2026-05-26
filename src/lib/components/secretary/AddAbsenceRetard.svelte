@@ -1,12 +1,13 @@
 <script lang="ts">
+	import Modal from '$lib/components/modal.svelte';
 	import StudentSearchBar from '$lib/components/secretary/StudentSearchBar.svelte';
 
-	type SeanceOption = {
-		idSeance: string;
-		cours: string;
-		date: string;
-		heureDebut: string;
-		heureFin: string;
+	type EventOption = {
+		id: string;
+		summary: string;
+		start: string;
+		end: string;
+		location?: string | null;
 	};
 
 	type SelectedStudent = {
@@ -15,336 +16,274 @@
 		classe?: string;
 	};
 
+	const dayMs = 24 * 60 * 60 * 1000;
+
 	let selectedStudent: SelectedStudent | null = null;
+	let modalOpen = false;
 	let selectedType: 'absence' | 'retard' = 'absence';
-
-	let date = '';
-	let heureDebut = '';
-	let heureFin = '';
-	let seanceId = '';
-	let seances: SeanceOption[] = [];
-
-	let commentaire = '';
-
-	let loadingSeances = false;
+	let weekEvents: EventOption[] = [];
+	let selectedEventId = '';
+	let loadingWeek = false;
 	let loadingSubmit = false;
-
 	let errorMsg = '';
 	let successMsg = '';
+	let currentWeekStartMs = getMondayMs(Date.now());
 
-	function onSelectStudent(e: CustomEvent<{ idEtudiant: string; name: string; classe?: string }>) {
-		selectedStudent = {
-			idEtudiant: e.detail.idEtudiant,
-			name: e.detail.name,
-			classe: e.detail.classe
-		};
+	function getMondayMs(timestamp: number) {
+		const date = new Date(timestamp);
+		const day = date.getDay();
+		const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+		const monday = new Date(date);
 
-		successMsg = '';
-		errorMsg = '';
-		seanceId = '';
-		seances = [];
+		monday.setDate(diff);
+		monday.setHours(0, 0, 0, 0);
 
-		if (selectedType === 'retard' && date) {
-			loadSeances();
-		}
+		return monday.getTime();
 	}
 
-	async function loadSeances() {
-		if (!selectedStudent || !date) {
-			seances = [];
-			seanceId = '';
+	function addDaysMs(timestamp: number, days: number) {
+		return timestamp + days * dayMs;
+	}
+
+	function isSameDay(a: Date, b: Date) {
+		return (
+			a.getFullYear() === b.getFullYear() &&
+			a.getMonth() === b.getMonth() &&
+			a.getDate() === b.getDate()
+		);
+	}
+
+	function selectEvent(id: string) {
+		selectedEventId = id;
+	}
+
+	function onSelectStudent(event: CustomEvent<SelectedStudent>) {
+		selectedStudent = event.detail;
+		weekEvents = [];
+		selectedEventId = '';
+		errorMsg = '';
+		successMsg = '';
+	}
+
+	function openModal(type: 'absence' | 'retard') {
+		if (!selectedStudent) return;
+
+		selectedType = type;
+		selectedEventId = '';
+		errorMsg = '';
+		successMsg = '';
+		modalOpen = true;
+		void loadWeek();
+	}
+
+	function closeModal() {
+		modalOpen = false;
+	}
+
+	function nextWeek() {
+		currentWeekStartMs = addDaysMs(currentWeekStartMs, 7);
+		void loadWeek();
+	}
+
+	function prevWeek() {
+		currentWeekStartMs = addDaysMs(currentWeekStartMs, -7);
+		void loadWeek();
+	}
+
+	async function loadWeek() {
+		if (!selectedStudent?.classe) {
+			weekEvents = [];
 			return;
 		}
 
-		loadingSeances = true;
-		errorMsg = '';
-		seances = [];
-		seanceId = '';
+		loadingWeek = true;
 
 		try {
-			const payload = {
-				action: 'seancesForStudentDate',
-				studentId: selectedStudent.idEtudiant,
-				date
-			};
+			const res = await fetch(
+				`/api/edt/${selectedStudent.classe}/week?start=${new Date(currentWeekStartMs).toISOString()}`
+			);
 
-			const res = await fetch('/secretary', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(payload)
-			});
-
-			const data = await res.json().catch(() => ({}));
-
-			if (!res.ok) {
-				errorMsg = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
-				return;
-			}
-
-			seances = (data.seances ?? []) as SeanceOption[];
-			if (seances.length === 1) seanceId = seances[0].idSeance;
-		} catch (e: any) {
-			errorMsg = String(e);
+			const data = await res.json();
+			weekEvents = data.events ?? [];
+		} catch (error) {
+			console.error(error);
+			weekEvents = [];
 		} finally {
-			loadingSeances = false;
+			loadingWeek = false;
 		}
 	}
 
-	function onChangeType(v: 'absence' | 'retard') {
-		selectedType = v;
-		successMsg = '';
-		errorMsg = '';
+	$: weekDays = Array.from({ length: 5 }, (_, index) => {
+		const day = new Date(addDaysMs(currentWeekStartMs, index));
 
-		if (selectedType === 'retard') {
-			heureDebut = '';
-			heureFin = '';
-			if (selectedStudent && date) loadSeances();
-		} else {
-			seances = [];
-			seanceId = '';
-		}
-	}
-
-	function buildTimestamp(dateStr: string, timeStr: string) {
-		const d = dateStr?.trim();
-		const t = timeStr?.trim();
-		if (!d) return null;
-		if (!t) return null;
-		return `${d} ${t}:00`;
-	}
+		return {
+			date: day,
+			events: weekEvents.filter((event) => isSameDay(new Date(event.start), day))
+		};
+	});
 
 	async function submit() {
-		successMsg = '';
 		errorMsg = '';
+		successMsg = '';
 
-		if (!selectedStudent) {
-			errorMsg = 'Selectionne un etudiant.';
+		if (!selectedStudent) return;
+
+		if (selectedType === 'absence' && !selectedEventId) {
+			errorMsg = 'Sélectionne un cours';
 			return;
 		}
 
-		if (!date) {
-			errorMsg = 'Selectionne une date.';
+		if (selectedType === 'retard' && !selectedEventId) {
+			errorMsg = 'Sélectionne un cours';
 			return;
 		}
 
 		loadingSubmit = true;
 
 		try {
-			if (selectedType === 'absence') {
-				const debutAbsence = buildTimestamp(date, heureDebut);
-				const finAbsence = buildTimestamp(date, heureFin);
+			const eventOption = weekEvents.find((event) => event.id === selectedEventId);
 
-				const payload = {
-					action: 'createAbsence',
-					studentId: selectedStudent.idEtudiant,
-					date,
-					debutAbsence,
-					finAbsence,
-					motif: commentaire
-				};
-
-				const res = await fetch('/secretary', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(payload)
-				});
-
-				const data = await res.json().catch(() => ({}));
-				if (!res.ok) {
-					errorMsg = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
-					return;
-				}
-
-				successMsg = `Absence créée`;
-				commentaire = '';
-				heureDebut = '';
-				heureFin = '';
-			} else {
-				if (!seanceId) {
-					errorMsg = 'Selectionne une seance pour le retard.';
-					return;
-				}
-
-				const payload = {
-					action: 'createRetard',
-					studentId: selectedStudent.idEtudiant,
-					seanceId,
-					motif: commentaire
-				};
-
-				const res = await fetch('/secretary', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(payload)
-				});
-
-				const data = await res.json().catch(() => ({}));
-				if (!res.ok) {
-					errorMsg = data?.error ? String(data.error) : `Erreur serveur (${res.status})`;
-					return;
-				}
-
-				successMsg = `Retard cree (id=${data?.insertId ?? '?'}, affected=${data?.affectedRows ?? '?'})`;
-				commentaire = '';
+			if (!eventOption) {
+				errorMsg = 'Cours invalide';
+				return;
 			}
-		} catch (e: any) {
-			errorMsg = String(e);
+
+			const body =
+				selectedType === 'absence'
+					? {
+						action: 'createAbsence',
+						studentId: selectedStudent.idEtudiant,
+						debutAbsence: new Date(eventOption.start).toISOString().slice(0, 19).replace('T', ' '),
+						finAbsence: new Date(eventOption.end).toISOString().slice(0, 19).replace('T', ' '),
+						motif: ''
+					}
+					: {
+						action: 'createRetard',
+						studentId: selectedStudent.idEtudiant,
+						event: eventOption,
+						motif: ''
+					};
+
+			const res = await fetch('/secretary', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(body)
+			});
+
+			if (!res.ok) {
+				errorMsg = 'Erreur serveur';
+				return;
+			}
+
+			successMsg = selectedType === 'absence' ? 'Absence enregistrée' : 'Retard enregistré';
+			modalOpen = false;
+		} catch (error) {
+			console.error(error);
+			errorMsg = 'Erreur serveur';
 		} finally {
 			loadingSubmit = false;
 		}
 	}
 </script>
 
-<section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-	<div class="flex items-center justify-between border-b border-slate-200 p-6">
-		<h3 class="text-lg font-semibold text-slate-900">Ajouter une absence / un retard</h3>
+<section class="space-y-4 rounded-2xl border bg-white p-6 shadow-sm">
+	<StudentSearchBar on:selectStudent={onSelectStudent} />
 
-		<button
-			type="button"
-			class="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-			on:click={submit}
-			disabled={loadingSubmit}
-		>
-			{#if loadingSubmit}Envoi...{:else}Enregistrer{/if}
-		</button>
-	</div>
-
-	<div class="space-y-5 p-6">
-		{#if errorMsg}
-			<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-				{errorMsg}
-			</div>
-		{/if}
-
-		{#if successMsg}
-			<div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-				{successMsg}
-			</div>
-		{/if}
-
-		<div class="grid gap-4 lg:grid-cols-2">
-			<div>
-				<StudentSearchBar on:selectStudent={onSelectStudent} />
-
-				{#if selectedStudent}
-					<div class="mt-2 text-sm text-slate-700">
-						<span class="font-medium">Étudiant sélectionné :</span>
-						{selectedStudent.name}
-						{#if selectedStudent.classe}
-							<span class="text-slate-500"> — {selectedStudent.classe}</span>
-						{/if}
-					</div>
-				{/if}
-			</div>
-
-			<div class="space-y-3">
-				<div class="text-xs font-medium text-slate-600">Type</div>
-				<div class="flex items-center gap-3">
-					<label class="inline-flex items-center gap-2 text-sm">
-						<input
-							type="radio"
-							name="type"
-							value="absence"
-							checked={selectedType === 'absence'}
-							on:change={() => onChangeType('absence')}
-						/>
-						Absence
-					</label>
-
-					<label class="inline-flex items-center gap-2 text-sm">
-						<input
-							type="radio"
-							name="type"
-							value="retard"
-							checked={selectedType === 'retard'}
-							on:change={() => onChangeType('retard')}
-						/>
-						Retard
-					</label>
-				</div>
-			</div>
+	{#if selectedStudent}
+		<div class="text-sm text-slate-700">
+			Étudiant : <b>{selectedStudent.name}</b>
 		</div>
 
-		<div class="grid gap-4 lg:grid-cols-2">
-			<div>
-				<label for="date-input" class="mb-1 block text-xs font-medium text-slate-600">Date</label>
-				<input
-					id="date-input"
-					type="date"
-					class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-					bind:value={date}
-					on:change={() => {
-						successMsg = '';
-						errorMsg = '';
-						if (selectedType === 'retard') loadSeances();
-					}}
-				/>
+		<div class="flex gap-3 pt-2">
+			<button class="rounded bg-red-500 px-3 py-2 text-white" on:click={() => openModal('absence')}>
+				Déclarer absence
+			</button>
+
+			<button
+				class="rounded bg-orange-500 px-3 py-2 text-white"
+				on:click={() => openModal('retard')}
+			>
+				Déclarer retard
+			</button>
+		</div>
+	{/if}
+
+	{#if errorMsg}
+		<p class="text-sm text-red-600">{errorMsg}</p>
+	{/if}
+
+	{#if successMsg}
+		<p class="text-sm text-emerald-600">{successMsg}</p>
+	{/if}
+</section>
+
+{#if modalOpen}
+	<Modal
+		openModal={modalOpen}
+		onClose={closeModal}
+		onSave={submit}
+		title={selectedType === 'absence' ? 'Déclarer une absence' : 'Déclarer un retard'}
+		showActions={true}
+	>
+		<div class="flex h-[80vh] w-[90vw] max-w-6xl flex-col space-y-4 p-4">
+			<h2 class="text-lg font-semibold">
+				{selectedType === 'absence' ? 'Absence' : 'Retard'}
+			</h2>
+
+			<div class="flex items-center justify-between">
+				<button class="rounded border px-2 py-1" on:click={prevWeek}>←</button>
+
+				<div class="text-sm font-medium">
+					Semaine du {new Date(currentWeekStartMs).toLocaleDateString('fr-FR')}
+				</div>
+
+				<button class="rounded border px-2 py-1" on:click={nextWeek}>→</button>
 			</div>
 
-			{#if selectedType === 'absence'}
-				<div class="grid grid-cols-2 gap-3">
-					<div>
-						<label for="time-start" class="mb-1 block text-xs font-medium text-slate-600"
-							>Heure debut</label
-						>
-						<input
-							id="time-start"
-							type="time"
-							class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-							bind:value={heureDebut}
-						/>
-					</div>
-					<div>
-						<label for="time-end" class="mb-1 block text-xs font-medium text-slate-600"
-							>Heure fin</label
-						>
-						<input
-							id="time-end"
-							type="time"
-							class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-							bind:value={heureFin}
-						/>
-					</div>
-				</div>
+			{#if loadingWeek}
+				<p>Chargement...</p>
 			{:else}
-				<div>
-					<label for="seance" class="mb-1 block text-xs font-medium text-slate-600">Seance</label>
+				<div class="grid max-h-96 grid-cols-5 gap-2 overflow-auto">
+					{#each weekDays as day (day.date.getTime())}
+						<div class="min-h-50 rounded border p-2">
+							<div class="mb-2 text-xs font-semibold">
+								{day.date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}
+							</div>
 
-					{#if !selectedStudent || !date}
-						<div class="text-sm text-slate-500">Selectionne un etudiant et une date.</div>
-					{:else if loadingSeances}
-						<div class="text-sm text-slate-500">Chargement des seances...</div>
-					{:else if seances.length === 0}
-						<div class="text-sm text-slate-500">Aucune seance trouvee pour cette date.</div>
-					{:else}
-						<select
-							id="seance"
-							class="block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-							bind:value={seanceId}
-						>
-							<option value="" disabled>Selectionner une seance</option>
-							{#each seances as s (s.idSeance)}
-								<option value={s.idSeance}>
-									{s.cours} — {s.heureDebut}-{s.heureFin}
-								</option>
-							{/each}
-						</select>
-					{/if}
+							<div class="space-y-2">
+								{#each day.events as event (event.id)}
+									<button
+										class:bg-indigo-100={selectedEventId === event.id}
+										class="w-full rounded border p-2 text-left text-xs"
+										on:click={() => selectEvent(event.id)}
+									>
+										<div class="font-medium">{event.summary}</div>
+										<div class="text-[10px] text-slate-500">
+											{new Date(event.start).toLocaleTimeString('fr-FR', {
+												hour: '2-digit',
+												minute: '2-digit'
+											})}
+											→
+											{new Date(event.end).toLocaleTimeString('fr-FR', {
+												hour: '2-digit',
+												minute: '2-digit'
+											})}
+										</div>
+									</button>
+								{/each}
+
+								{#if day.events.length === 0}
+									<p class="text-xs text-slate-400">Aucun cours</p>
+								{/if}
+							</div>
+						</div>
+					{/each}
 				</div>
 			{/if}
-		</div>
 
-		<div>
-			<label for="commentaire" class="mb-1 block text-xs font-medium text-slate-600"
-				>Commentaire</label
-			>
-			<textarea
-				id="commentaire"
-				class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-				rows="3"
-				placeholder="Motif / commentaire..."
-				bind:value={commentaire}
-			></textarea>
+			{#if loadingSubmit}
+				<p class="text-sm text-slate-500">Enregistrement...</p>
+			{/if}
 		</div>
-	</div>
-</section>
+	</Modal>
+{/if}

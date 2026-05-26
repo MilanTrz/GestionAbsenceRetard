@@ -4,15 +4,23 @@
 	export let endpoint: string = '/secretary';
 	export let selectedClass: string | null = null;
 	export let requireClass: boolean = false;
+	export let compact: boolean = false;
+
+	type StudentResult = {
+		idEtudiant: string | number;
+		idUtilisateur?: string | number;
+		name: string;
+		classe?: string;
+	};
 
 	const dispatch = createEventDispatcher<{
 		selectStudent: { idEtudiant: string; name: string; classe?: string };
 	}>();
 
 	let searchQuery = '';
-	let searchResults: any[] = [];
+	let searchResults: StudentResult[] = [];
 	let searchOpen = false;
-	let searchTimer: any = null;
+	let searchTimer: ReturnType<typeof setTimeout> | null = null;
 	let loading = false;
 
 	async function searchStudents(query: string) {
@@ -62,28 +70,43 @@
 	}
 
 	function onSearchInput() {
-		clearTimeout(searchTimer);
+		if (searchTimer) {
+			clearTimeout(searchTimer);
+		}
+
+		if (searchQuery.trim().length === 0) {
+			searchResults = [];
+			searchOpen = false;
+			return;
+		}
+
 		searchTimer = setTimeout(() => {
 			searchStudents(searchQuery);
 		}, 250);
 	}
 
-	function selectFromSearch(r: any) {
-		searchOpen = false;
-		searchQuery = '';
-		searchResults = [];
-
-		dispatch('selectStudent', {
-			idEtudiant: String(r.idEtudiant),
-			name: r.name,
-			classe: r.classe
-		});
+	function onFocus() {
+		if (searchQuery.trim().length > 0) {
+			searchOpen = true;
+		}
 	}
 
 	function closeLater() {
 		setTimeout(() => {
 			searchOpen = false;
 		}, 120);
+	}
+
+	function selectFromSearch(result: StudentResult) {
+		searchOpen = false;
+		searchQuery = '';
+		searchResults = [];
+
+		dispatch('selectStudent', {
+			idEtudiant: String(result.idEtudiant),
+			name: result.name,
+			classe: result.classe
+		});
 	}
 </script>
 
@@ -99,7 +122,7 @@
 		placeholder="Rechercher..."
 		bind:value={searchQuery}
 		on:input={onSearchInput}
-		on:focus={() => (searchOpen = true)}
+		on:focus={onFocus}
 		on:blur={closeLater}
 		disabled={requireClass && !selectedClass}
 	/>
@@ -110,28 +133,25 @@
 
 	{#if searchOpen && searchResults.length > 0}
 		<div
-			class="absolute top-[72px] right-3 left-3 z-10 max-h-60 overflow-auto rounded-md border border-slate-200 bg-white shadow-sm"
+			class="absolute top-18 right-3 left-3 z-10 max-h-60 overflow-auto rounded-md border border-slate-200 bg-white shadow-sm"
 		>
-			{#each searchResults as r (`${r.idEtudiant}-${r.idUtilisateur}`)}
+			{#each searchResults as result (`${result.idEtudiant}-${result.idUtilisateur ?? ''}`)}
 				<button
 					type="button"
 					class="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"
 					on:mousedown|preventDefault
-					on:click={() => selectFromSearch(r)}
+					on:click={() => selectFromSearch(result)}
 				>
-					<div class="font-medium text-slate-900">{r.name}</div>
-
-					<div class="text-xs text-slate-500">
-						{#if r.classe}
-							{r.classe}
-						{/if}
-					</div>
+					<div class="font-medium text-slate-900">{result.name}</div>
+					{#if result.classe}
+						<div class="text-xs text-slate-500">{result.classe}</div>
+					{/if}
 				</button>
 			{/each}
 		</div>
 	{/if}
 
-	{#if searchOpen && !loading && searchQuery.trim().length > 0 && searchResults.length === 0}
+	{#if searchOpen && !loading && searchQuery.trim().length > 0 && searchResults.length === 0 && !compact}
 		<div class="mt-2 text-sm text-slate-500">Aucun résultat.</div>
 	{/if}
 </div>

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	let groupList: string[] = [];
 	let formationList: { id: number; name: string }[] = [];
 	let selectedFormation: string = '';
 	let file: File | null = null;
@@ -71,19 +70,6 @@
 		}
 	}
 
-	async function getAllGroup() {
-		try {
-			const response = await fetch('/api/groups', {
-				method: 'GET',
-				headers: { 'Content-Type': 'application/json' }
-			});
-			const data = await response.json();
-			groupList = data.groups ?? [];
-		} catch (e) {
-			console.error('getAllFormations error', e);
-			return [];
-		}
-	}
 	async function getAllFormations() {
 		try {
 			const response = await fetch('/api/formations/incidents', {
@@ -101,7 +87,6 @@
 	}
 
 	onMount(() => {
-		getAllGroup();
 		getAllFormations();
 	});
 
@@ -175,9 +160,11 @@
 </script>
 
 <section class="p-4 sm:p-6">
-	<h3 class="mb-6 flex items-center gap-2 text-xl font-semibold">Import / Export des Données</h3>
 	<section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 		<div class="flex w-full flex-col rounded-lg border-2 border-gray-300 p-4 sm:p-6">
+			<p class="mb-4 flex items-center gap-2 font-medium text-gray-700">
+				<span>Import de données</span>
+			</p>
 			<div class="mb-6 flex flex-col gap-2 sm:flex-row sm:gap-3">
 				<button
 					type="button"

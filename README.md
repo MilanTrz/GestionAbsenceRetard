@@ -4,7 +4,7 @@
 
 ## 🚀 Présentation du projet
 
-**GestionAbsencesRetards** est un outil web destiné aux établissements scolaires et aux administrateurs pour suivre, déclarer et analyser les absences et les retards des élèves. L’application offre une interface claire et réactive avec des vues basées sur les rôles : administrateur, secrétaire, enseignant et étudiant.
+**GestionAbsencesRetards** est un outil web destiné aux établissements scolaires et aux administrateurs pour suivre, déclarer et analyser les absences et les retards des élèves. L'application offre une interface claire et réactive avec des vues basées sur les rôles : administrateur, secrétaire, enseignant et étudiant.
 
 Développée avec :
 
@@ -114,14 +114,14 @@ npm run build
 
 La sortie est placée dans `build/` et peut être servie par n'importe quel hébergement statique ou serveur Node.
 
-## 📣 Exemple d’utilisation
+## 📣 Exemple d'utilisation
 
-L’application s’utilise principalement via l’interface web. Après la connexion, les utilisateurs sont redirigés selon leur rôle :
+L'application s'utilise principalement via l'interface web. Après la connexion, les utilisateurs sont redirigés selon leur rôle :
 
-1. **Administrateur** – accès complet, gestion des utilisateurs, imports/exports, statistiques.
-2. **Secrétaire** – enregistrement des absences, consultation des listes de groupe, impression de convocations.
-3. **Enseignant** – visualisation de ses cours et des etudiants absents à ces derniers.
-4. **Étudiant** – consultation de son historique d’absences et notifications, ajout de justificatif pour ses absences.
+1. **Administrateur** - accès complet, gestion des utilisateurs, imports/exports, statistiques.
+2. **Secrétaire** - enregistrement des absences, consultation des listes de groupe, impression de convocations.
+3. **Enseignant** - visualisation de ses cours et des etudiants absents à ces derniers.
+4. **Étudiant** - consultation de son historique d'absences et notifications, ajout de justificatif pour ses absences.
 
 ### 🌐 Live Application
 
