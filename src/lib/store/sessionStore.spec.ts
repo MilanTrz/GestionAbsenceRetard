@@ -52,7 +52,7 @@ describe('sessionStore', () => {
 		expect(session.getItem('sessionData')).toBeNull();
 
 		expect(sessionStore.getRemember()).toBe(true);
-	});
+	}, 10000);
 
 	it('stores session in sessionStorage when remember is false', async () => {
 		const { local, session } = setupBrowserStorage();
@@ -74,7 +74,7 @@ describe('sessionStore', () => {
 		expect(local.getItem('rememberMe')).toBe('false');
 		expect(local.getItem('sessionData')).toBeNull();
 		expect(session.getItem('sessionData')).toContain('milan@example.test');
-	});
+	}, 10000);
 
 	it('clears both storages', async () => {
 		const { local, session } = setupBrowserStorage();

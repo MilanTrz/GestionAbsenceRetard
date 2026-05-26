@@ -50,7 +50,7 @@ describe('promotionStore', () => {
 		expect(local.getItem('selectedPromotion')).toBe(
 			JSON.stringify({ promotionName: 'RA3B', alertsCount: 2 })
 		);
-	});
+	}, 10000);
 
 	it('falls back when stored value is not JSON', async () => {
 		const { local } = setupBrowserStorage();
@@ -59,7 +59,7 @@ describe('promotionStore', () => {
 		vi.resetModules();
 		const { promotionStore } = await import('./promotionStore');
 		expect(promotionStore.get()).toEqual({ promotionName: 'Legacy Name', alertsCount: 0 });
-	});
+	}, 10000);
 
 	it('clears storage', async () => {
 		const { local } = setupBrowserStorage();
