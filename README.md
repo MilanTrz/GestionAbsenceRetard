@@ -132,7 +132,7 @@ L'application est disponible à l'adresse **https://nexus.tiakin.fr**
 | Login          | Password | Role               | Description               |
 | -------------- | -------- | ------------------ | ------------------------- |
 | p2537184       | test     | **Étudiant**       | Student account           |
-| ghandi.djuna   | test     | **Administrateur** | Administrator account     |
+| gandhi.djuna   | test     | **Administrateur** | Administrator account     |
 | jean.dujardin  | test     | **Resp. & Ense.**  | Manager & Teacher account |
 | amelie.girard  | test     | **Enseignant**     | Teacher account           |
 | sophie.laurent | test     | **Secrétariat**    | Secretary account         |
