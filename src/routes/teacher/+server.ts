@@ -44,7 +44,6 @@ export const POST: RequestHandler = async (event) => {
   try {
     const body = await request.json();
 
-    // ── Action : charger les étudiants ──────────────────────────────────────
     if (body?.action === 'load-students') {
       const seanceId = body?.seanceId ? String(body.seanceId) : '';
       if (!seanceId) {
@@ -72,37 +71,60 @@ export const POST: RequestHandler = async (event) => {
         [seance.ID_GROUPE]
       );
 
-      const [rowsExisting] = await pool.query(
-        `SELECT a.ID AS idAbsence, a.ID_ETUDIANT AS idEtudiant
-        FROM ABSENCE a
-        WHERE a.ID_ETUDIANT IN (SELECT ID FROM ETUDIANT WHERE ID_GROUPE = ?)
-          AND COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) < TIMESTAMP(?, ?)
-          AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(?, ?)`,
-        [seance.ID_GROUPE, seance.DATE_SEANCE, seance.HEURE_FIN, seance.DATE_SEANCE, seance.HEURE_DEBUT]
-      );
+const statusMap = new Map<string, 'present' | 'late' | 'absent'>();
 
-      const absenceMap = new Map<string, string>();
-      for (const r of rowsExisting as any[]) {
-        absenceMap.set(String(r.idEtudiant), String(r.idAbsence));
-      }
+// ABSENCES
+const [rowsAbsences] = await pool.query(
+  `SELECT
+    a.ID_ETUDIANT AS idEtudiant
+  FROM ABSENCE a
+  WHERE a.ID_ETUDIANT IN (
+    SELECT ID
+    FROM ETUDIANT
+    WHERE ID_GROUPE = ?
+  )
+    AND COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) < TIMESTAMP(?, ?)
+    AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(?, ?)`,
+  [
+    seance.ID_GROUPE,
+    seance.DATE_SEANCE,
+    seance.HEURE_FIN,
+    seance.DATE_SEANCE,
+    seance.HEURE_DEBUT
+  ]
+);
 
-      const students = (rowsStudents as any[]).map((s) => ({
-        idEtudiant: String(s.idEtudiant),
-        userId: String(s.userId),
-        name: s.name,
-        alreadyAbsent: absenceMap.has(String(s.idEtudiant)),
-        idAbsence: absenceMap.get(String(s.idEtudiant)) ?? null
-      }));
+for (const r of rowsAbsences as any[]) {
+  statusMap.set(String(r.idEtudiant), 'absent');
+}
+
+// RETARDS
+const [rowsRetards] = await pool.query(
+  `SELECT
+    r.ID_ETUDIANT AS idEtudiant
+  FROM RETARD r
+  WHERE r.ID_SEANCE = ?`,
+  [seanceId]
+);
+
+for (const r of rowsRetards as any[]) {
+  statusMap.set(String(r.idEtudiant), 'late');
+}
+
+const students = (rowsStudents as any[]).map((s) => ({
+  idEtudiant: String(s.idEtudiant),
+  userId: String(s.userId),
+  name: s.name,
+  initialStatus: statusMap.get(String(s.idEtudiant)) ?? 'present'
+}));
 
       logWithUser(event, 'info', `Loaded ${students.length} students for seance ${seanceId}`);
       return new Response(JSON.stringify({ students }), { status: 200 });
     }
 
-    // ── Action : sauvegarder les absences (insert + delete) ─────────────────
-    if (body?.action === 'save-absences') {
+    if (body?.action === 'save-attendance') {
       const seanceId = body?.seanceId ? String(body.seanceId) : '';
-      const absentIds: string[] = (body?.absentIds ?? []).map(String);
-      const presentIds: string[] = (body?.presentIds ?? []).map(String);
+      const attendance = body?.attendance ?? [];
 
       if (!seanceId) {
         return new Response(JSON.stringify({ error: 'seanceId requis' }), { status: 400 });
@@ -116,51 +138,124 @@ export const POST: RequestHandler = async (event) => {
       if (!seance) {
         return new Response(JSON.stringify({ error: 'Séance introuvable' }), { status: 404 });
       }
+let saved = 0;
+let deleted = 0;
 
-      let deleted = 0;
-      let saved = 0;
+const dateStr = toDateStr(seance.DATE_SEANCE);
+const debutAbsence = `${dateStr} ${seance.HEURE_DEBUT}`;
+const finAbsence = `${dateStr} ${seance.HEURE_FIN}`;
 
-      if (presentIds.length > 0) {
-        const [delResult] = await pool.query(
-          `DELETE FROM ABSENCE
-           WHERE ID_ETUDIANT IN (?)
-             AND COALESCE(DEBUT_ABSENCE, DATE_SAISIE) < TIMESTAMP(?, ?)
-             AND COALESCE(FIN_ABSENCE, DEBUT_ABSENCE, DATE_SAISIE) > TIMESTAMP(?, ?)`,
-          [presentIds, seance.DATE_SEANCE, seance.HEURE_FIN, seance.DATE_SEANCE, seance.HEURE_DEBUT]
-        );
-        deleted = (delResult as any).affectedRows ?? 0;
-      }
+const saisiePar = String(
+  (event as any)?.locals?.user?.name ?? 'enseignant'
+);
 
-      if (absentIds.length > 0) {
-        const [rowsExisting] = await pool.query(
-          `SELECT a.ID_ETUDIANT AS idEtudiant
-          FROM ABSENCE a
-          WHERE a.ID_ETUDIANT IN (?)
-            AND COALESCE(a.DEBUT_ABSENCE, a.DATE_SAISIE) < TIMESTAMP(?, ?)
-            AND COALESCE(a.FIN_ABSENCE, a.DEBUT_ABSENCE, a.DATE_SAISIE) > TIMESTAMP(?, ?)`,
-          [absentIds, seance.DATE_SEANCE, seance.HEURE_FIN, seance.DATE_SEANCE, seance.HEURE_DEBUT]
-        );
+for (const entry of attendance) {
 
-        const existingIds = new Set((rowsExisting as any[]).map((r) => String(r.idEtudiant)));
-        const toInsert = absentIds.filter((id) => !existingIds.has(id));
+  const studentId = String(entry.studentId);
+  const status = String(entry.status);
 
-        if (toInsert.length > 0) {
-          const dateStr = toDateStr(seance.DATE_SEANCE);
-          const debutAbsence = `${dateStr} ${seance.HEURE_DEBUT}`;
-          const finAbsence   = `${dateStr} ${seance.HEURE_FIN}`;
-          const saisiePar    = String((event as any)?.locals?.user?.name ?? 'enseignant');
+  if (status === 'present') {
 
-          const values = toInsert.map((id) => [Number(id), 0, saisiePar, debutAbsence, finAbsence]);
+    const [delResult] = await pool.query(
+      `DELETE FROM ABSENCE
+       WHERE ID_ETUDIANT = ?
+         AND COALESCE(DEBUT_ABSENCE, DATE_SAISIE) < TIMESTAMP(?, ?)
+         AND COALESCE(FIN_ABSENCE, DEBUT_ABSENCE, DATE_SAISIE) > TIMESTAMP(?, ?)`,
+      [
+        studentId,
+        seance.DATE_SEANCE,
+        seance.HEURE_FIN,
+        seance.DATE_SEANCE,
+        seance.HEURE_DEBUT
+      ]
+    );
 
-          await pool.query(
-            `INSERT INTO ABSENCE (ID_ETUDIANT, JUSTIFIEE, SAISIE_PAR, DEBUT_ABSENCE, FIN_ABSENCE) VALUES ?`,
-            [values]
-          );
-          saved = toInsert.length;
-        }
-      }
+    deleted += (delResult as any).affectedRows ?? 0;
 
-      logWithUser(event, 'info', `save-absences: ${saved} insérées, ${deleted} supprimées pour seance ${seanceId}`);
+    await pool.query(
+  `DELETE FROM RETARD
+   WHERE ID_ETUDIANT = ?
+   AND ID_SEANCE = ?`,
+  [studentId, seanceId]
+  );
+
+    continue;
+  }
+
+await pool.query(
+  `DELETE FROM RETARD
+   WHERE ID_ETUDIANT = ?
+   AND ID_SEANCE = ?`,
+  [studentId, seanceId]
+);
+
+// Nettoyage ancienne absence
+await pool.query(
+  `DELETE FROM ABSENCE
+   WHERE ID_ETUDIANT = ?
+     AND COALESCE(DEBUT_ABSENCE, DATE_SAISIE) < TIMESTAMP(?, ?)
+     AND COALESCE(FIN_ABSENCE, DEBUT_ABSENCE, DATE_SAISIE) > TIMESTAMP(?, ?)`,
+  [
+    studentId,
+    seance.DATE_SEANCE,
+    seance.HEURE_FIN,
+    seance.DATE_SEANCE,
+    seance.HEURE_DEBUT
+  ]
+);
+
+// RETARD
+if (status === 'late') {
+
+  await pool.query(
+    `INSERT INTO RETARD
+    (
+      ID_ETUDIANT,
+      ID_SEANCE,
+      MOTIF,
+      SAISIE_PAR,
+      DATE_SAISIE
+    )
+    VALUES (?, ?, ?, ?, NOW())`,
+    [
+      Number(studentId),
+      Number(seanceId),
+      'Retard saisi par enseignant',
+      saisiePar
+    ]
+  );
+
+}
+
+// ABSENCE
+if (status === 'absent') {
+
+  await pool.query(
+    `INSERT INTO ABSENCE
+    (
+      ID_ETUDIANT,
+      JUSTIFIEE,
+      SAISIE_PAR,
+      DEBUT_ABSENCE,
+      FIN_ABSENCE
+    )
+    VALUES (?, ?, ?, ?, ?)`,
+    [
+      Number(studentId),
+      0,
+      saisiePar,
+      debutAbsence,
+      finAbsence
+    ]
+  );
+
+}
+
+saved++;
+
+}
+
+      logWithUser(event, 'info', `save-attendance: ${saved} insérées, ${deleted} supprimées pour seance ${seanceId}`);
       return new Response(
         JSON.stringify({ saved, deleted }),
         { status: 200 }
@@ -205,7 +300,6 @@ export const POST: RequestHandler = async (event) => {
       );
     }
 
-    // ── Logique dashboard existante ─────────────────────────────────────────
     const classId = body?.classId ? String(body.classId) : '';
     const requestedStudentId = body?.studentId ? String(body.studentId) : '';
     const requestedCourseId = body?.courseId ? String(body.courseId) : '';

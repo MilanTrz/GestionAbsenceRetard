@@ -19,7 +19,6 @@
   let dsAbsentsStudents: any[] = [];
   let dsNextAbsentsStudents: any[] = [];
   let dsGlobalAbsentsStudents: any[] = [];
-  $: console.log('dsGlobalAbsentsStudents:', dsGlobalAbsentsStudents);
 
 
   $: dsToCatchUpStudents = Array.from(
@@ -51,7 +50,7 @@
         classId: opts?.classId ?? selectedClass ?? null,
         courseId: opts?.courseId ?? selectedCourse ?? null,
         seanceId: opts?.seanceId ?? selectedSeance ?? null,
-        studentId: opts?.studentId ?? selectedStudentId ?? null
+        studentId: opts?.studentId ?? selectedStudentId ?? null,
       })
     });
 

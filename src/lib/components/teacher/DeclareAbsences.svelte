@@ -5,25 +5,32 @@
 
   const dispatch = createEventDispatcher<{ saved: void }>();
 
-  type Student = {
-    idEtudiant: string;
-    userId: string;
-    name: string;
-    alreadyAbsent: boolean;
-  };
+type AttendanceStatus = 'present' | 'late' | 'absent';
+
+type Student = {
+  idEtudiant: string;
+  userId: string;
+  name: string;
+  initialStatus: AttendanceStatus;
+};
 
   let students: Student[] = [];
-  let absentSet = new Set<string>();
-  let loading = false;
+  let statusMap = new Map<string, AttendanceStatus>();  let loading = false;
   let saving = false;
   let errorMsg = '';
   let successMsg = '';
   let lastLoadedSeance = '';
 
+  $: absentCount = Array.from(statusMap.values())
+  .filter((v) => v === 'absent').length;
+
+$: lateCount = Array.from(statusMap.values())
+  .filter((v) => v === 'late').length;
+
   $: if (selectedSeance && selectedSeance !== lastLoadedSeance) loadStudents();
 
   async function loadStudents() {
-    if (!selectedSeance) { students = []; absentSet = new Set(); return; }
+    if (!selectedSeance) { students = []; statusMap = new Map(); return; }
 
     loading = true;
     errorMsg = '';
@@ -41,24 +48,45 @@
       if (!res.ok) { errorMsg = data?.error ?? `Erreur serveur (${res.status})`; return; }
 
       students = data.students ?? [];
-      // Pré-cocher les déjà absents
-      absentSet = new Set(students.filter((s) => s.alreadyAbsent).map((s) => s.idEtudiant));
-    } catch (e: any) {
+statusMap = new Map(
+  students.map((s) => [
+    s.idEtudiant,
+    s.initialStatus
+  ])
+);    } catch (e: any) {
       errorMsg = String(e?.message ?? e);
     } finally {
       loading = false;
     }
   }
 
-  function toggleAbsent(id: string) {
-    const next = new Set(absentSet);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    absentSet = next;
+function cycleStatus(id: string) {
+  const next = new Map(statusMap);
+
+  const current = next.get(id) ?? 'present';
+
+  let newStatus: AttendanceStatus;
+
+  if (current === 'present') {
+    newStatus = 'late';
+  } else if (current === 'late') {
+    newStatus = 'absent';
+  } else {
+    newStatus = 'present';
   }
 
-  function setAll(absent: boolean) {
-    absentSet = absent ? new Set(students.map((s) => s.idEtudiant)) : new Set();
-  }
+  next.set(id, newStatus);
+  statusMap = next;
+}
+
+function setAll(absent: boolean) {
+  const next = new Map(statusMap);
+  students.forEach((s) => {
+    next.set(s.idEtudiant, absent ? 'absent' : 'present');
+  });
+  statusMap = next;
+}
+
 
   async function save() {
     saving = true;
@@ -66,39 +94,28 @@
     successMsg = '';
 
     try {
-      // absentIds = togglés absents
-      // presentIds = étaient absents en BDD mais maintenant togglés présents
-      const absentIds = Array.from(absentSet);
-      const presentIds = students
-        .filter((s) => s.alreadyAbsent && !absentSet.has(s.idEtudiant))
-        .map((s) => s.idEtudiant);
-
+      const attendance = Array.from(statusMap.entries()).map(([id, status]) => ({
+        studentId: id,
+        status
+      }));
       const res = await fetch('/teacher', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'save-absences',
+          action: 'save-attendance',
           seanceId: selectedSeance,
-          absentIds,
-          presentIds
+          attendance
         })
       });
 
       const data = await res.json().catch(() => ({}));
+      
       if (!res.ok) { errorMsg = data?.error ?? `Erreur serveur (${res.status})`; return; }
 
-      const saved   = data.saved   ?? 0;
-      const deleted = data.deleted ?? 0;
-
-      successMsg = [
-        saved   > 0 ? `${saved} absence(s) enregistrée(s)` : '',
-        deleted > 0 ? `${deleted} absence(s) supprimée(s)` : '',
-        saved === 0 && deleted === 0 ? 'Aucune modification.' : ''
-      ].filter(Boolean).join(', ');
+      successMsg = 'Présences enregistrées avec succès.';
 
       dispatch('saved');
 
-      // Recharge pour rafraîchir les badges sans écraser les toggles
       loading = true;
       try {
         const res2 = await fetch('/teacher', {
@@ -109,9 +126,12 @@
         const data2 = await res2.json().catch(() => ({}));
         if (res2.ok) {
           students = data2.students ?? [];
-          // Resync absentSet depuis la BDD
-          absentSet = new Set(students.filter((s) => s.alreadyAbsent).map((s) => s.idEtudiant));
-        }
+statusMap = new Map(
+  students.map((s) => [
+    s.idEtudiant,
+    s.initialStatus
+  ])
+);        }
       } finally {
         loading = false;
       }
@@ -154,39 +174,91 @@
         on:click={() => setAll(true)}
       >Tous absents</button>
       <span class="ml-auto text-xs text-slate-400">
-        {absentSet.size} absent(s) / {students.length} étudiant(s)
-      </span>
+      {absentCount} absent(s) •
+      {lateCount} retard(s) •
+      {students.length} étudiant(s)
+    </span>
     </div>
 
-    <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-      {#each students as s (s.idEtudiant)}
-        {@const isAbsent = absentSet.has(s.idEtudiant)}
-        <li class="flex items-center justify-between px-4 py-3 transition-colors {isAbsent ? 'bg-red-50' : 'bg-white'}">
-          <div class="flex items-center gap-3">
-            <span class="inline-block h-2 w-2 rounded-full {isAbsent ? 'bg-red-400' : 'bg-green-400'}"></span>
-            <span class="text-sm font-medium text-slate-900">{s.name}</span>
-            {#if s.alreadyAbsent && isAbsent}
-              <span class="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-600">
-                Déjà enregistrée
-              </span>
-            {/if}
-            {#if s.alreadyAbsent && !isAbsent}
-              <span class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-600">
-                À supprimer
-              </span>
-            {/if}
-          </div>
-          <button
-            type="button"
-            on:click={() => toggleAbsent(s.idEtudiant)}
-            class="rounded-md px-3 py-1 text-xs font-medium transition-colors
-              {isAbsent ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200'}"
-          >
-            {isAbsent ? 'Absent' : 'Présent'}
-          </button>
-        </li>
-      {/each}
-    </ul>
+<ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+  {#each students as s (s.idEtudiant)}
+
+    {@const status = statusMap.get(s.idEtudiant) ?? 'present'}
+    {@const initial = s.initialStatus}
+
+    <li
+        class={`flex items-center justify-between px-4 py-3 transition-colors ${
+          status === 'absent'
+            ? 'bg-red-50'
+            : status === 'late'
+              ? 'bg-orange-50'
+              : 'bg-white'
+        }`}
+      >
+      <div class="flex items-center gap-3">
+
+       <span
+          class={`inline-block h-2 w-2 rounded-full ${
+            status === 'absent'
+              ? 'bg-red-400'
+              : status === 'late'
+                ? 'bg-orange-400'
+                : 'bg-green-400'
+          }`}
+        ></span>
+
+        <!-- Nom -->
+        <span class="text-sm font-medium text-slate-900">
+          {s.name}
+        </span>
+
+        <!-- Déjà enregistré -->
+        {#if initial === status && status !== 'present'}
+          <span class="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-600">
+            Déjà enregistré
+          </span>
+        {/if}
+
+        <!-- Suppression -->
+        {#if initial !== 'present' && status === 'present'}
+          <span class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-600">
+            À supprimer
+          </span>
+        {/if}
+
+        <!-- Modification -->
+        {#if initial !== status && initial !== 'present' && status !== 'present'}
+          <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-600">
+            Modifié
+          </span>
+        {/if}
+
+      </div>
+
+      <button
+        type="button"
+        on:click={() => cycleStatus(s.idEtudiant)}
+        class={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+          status === 'absent'
+            ? 'bg-red-100 text-red-700 hover:bg-red-200'
+            : status === 'late'
+              ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
+              : 'bg-green-100 text-green-700 hover:bg-green-200'
+        }`}
+      >
+        {
+          status === 'absent'
+            ? 'Absent'
+            : status === 'late'
+              ? 'Retard'
+              : 'Présent'
+        }
+      </button>
+
+    </li>
+
+  {/each}
+</ul>
 
     {#if successMsg}
       <div class="rounded-md bg-green-50 px-4 py-3 text-sm text-green-700">{successMsg}</div>
