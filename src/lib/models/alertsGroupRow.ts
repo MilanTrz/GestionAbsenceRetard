@@ -4,5 +4,6 @@ export type alertsGroupRow = {
 	lastName: string;
 	groupName: string;
 	motif: string;
+	status: string;
 	typeAlert: string;
 };
