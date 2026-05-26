@@ -50,7 +50,7 @@
         classId: opts?.classId ?? selectedClass ?? null,
         courseId: opts?.courseId ?? selectedCourse ?? null,
         seanceId: opts?.seanceId ?? selectedSeance ?? null,
-        studentId: opts?.studentId ?? selectedStudentId ?? null
+        studentId: opts?.studentId ?? selectedStudentId ?? null,
       })
     });
 

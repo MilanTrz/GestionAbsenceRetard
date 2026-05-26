@@ -1,13 +1,36 @@
 <script lang="ts">
 	import Modal from '$lib/components/modal.svelte';
+	import ConfirmBox from '$lib/components/ConfirmBox.svelte';
 	import { onMount } from 'svelte';
 	let alertDelay: number;
 	let justificationDeadline: number;
 	let delayThreshold: number;
 	let authorizedReason: string[] = [];
 	let isModalReason: boolean = false;
+	let confirmBoxSaveSettings: boolean = false;
 	let labelReason: string = '';
+
+
+	async function getSettings(){
+		try{
+			const response = await fetch('/api/settings',{
+				method:'GET',
+				headers:{'Content-Type':'application/json'}
+			});
+			const data = await response.json();
+			alertDelay = data.alertDelay;
+			justificationDeadline = data.justificationDeadline;
+			delayThreshold = data.delayThreshold;
+			
+		}catch (e) {
+			console.error('getSettings error', e);
+		}
+	}
+
+
+
 	async function saveSettings() {
+		confirmBoxSaveSettings = false;
 		await fetch('/api/settings', {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
@@ -18,6 +41,15 @@
 			})
 		});
 	}
+
+	function openSaveSettingsConfirm() {
+		confirmBoxSaveSettings = true;
+	}
+
+	function cancelConfirmBox() {
+		confirmBoxSaveSettings = false;
+	}
+
 	async function getAllReasons() {
 		try {
 			const response = await fetch('/api/reasons', {
@@ -77,6 +109,7 @@
 	}
 	onMount(() => {
 		getAllReasons();
+		getSettings();
 	});
 </script>
 
@@ -87,7 +120,7 @@
 		</div>
 
 		<button
-			on:click={saveSettings}
+			on:click={openSaveSettingsConfirm}
 			class="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
 		>
 			<svg
@@ -118,7 +151,7 @@
 				id="alertDelay"
 				type="number"
 				bind:value={alertDelay}
-				placeholder="5"
+
 				class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
@@ -131,7 +164,7 @@
 				id="justificationDeadline"
 				type="number"
 				bind:value={justificationDeadline}
-				placeholder="3"
+
 				class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
@@ -144,7 +177,6 @@
 				id="delayThreshold"
 				type="text"
 				bind:value={delayThreshold}
-				placeholder="20 heures"
 				class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
 			/>
 		</div>
@@ -206,6 +238,17 @@
 		</div>
 	</div>
 </section>
+
+{#if confirmBoxSaveSettings}
+	<ConfirmBox
+		message="Voulez-vous vraiment sauvegarder ces réglages ?"
+		cancelLabel="Annuler"
+		confirmLabel="Sauvegarder"
+		onCancel={cancelConfirmBox}
+		onConfirm={saveSettings}
+	/>
+{/if}
+
 <Modal
 	openModal={isModalReason}
 	onClose={handleClose}

@@ -13,15 +13,27 @@ import { logWithUser } from '$lib/server/logger';
 export async function POST({ request, ...event }: RequestEvent) {
 	const { promotionName } = await request.json();
 	try {
+		const [rowsParams] = await pool.query<RowDataPacket[]>(
+			`SELECT COALESCE(SEUILALERTE, 4) AS seuilAlerte FROM PARAMETRES ORDER BY ID ASC LIMIT 1`
+		);
+		const seuilAlerte = Number((rowsParams as Array<{ seuilAlerte?: number }>)?.[0]?.seuilAlerte ?? 4);
+
 		const [rowsAlertsByGroup] = await pool.query<RowDataPacket[]>(
 			`
 			SELECT DISTINCT u.ID, u.NOM as lastNameStudent, u.PRENOM as nameStudent, g.NOM as groupName, 
 				   CASE 
-					   WHEN COUNT(DISTINCT a.ID) >= 4 THEN 'Absences répétées'
+				   WHEN COUNT(DISTINCT a.ID) >= ? THEN 'Absences répétées'
 					   WHEN SUM(CASE WHEN j.DATE_DEPOT > DATE_ADD(a.DATE_SAISIE, INTERVAL 5 DAY) THEN 1 ELSE 0 END) > 0 THEN 'Justification tardive'
 					   ELSE 'Décrochage'
 				   END as motif,
-                   'CONVOCATION' as typeAlert
+						 CASE
+						 WHEN COUNT(DISTINCT a.ID) >= ? THEN 'CONVOCATION'
+						 ELSE 'ALERTE'
+						 END as status,
+						 CASE
+						 WHEN COUNT(DISTINCT a.ID) >= ? THEN 'CONVOCATION'
+						 ELSE 'ALERTE'
+						 END as typeAlert
             FROM ETUDIANT e
             INNER JOIN UTILISATEUR u ON e.ID_UTILISATEUR = u.ID
             INNER JOIN GROUPE g ON e.ID_GROUPE = g.ID
@@ -30,11 +42,11 @@ export async function POST({ request, ...event }: RequestEvent) {
             LEFT JOIN JUSTIFICATIF j ON a.ID = j.ID_ABSENCE
             WHERE af.NOM = ? AND e.ABANDON = 0
             GROUP BY e.ID, u.NOM, u.PRENOM, g.NOM, g.ID
-				HAVING COUNT(DISTINCT a.ID) >= 4
+				HAVING COUNT(DISTINCT a.ID) >= ?
 					OR SUM(CASE WHEN j.DATE_DEPOT > DATE_ADD(a.DATE_SAISIE, INTERVAL 5 DAY) THEN 1 ELSE 0 END) > 0
             ORDER BY g.NOM, u.NOM, u.PRENOM
             `,
-			[promotionName]
+			[seuilAlerte, seuilAlerte, seuilAlerte, promotionName, seuilAlerte]
 		);
 		const alertsGroup: alertsGroupRow[] = rowsAlertsByGroup.map((r) => ({
 			id: r.ID,
@@ -42,6 +54,7 @@ export async function POST({ request, ...event }: RequestEvent) {
 			lastName: r.lastNameStudent,
 			groupName: r.groupName,
 			motif: r.motif,
+			status: r.status,
 			typeAlert: r.typeAlert
 		}));
 		logWithUser(
