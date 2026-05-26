@@ -23,7 +23,7 @@
 				{#each categories as cat (cat.id)}
 					<li>
 						<a
-							href={resolve('/student?cat={cat.id}')}
+							href={resolve(`/student?cat=${cat.id}`)}
 							class="flex cursor-pointer items-center space-x-3 rounded-md px-3 py-2 {currentCategory ===
 							cat.id
 								? 'bg-gray-900 text-white'
