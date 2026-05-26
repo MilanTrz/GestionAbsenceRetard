@@ -62,7 +62,6 @@
     <li>Absences totales: {student.stats?.totalAbsences ?? 0}</li>
     <li>Non justifiées: {student.stats?.unjustifiedAbsences ?? 0}</li>
     <li>DS à rattraper: {student.stats?.dsToCatchUp ?? 0}</li>
-    <li>Retards totaux: {student.stats?.totalRetards ?? 0}</li>
   </ul>
 
   <div class="flex items-center justify-between gap-3 pt-2">
