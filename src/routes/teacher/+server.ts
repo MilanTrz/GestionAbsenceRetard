@@ -155,10 +155,11 @@ const students = (rowsStudents as any[]).map((s) => ({
 let saved = 0;
 let deleted = 0;
 
-const dateObj = seance.DATE_SEANCE ? new Date(seance.DATE_SEANCE) : null;
-const dateStr = dateObj && !isNaN(dateObj.getTime())
-  ? dateObj.toISOString().slice(0, 10)
-  : String(seance.DATE_SEANCE ?? '').slice(0, 10);
+const rawSeanceDate = seance.DATE_SEANCE;
+const dateStr =
+  rawSeanceDate instanceof Date
+    ? rawSeanceDate.toISOString().slice(0, 10)
+    : String(rawSeanceDate).slice(0, 10);
 const debutAbsence = `${dateStr} ${seance.HEURE_DEBUT}`;
 const finAbsence = `${dateStr} ${seance.HEURE_FIN}`;
 
