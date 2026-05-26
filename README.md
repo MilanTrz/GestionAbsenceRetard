@@ -121,7 +121,7 @@ L'application s'utilise principalement via l'interface web. Après la connexion,
 2. **Secrétaire** - enregistrement des absences, consultation des listes de groupe, impression de convocations.
 3. **Enseignant** - visualisation de ses cours et des etudiants absents à ces derniers.
 4. **Étudiant** - consultation de son historique d'absences et notifications, ajout de justificatif pour ses absences.
-5. **Responsable d'année - consultation de sa promotion, avec gestion des convocation, des alertes et des statistiques.
+5. **Responsable d'année** - consultation de sa promotion, avec gestion des convocation, des alertes et des statistiques.
 
 ###  Live Application
 
