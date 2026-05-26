@@ -26,12 +26,12 @@ function extractGroup(event: any) {
 }
 
 export async function GET() {
-	const data = await ical.async.fromURL(ADE_URL);
+	const data = (await ical.async.fromURL(ADE_URL)) as Record<string, any>;
 
 	const groups = new Set<string>();
 
-	for (const event of Object.values(data)) {
-		if (!event || event.type !== 'VEVENT') continue;
+	for (const event of Object.values(data) as any[]) {
+		if (event?.type !== 'VEVENT') continue;
 
 		const group = extractGroup(event);
 
@@ -41,6 +41,6 @@ export async function GET() {
 	}
 
 	return json({
-		groups: Array.from(groups).sort()
+		groups: Array.from(groups).sort((left, right) => left.localeCompare(right))
 	});
 }

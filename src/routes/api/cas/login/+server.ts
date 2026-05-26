@@ -1,4 +1,4 @@
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 
@@ -16,6 +16,10 @@ export async function GET(event: RequestEvent) {
 		path: '/',
 		maxAge: 60 * 10
 	});
+
+	if (!CAS_BASE_URL) {
+		throw error(500, 'CAS_BASE_URL is not configured');
+	}
 
 	const loginUrl = new URL(CAS_BASE_URL);
 	loginUrl.searchParams.set('service', BACKEND_CALLBACK_URL || '');
